@@ -1,6 +1,10 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
+    "strict": true,
+    // src/protocol is also run by Node's own TypeScript support in the tests, which needs
+    // explicit ".ts" in imports and no TypeScript-only runtime syntax (no enums, no namespaces).
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   }
 }

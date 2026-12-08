@@ -13,7 +13,7 @@ Début du développement, Android d'abord.
 | Étape                                             | État     |
 | ------------------------------------------------- | -------- |
 | M1 — Squelette de l'appli, APK construit par la CI | ✅       |
-| M2 — Appairage par QR code                        | à venir  |
+| M2 — Appairage par QR code                        | ✅       |
 | M3 — Synchro par le Wi-Fi                         | à venir  |
 | M4 — Planning hors ligne, « dernière synchro »    | à venir  |
 | M5 — Rappel du matin avec le plan du jour         | à venir  |
