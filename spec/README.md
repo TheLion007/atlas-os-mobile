@@ -11,5 +11,9 @@ repository; this folder only keeps what the tests here need.
   `707a424`). Both repositories check these bytes in their tests: if one side changes the format,
   the other side's tests fail. Never edit this file by hand; copy it again from Atlas OS.
 
+- **`pairing-links-v1.json`:** a copy of Atlas OS's `docs/phone-bundle/pairing-links-v1.json`:
+  pairing links exactly as Atlas OS writes them (and as its QR image decodes), with the offer the
+  app must read from each, and links it must refuse. `tests/pairing-links.test.mjs` checks them.
+
 (The links point at the branch where the protocol is being reviewed; they move to `main` once it
 is merged.)
