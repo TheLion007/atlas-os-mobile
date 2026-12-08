@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# APK output
+/build/
+
+# fake phone / fake PC state
+fake-phone.json

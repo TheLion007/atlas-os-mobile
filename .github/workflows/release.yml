@@ -1,0 +1,40 @@
+name: Release APK
+
+# Publishing a GitHub release tagged vX.Y.Z (X.Y.Z = "version" in app.json) builds the APK,
+# signs it with the release key and attaches it to the release.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: The tag matches the app version
+        run: |
+          v="$(node -p 'require("./app.json").expo.version')"
+          [ "${GITHUB_REF_NAME}" = "v$v" ] || { echo "::error::Tag ${GITHUB_REF_NAME} but app.json says $v"; exit 1; }
+      - run: npm ci
+      - run: npm run check
+      - run: bash scripts/build-apk.sh
+      - name: Sign
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash scripts/sign-apk.sh "build/atlas-os-${GITHUB_REF_NAME}.apk"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" "build/atlas-os-${GITHUB_REF_NAME}.apk" --clobber
