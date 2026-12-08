@@ -7,9 +7,7 @@
       "offer": {
         "pcId": "21241f40-08f0-4669-bec7-9a6b1b6b03fe",
         "pcName": "PC-de-tim",
-        "hosts": [
-          "192.168.0.138"
-        ],
+        "hosts": ["192.168.0.138"],
         "port": 47613,
         "device": "9RvzYvu3BfYy26AsPbdZfkpj",
         "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
@@ -22,9 +20,7 @@
       "offer": {
         "pcId": "21241f40-08f0-4669-bec7-9a6b1b6b03fe",
         "pcName": "Bureau de Timéo & co + 2=3 ✓",
-        "hosts": [
-          "192.168.0.138"
-        ],
+        "hosts": ["192.168.0.138"],
         "port": 47613,
         "device": "9RvzYvu3BfYy26AsPbdZfkpj",
         "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
@@ -37,11 +33,7 @@
       "offer": {
         "pcId": "21241f40-08f0-4669-bec7-9a6b1b6b03fe",
         "pcName": "PC-de-tim",
-        "hosts": [
-          "192.168.1.20",
-          "10.0.0.5",
-          "172.16.4.2"
-        ],
+        "hosts": ["192.168.1.20", "10.0.0.5", "172.16.4.2"],
         "port": 47613,
         "device": "9RvzYvu3BfYy26AsPbdZfkpj",
         "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
@@ -54,9 +46,7 @@
       "offer": {
         "pcId": "21241f40-08f0-4669-bec7-9a6b1b6b03fe",
         "pcName": "PC-de-tim",
-        "hosts": [
-          "192.168.0.138"
-        ],
+        "hosts": ["192.168.0.138"],
         "port": 47613,
         "device": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_",
         "key": "_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_",
