@@ -185,6 +185,9 @@ export async function pairWithPc(
         },
       };
     }
+    // A PC with no code on screen any more answers a plain 404: for a pairing, that always means
+    // the code was used, cancelled or replaced.
+    if (res.status === 404) return { ok: false, error: "unknown_code" };
     const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)
       ?.error?.code;
     if (code === "expired_code" || code === "unknown_code" || code === "bad_proof" || code === "read_only")
