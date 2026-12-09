@@ -1,0 +1,76 @@
+# Atlas OS on your phone — user guide
+
+_Français : [GUIDE.fr.md](./GUIDE.fr.md)._
+
+## What the app does today
+
+**For now the app only pairs with your PC.** It does not copy your plan yet: the "Today", "28 days"
+and "Settings" screens exist, but the plan does not appear in them. Syncing the plan, reading it
+offline, the morning reminder and the widgets come in later versions. This version is a
+**preview**: it is there to check that pairing works at your place.
+
+You need **Atlas OS 1.4.0 or newer** on your PC (the backup code only exists from 1.4.0 on; the
+QR code works from 1.3.0).
+
+## 1. Install the APK
+
+1. On your phone, open the app repository's releases page
+   (<https://github.com/TheLion007/atlas-os-mobile/releases>) and download
+   `atlas-os-vX.Y.Z.apk`.
+2. Open the downloaded file. Android says installing from this source is not allowed: tap
+   **Settings**, turn on **Allow from this source** for your browser (or file manager), go back,
+   then tap **Install**.
+3. Updates install the same way, over the previous version: nothing is lost. You can turn the
+   "unknown sources" permission off afterwards.
+
+The APK is signed with the author's key. Only install it from the repository's releases page.
+
+## 2. Pair with the QR code
+
+1. Phone and PC must be on **the same Wi-Fi**.
+2. On the PC, in Atlas OS: **Settings › Phone › Pair a phone**. A QR code appears, valid for
+   **5 minutes**, for **one** phone only.
+3. On the phone: **Scan the QR code** (allow the camera, it is used for nothing else) and point at
+   the QR code.
+4. "You're paired.": the phone shows up in the list under **Settings › Phone** on the PC.
+
+## 3. Pair with the backup code (no camera)
+
+1. On the PC, **Settings › Phone › Pair a phone**: next to the QR code is an 8-character **backup
+   code** (for example `7K4M-9QX2`). Further down, Atlas OS shows **this PC's address** (for example
+   `192.168.0.138:47613`).
+2. On the phone: **Enter the code by hand**. Type the address (port 47613 is added if you leave it
+   out), then the code: upper or lower case, it does not matter. Characters that look alike (0, O,
+   1, I, L) never appear in these codes.
+3. Tap **Pair**.
+
+Neither the code nor the key ever travels over your Wi-Fi: phone and PC each compute them on their
+own side (a password-based key exchange). After **5 wrong tries** the code is blocked (the QR code
+too): show a new one on the PC with **New code**.
+
+## 4. Revoke a phone
+
+- **From the PC:** Settings › Phone › **Remove** next to the phone. It receives nothing any more.
+  The next time it reaches the PC, the app shows **"This PC no longer recognises you. Pair your
+  phone again."** with a **Pair again** button.
+  If it was the last paired phone, Atlas OS stops listening on the network (it answers no one): the
+  app then shows "I can't find this PC" instead of the message above. This is intended: a PC with
+  no paired phone does not announce itself on the network.
+- **From the phone:** **Settings › Unpair this PC**. The phone forgets its key. Also remove it in
+  Atlas OS (Settings › Phone).
+
+## 5. Troubleshooting
+
+| Message or symptom | What to do |
+| --- | --- |
+| "I can't find this PC" | Are phone and PC on the **same Wi-Fi** (not the "guest" network, not mobile data)? Is Atlas OS **open** on the PC? The **address** may have changed: use the one shown in Settings › Phone. |
+| Nothing answers though all is right | **Windows firewall:** the first time Atlas OS listens on the network, Windows asks for permission. Choose **Private networks** and allow. If you refused: Windows › Security › Firewall › Allow an app, and tick "Private" for Atlas OS. Also check that your Wi-Fi is classed as a "Private network". |
+| "This code has expired" | The QR code and the backup code last 5 minutes. Tap **New code** on the PC, then start again. |
+| "This code was already used" | A code pairs one phone, once. Show a new one on the PC. |
+| "Too many tries" | 5 wrong tries block the code, and the PC pauses the address for a minute. Show a new code, wait a minute, try again. |
+| The code is refused though it is right | Check the address (and its port 47613). A backup code only works on the PC that shows it. |
+| Several addresses in the QR code | Normal: the phone tries them one after the other. |
+| "This PC no longer recognises you" | The phone was removed in Atlas OS: tap **Pair again**. |
+
+If nothing works, note the exact message and the version numbers of Atlas OS (Settings) and of the
+app (Settings), and open an issue on the repository.
