@@ -33,7 +33,7 @@ background (expressions idle / happy / sleeping / greeting).
 
 # Pairing by hand (backup code)
 
-Done on both sides (Atlas OS 1.3.1, docs/PHONE-PAIRING.md "Backup code"). The 8-character code
+Done on both sides (Atlas OS 1.4.0, docs/PHONE-PAIRING.md "Backup code"). The 8-character code
 (alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, shown 4–4) is the password of a **CPace** key
 exchange (`src/protocol/cpace.ts`, identical to Atlas OS's `src/server/phone/cpace.ts`, checked
 against the IETF draft's test vectors): neither the code nor the phone's key crosses the network.

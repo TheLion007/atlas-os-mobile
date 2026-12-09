@@ -9,7 +9,7 @@ and "Settings" screens exist, but the plan does not appear in them. Syncing the 
 offline, the morning reminder and the widgets come in later versions. This version is a
 **preview**: it is there to check that pairing works at your place.
 
-You need **Atlas OS 1.3.1 or newer** on your PC (the backup code only exists from 1.3.1 on; the
+You need **Atlas OS 1.4.0 or newer** on your PC (the backup code only exists from 1.4.0 on; the
 QR code works from 1.3.0).
 
 ## 1. Install the APK

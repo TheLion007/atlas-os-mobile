@@ -10,8 +10,8 @@ apparaît pas. La synchronisation du planning, la lecture hors ligne, le rappel 
 widgets arrivent avec les prochaines versions. Cette version est une **préversion** : elle sert à
 vérifier que l'appairage marche bien chez toi.
 
-Il te faut **Atlas OS 1.3.1 ou plus récent** sur ton PC (le code de secours n'existe qu'à partir
-de la 1.3.1 ; le QR code marche dès la 1.3.0).
+Il te faut **Atlas OS 1.4.0 ou plus récent** sur ton PC (le code de secours n'existe qu'à partir
+de la 1.4.0 ; le QR code marche dès la 1.3.0).
 
 ## 1. Installer l'APK
 
