@@ -1,0 +1,87 @@
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { colors, fonts, radius } from "../theme";
+
+/** Small mono caption in capitals, like "SUR TON PC". */
+export function Caption({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={style}>
+      <Text style={s.caption}>{children}</Text>
+    </View>
+  );
+}
+
+export function Title({ children, size = 28 }: { children: ReactNode; size?: number }) {
+  return <Text style={[s.title, { fontSize: size, lineHeight: size * 1.15 }]}>{children}</Text>;
+}
+
+export function Body({ children, center = false }: { children: ReactNode; center?: boolean }) {
+  return <Text style={[s.body, center && { textAlign: "center" }]}>{children}</Text>;
+}
+
+export function Button({
+  label,
+  onPress,
+  kind = "primary",
+  disabled = false,
+}: {
+  label: string;
+  onPress: () => void;
+  kind?: "primary" | "secondary";
+  disabled?: boolean;
+}) {
+  const primary = kind === "primary";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        s.button,
+        primary ? s.buttonPrimary : s.buttonSecondary,
+        { minHeight: primary ? 52 : 48 },
+        (pressed || disabled) && { opacity: 0.6 },
+      ]}
+    >
+      <Text style={[primary ? s.buttonPrimaryText : s.buttonSecondaryText]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** The 44px square button with an arrow, top left of sub-screens. */
+export function BackButton({ onPress, label }: { onPress: () => void; label: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={s.back}>
+      <Text style={{ color: colors.fg, fontSize: 17 }}>←</Text>
+    </Pressable>
+  );
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[s.card, style]}>{children}</View>;
+}
+
+export function Pill({ children, dot }: { children: ReactNode; dot: string }) {
+  return (
+    <View style={s.pill}>
+      <View style={[s.pillDot, { backgroundColor: dot }]} />
+      <Text style={s.pillText}>{children}</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  caption: { fontFamily: fonts.monoMedium, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: colors.faint },
+  title: { fontFamily: fonts.title, color: colors.fg, letterSpacing: -0.5 },
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 24, color: colors.muted },
+  button: { borderRadius: radius.control, alignItems: "center", justifyContent: "center", paddingHorizontal: 22 },
+  buttonPrimary: { backgroundColor: colors.accent },
+  buttonSecondary: { borderWidth: 1, borderColor: colors.border },
+  buttonPrimaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#ffffff" },
+  buttonSecondaryText: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
+  back: { width: 44, height: 44, borderRadius: radius.control, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card, padding: 16 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 14, alignSelf: "center" },
+  pillDot: { width: 6, height: 6, borderRadius: 3 },
+  pillText: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted },
+});

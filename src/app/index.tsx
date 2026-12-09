@@ -1,84 +1,102 @@
 import { router } from "expo-router";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import app from "../../app.json";
-import { phoneLanguage, t } from "../i18n";
+import { t } from "../i18n";
+import { Mascot } from "../mascot/Mascot";
 import { forgetPairing, usePairing } from "../pairing/store";
-import { ACCENT, useColors } from "../theme";
+import { colors, fonts } from "../theme";
+import { Body, Button, Caption, Title } from "../ui/kit";
+import { Tabs, type TabId } from "../ui/Tabs";
 
-/** Home: either "no PC paired" with the way to pair, or the paired PC. */
+/**
+ * Home. Not paired: Pip's welcome (design 1e). Paired: the three tabs of the design, each with its
+ * structure only — no plan, no date, no figure — until the plan sync (M3) exists.
+ */
 export default function Home() {
-  const c = useColors();
   const { loaded, pairing } = usePairing();
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(phoneLanguage(), { dateStyle: "long" }).format(new Date(iso));
+  const [tab, setTab] = useState<TabId>("today");
+  if (!loaded) return <View style={s.fill} />;
+  if (!pairing) return <Welcome />;
 
-  const forget = () => {
-    if (!pairing) return;
+  const forget = () =>
     Alert.alert(t("forgetTitle", { pc: pairing.pcName }), t("forgetBody"), [
       { text: t("cancel"), style: "cancel" },
       { text: t("forget"), style: "destructive", onPress: () => void forgetPairing() },
     ]);
-  };
 
   return (
-    <ScrollView contentContainerStyle={[styles.screen, { backgroundColor: c.bg }]}>
-      <Text style={[styles.title, { color: c.fg }]}>Atlas OS</Text>
-      <Text style={[styles.tagline, { color: c.muted }]}>{t("tagline")}</Text>
-      {loaded && !pairing && (
-        <View style={[styles.card, { backgroundColor: c.card }]}>
-          <View style={[styles.dot, { backgroundColor: c.muted }]} />
-          <Text style={[styles.cardTitle, { color: c.fg }]}>{t("notPaired")}</Text>
-          <Text style={[styles.cardText, { color: c.muted }]}>{t("notPairedHint")}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/scan")}
-            style={({ pressed }) => [styles.primary, pressed && styles.pressed]}
-          >
-            <Text style={styles.primaryText}>{t("scanButton")}</Text>
-          </Pressable>
-        </View>
-      )}
-      {pairing && (
-        <View style={[styles.card, { backgroundColor: c.card }]}>
-          <View style={[styles.dot, { backgroundColor: ACCENT }]} />
-          <Text style={[styles.cardTitle, { color: c.fg }]}>
-            {t("pairedWith", { pc: pairing.pcName })}
-          </Text>
-          <Text style={[styles.cardText, { color: c.muted }]}>
-            {t("pairedOn", { date: date(pairing.pairedAt) })}
-          </Text>
-          <Text style={[styles.cardText, { color: c.muted }]}>
-            {t("addresses", { hosts: `${pairing.hosts[0]}:${pairing.port}` })}
-          </Text>
-          <Text style={[styles.cardText, { color: c.muted }]}>{t("syncSoon")}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={forget}
-            style={({ pressed }) => [styles.secondary, { borderColor: c.border }, pressed && styles.pressed]}
-          >
-            <Text style={[styles.secondaryText, { color: c.danger }]}>{t("forget")}</Text>
-          </Pressable>
-        </View>
-      )}
-      <Text style={[styles.version, { color: c.muted }]}>
-        {t("version", { v: app.expo.version })}
-      </Text>
-    </ScrollView>
+    <SafeAreaView style={s.fill}>
+      <ScrollView contentContainerStyle={s.page}>
+        <Caption>{pairing.pcName}</Caption>
+        {tab === "today" && <Title>{t("tabToday")}</Title>}
+        {tab === "next" && <Title>{t("tabNext")}</Title>}
+        {tab === "settings" && <Title>{t("tabSettings")}</Title>}
+        {tab !== "settings" ? (
+          <View style={s.empty}>
+            <Mascot state="nap" size={120} />
+            <Body center>{t("waitingData")}</Body>
+          </View>
+        ) : (
+          <View style={{ gap: 14 }}>
+            <Button label={t("forget")} kind="secondary" onPress={forget} />
+            <Text style={s.version}>{t("version", { v: app.expo.version })}</Text>
+          </View>
+        )}
+      </ScrollView>
+      <Tabs value={tab} onChange={setTab} />
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flexGrow: 1, padding: 24, justifyContent: "center", gap: 12 },
-  title: { fontSize: 34, fontWeight: "800", letterSpacing: -1 },
-  tagline: { fontSize: 15, marginBottom: 12 },
-  card: { borderRadius: 20, padding: 18, gap: 8 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  cardTitle: { fontSize: 17, fontWeight: "700" },
-  cardText: { fontSize: 14, lineHeight: 20 },
-  primary: { marginTop: 8, backgroundColor: ACCENT, borderRadius: 14, paddingVertical: 14, alignItems: "center" },
-  primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
-  secondary: { marginTop: 8, borderWidth: 1, borderRadius: 14, paddingVertical: 12, alignItems: "center" },
-  secondaryText: { fontSize: 14, fontWeight: "600" },
-  pressed: { opacity: 0.7 },
-  version: { fontSize: 12, marginTop: 12, textAlign: "center" },
+function Welcome() {
+  const path = t("settingsPhone");
+  return (
+    <SafeAreaView style={s.fill}>
+      <ScrollView contentContainerStyle={s.welcome}>
+        <View style={s.hero}>
+          <Mascot state="idle" size={168} />
+          <Text style={s.welcomeTitle}>{t("welcomeTitle")}</Text>
+          <Text style={s.welcomeBody}>{t("welcomeBody")}</Text>
+          <View style={s.note}>
+            <Text style={s.noteCaption}>{t("onPcCaption")}</Text>
+            <Text style={s.noteBody}>
+              {t("onPcBody", { path: "\u0000", action: "\u0001" })
+                .split(/(\u0000|\u0001)/)
+                .map((part, i) =>
+                  part === "\u0000" ? (
+                    <Text key={i} style={s.strong}>{path}</Text>
+                  ) : part === "\u0001" ? (
+                    <Text key={i} style={s.strong}>{t("showQr")}</Text>
+                  ) : (
+                    part
+                  ),
+                )}
+            </Text>
+          </View>
+        </View>
+        <View style={s.actions}>
+          <Button label={t("scanButton")} onPress={() => router.push("/scan")} />
+          <Button label={t("manualButton")} kind="secondary" onPress={() => router.push("/manual")} />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  fill: { flex: 1, backgroundColor: colors.bg },
+  page: { padding: 24, gap: 14, flexGrow: 1 },
+  empty: { alignItems: "center", gap: 14, paddingTop: 40 },
+  version: { fontFamily: fonts.mono, fontSize: 12, color: colors.faint, textAlign: "center" },
+  welcome: { flexGrow: 1, padding: 24, paddingBottom: 28 },
+  hero: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 20 },
+  welcomeTitle: { fontFamily: fonts.title, fontSize: 30, lineHeight: 35, letterSpacing: -0.6, color: colors.fg, marginTop: 26, marginBottom: 12, textAlign: "center" },
+  welcomeBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 24, color: colors.muted, maxWidth: 300, textAlign: "center" },
+  note: { marginTop: 28, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 16, maxWidth: 320 },
+  noteCaption: { fontFamily: fonts.monoMedium, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: colors.faint, marginBottom: 8 },
+  noteBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.muted },
+  strong: { color: colors.fg },
+  actions: { gap: 10, marginTop: 24 },
 });

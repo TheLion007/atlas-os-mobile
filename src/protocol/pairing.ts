@@ -133,6 +133,7 @@ export type PairError =
   | "unknown_code"
   | "bad_proof"
   | "read_only"
+  | "too_many"
   | "refused";
 
 /** A signal that aborts after `ms`, without AbortSignal.timeout (missing in React Native). */
@@ -188,6 +189,8 @@ export async function pairWithPc(
     // A PC with no code on screen any more answers a plain 404: for a pairing, that always means
     // the code was used, cancelled or replaced.
     if (res.status === 404) return { ok: false, error: "unknown_code" };
+    // 429: the PC pauses a phone that asks too often.
+    if (res.status === 429) return { ok: false, error: "too_many" };
     const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)
       ?.error?.code;
     if (code === "expired_code" || code === "unknown_code" || code === "bad_proof" || code === "read_only")

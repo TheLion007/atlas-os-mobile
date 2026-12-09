@@ -1,29 +1,25 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { t } from "../i18n";
 import { loadPairing } from "../pairing/store";
-import { useColors } from "../theme";
+import { colors, useAtlasFonts } from "../theme";
 
 export default function Layout() {
-  const c = useColors();
+  const fontsReady = useAtlasFonts();
   useEffect(() => {
     void loadPairing();
   }, []);
+  if (!fontsReady) return null;
   return (
     <>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: c.bg },
-          headerTintColor: c.fg,
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: c.bg },
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          animation: "fade",
         }}
-      >
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="scan" options={{ title: t("scanTitle") }} />
-      </Stack>
-      <StatusBar style="auto" />
+      />
+      <StatusBar style="light" />
     </>
   );
 }

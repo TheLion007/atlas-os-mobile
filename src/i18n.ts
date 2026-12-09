@@ -1,86 +1,144 @@
 /**
  * The app's words, in French and English (like Atlas OS on the PC). The phone's own language
- * decides; anything that is not French gets English.
+ * decides; anything that is not French gets English. French copy is the design's, word for word.
  */
 const fr = {
-  tagline: "Ton planning Atlas OS, dans ta poche.",
   version: "Version {v}",
-  notPaired: "Aucun PC appairé",
-  notPairedHint:
-    "Sur ton PC, ouvre Atlas OS › Paramètres › Téléphone › « Appairer un téléphone », puis scanne le QR code. Sans compte, par ton Wi-Fi.",
+  // Pairing: welcome
+  welcomeTitle: "Salut, moi c’est Pip.",
+  welcomeBody: "Je t’apporte le plan que ton PC a préparé, et je te le rappelle le matin. Je ne modifie rien.",
+  onPcCaption: "Sur ton PC",
+  onPcBody: "Ouvre Atlas OS → {path} → {action}. Il reste valable 5 minutes.",
+  settingsPhone: "Paramètres › Téléphone",
+  showQr: "Afficher le QR code",
   scanButton: "Scanner le QR code",
-  pairedWith: "Appairé avec {pc}",
-  pairedOn: "Depuis le {date}",
-  addresses: "Adresse : {hosts}",
-  syncSoon: "La synchronisation du planning arrive dans la prochaine version.",
-  forget: "Oublier ce PC",
-  forgetTitle: "Oublier « {pc} » ?",
-  forgetBody:
-    "Le téléphone oublie sa clé. Pense aussi à le retirer dans Atlas OS › Paramètres › Téléphone.",
-  cancel: "Annuler",
-  scanTitle: "Appairer",
+  manualButton: "Saisir le code à la main",
+  // Scan
+  scanTitle: "Scanner",
+  aim: "Vise le QR code affiché dans {path}.",
+  expiresIn: "Expire dans",
   cameraAsk: "Pour scanner le QR code, Atlas OS a besoin de l’appareil photo. Il ne sert qu’à ça.",
   cameraAllow: "Autoriser l’appareil photo",
-  cameraDenied:
-    "L’appareil photo est refusé. Autorise-le dans les réglages d’Android, ou colle le lien ci-dessous.",
-  aim: "Vise le QR code affiché par Atlas OS sur ton PC.",
-  pasteLabel: "Ou colle le lien (atlas-os://pair?…)",
-  pasteButton: "Appairer avec ce lien",
+  cameraDenied: "L’appareil photo est refusé. Autorise-le dans les réglages d’Android, ou saisis le code à la main.",
+  manualFromScan: "Impossible de scanner ? Saisie manuelle",
+  // Manual entry
+  manualTitle: "Saisie manuelle",
+  manualIntro: "Les deux valeurs sont dans Atlas OS, sous le QR code : {path}.",
+  addressLabel: "Adresse du PC",
+  addressHint: "Le port 47613 est ajouté si tu ne le mets pas.",
+  codeLabel: "Code de secours",
+  codeHint: "8 caractères, lettres et chiffres. Valable 5 minutes.",
+  pairButton: "Appairer",
+  backToScan: "Revenir au scan",
+  secretNote: "Ce code contient une clé secrète. Ne le partage pas, même en capture d’écran.",
+  back: "Retour",
+  // Success
+  paired: "C’est appairé.",
+  pairedBody: "Je suis connecté à {pc}. Ton plan arrive.",
   pairing: "Connexion à {pc}…",
-  paired: "C’est fait : ton téléphone est appairé avec {pc}.",
-  done: "Terminé",
+  seePlan: "Voir mon plan",
+  // Errors (design 1f)
+  "error.expired_code.title": "Ce code a expiré",
+  "error.expired_code.body": "Les 5 minutes sont passées. Affiche un nouveau code dans Atlas OS, puis recommence.",
+  "error.unknown_code.title": "Ce code a déjà servi",
+  "error.unknown_code.body": "Un code n’appaire qu’un seul téléphone. Demande-en un nouveau sur le PC.",
+  "error.unreachable.title": "Je ne trouve pas ce PC",
+  "error.unreachable.body":
+    "Vérifie que le téléphone et le PC sont sur le même Wi-Fi, et qu’Atlas OS est ouvert. L’adresse peut aussi avoir changé.",
+  "error.too_many.title": "Trop d’essais",
+  "error.too_many.body": "Le PC met l’appairage en pause une minute. Rien n’est cassé, respire, puis réessaie.",
+  // Errors the design does not draw (kept from the first version, shown in the same banner)
+  "error.bad_proof.title": "Le code ne correspond pas",
+  "error.bad_proof.body": "Le PC a refusé l’appairage. Affiche un nouveau code dans Atlas OS.",
+  "error.read_only.title": "Atlas OS est en lecture seule",
+  "error.read_only.body": "L’appairage est impossible pour l’instant sur ce PC.",
+  "error.refused.title": "Le PC a refusé",
+  "error.refused.body": "Réessaie avec un nouveau code.",
+  "error.storage.title": "Enregistrement impossible",
+  "error.storage.body": "Le téléphone n’a pas pu enregistrer l’appairage en lieu sûr.",
+  "error.not_atlas.title": "Ce n’est pas un code Atlas OS",
+  "error.not_atlas.body": "Ce QR code n’est pas un code d’appairage Atlas OS.",
+  "error.version.title": "Version inconnue",
+  "error.version.body": "Ce code vient d’une version d’Atlas OS que l’appli ne connaît pas. Mets l’appli à jour.",
+  "error.invalid.title": "Code illisible",
+  "error.invalid.body": "Ce code d’appairage est incomplet ou abîmé.",
   retry: "Réessayer",
-  "problem.not_atlas": "Ce QR code n’est pas un code d’appairage Atlas OS.",
-  "problem.version": "Ce code vient d’une version d’Atlas OS que l’appli ne connaît pas. Mets l’appli à jour.",
-  "problem.invalid": "Ce code d’appairage est incomplet ou abîmé.",
-  "error.unreachable":
-    "Le PC ne répond pas. Vérifie que le téléphone et le PC sont sur le même Wi-Fi, qu’Atlas OS est ouvert, et que Windows l’autorise sur le réseau privé.",
-  "error.expired_code": "Ce code a expiré. Affiche un nouveau code dans Atlas OS.",
-  "error.unknown_code": "Ce code a déjà servi ou a été remplacé. Affiche un nouveau code dans Atlas OS.",
-  "error.bad_proof": "Le PC a refusé l’appairage : le code ne correspond pas. Affiche un nouveau code.",
-  "error.read_only":
-    "Atlas OS est ouvert en lecture seule sur ce PC : l’appairage est impossible pour l’instant.",
-  "error.refused": "Le PC a refusé l’appairage. Réessaie avec un nouveau code.",
-  "error.storage": "Le téléphone n’a pas pu enregistrer l’appairage en lieu sûr.",
+  scanNew: "Scanner un nouveau QR code",
+  // Screens waiting for data (M3)
+  tabToday: "Aujourd’hui",
+  tabNext: "28 jours",
+  tabSettings: "Réglages",
+  waitingData: "Le plan arrive avec la prochaine version.",
+  forget: "Oublier ce PC",
+  forgetTitle: "Oublier « {pc} » ?",
+  forgetBody: "Le téléphone oublie sa clé. Pense aussi à le retirer dans Atlas OS › Paramètres › Téléphone.",
+  cancel: "Annuler",
 } as const;
 
 const en: Record<keyof typeof fr, string> = {
-  tagline: "Your Atlas OS plan, in your pocket.",
   version: "Version {v}",
-  notPaired: "No PC paired",
-  notPairedHint:
-    "On your PC, open Atlas OS › Settings › Phone › “Pair a phone”, then scan the QR code. No account, over your Wi-Fi.",
+  welcomeTitle: "Hi, I’m Pip.",
+  welcomeBody: "I bring you the plan your PC prepared, and remind you in the morning. I change nothing.",
+  onPcCaption: "On your PC",
+  onPcBody: "Open Atlas OS → {path} → {action}. It stays valid for 5 minutes.",
+  settingsPhone: "Settings › Phone",
+  showQr: "Show the QR code",
   scanButton: "Scan the QR code",
-  pairedWith: "Paired with {pc}",
-  pairedOn: "Since {date}",
-  addresses: "Address: {hosts}",
-  syncSoon: "Syncing the plan comes in the next version.",
+  manualButton: "Enter the code by hand",
+  scanTitle: "Scan",
+  aim: "Point at the QR code shown in {path}.",
+  expiresIn: "Expires in",
+  cameraAsk: "To scan the QR code, Atlas OS needs the camera. It is used for nothing else.",
+  cameraAllow: "Allow the camera",
+  cameraDenied: "The camera is denied. Allow it in Android’s settings, or enter the code by hand.",
+  manualFromScan: "Can’t scan? Enter it by hand",
+  manualTitle: "Manual entry",
+  manualIntro: "Both values are in Atlas OS, under the QR code: {path}.",
+  addressLabel: "PC address",
+  addressHint: "Port 47613 is added if you leave it out.",
+  codeLabel: "Backup code",
+  codeHint: "8 characters, letters and digits. Valid for 5 minutes.",
+  pairButton: "Pair",
+  backToScan: "Back to scan",
+  secretNote: "This code holds a secret key. Do not share it, not even in a screenshot.",
+  back: "Back",
+  paired: "You’re paired.",
+  pairedBody: "I’m connected to {pc}. Your plan is on its way.",
+  pairing: "Connecting to {pc}…",
+  seePlan: "See my plan",
+  "error.expired_code.title": "This code has expired",
+  "error.expired_code.body": "The 5 minutes are up. Show a new code in Atlas OS, then start again.",
+  "error.unknown_code.title": "This code was already used",
+  "error.unknown_code.body": "A code pairs one phone only. Ask for a new one on the PC.",
+  "error.unreachable.title": "I can’t find this PC",
+  "error.unreachable.body":
+    "Check that the phone and the PC are on the same Wi-Fi, and that Atlas OS is open. The address may also have changed.",
+  "error.too_many.title": "Too many tries",
+  "error.too_many.body": "The PC pauses pairing for one minute. Nothing is broken, take a breath, then try again.",
+  "error.bad_proof.title": "The code does not match",
+  "error.bad_proof.body": "The PC refused the pairing. Show a new code in Atlas OS.",
+  "error.read_only.title": "Atlas OS is read-only",
+  "error.read_only.body": "Pairing is not possible on this PC for now.",
+  "error.refused.title": "The PC refused",
+  "error.refused.body": "Try again with a new code.",
+  "error.storage.title": "Could not save",
+  "error.storage.body": "The phone could not save the pairing safely.",
+  "error.not_atlas.title": "Not an Atlas OS code",
+  "error.not_atlas.body": "This QR code is not an Atlas OS pairing code.",
+  "error.version.title": "Unknown version",
+  "error.version.body": "This code comes from an Atlas OS version the app does not know. Update the app.",
+  "error.invalid.title": "Unreadable code",
+  "error.invalid.body": "This pairing code is incomplete or damaged.",
+  retry: "Try again",
+  scanNew: "Scan a new QR code",
+  tabToday: "Today",
+  tabNext: "28 days",
+  tabSettings: "Settings",
+  waitingData: "The plan arrives with the next version.",
   forget: "Forget this PC",
   forgetTitle: "Forget “{pc}”?",
   forgetBody: "The phone forgets its key. Also remove it in Atlas OS › Settings › Phone.",
   cancel: "Cancel",
-  scanTitle: "Pair",
-  cameraAsk: "To scan the QR code, Atlas OS needs the camera. It is used for nothing else.",
-  cameraAllow: "Allow the camera",
-  cameraDenied: "The camera is denied. Allow it in Android's settings, or paste the link below.",
-  aim: "Point at the QR code Atlas OS shows on your PC.",
-  pasteLabel: "Or paste the link (atlas-os://pair?…)",
-  pasteButton: "Pair with this link",
-  pairing: "Connecting to {pc}…",
-  paired: "Done: your phone is paired with {pc}.",
-  done: "Done",
-  retry: "Try again",
-  "problem.not_atlas": "This QR code is not an Atlas OS pairing code.",
-  "problem.version": "This code comes from an Atlas OS version the app does not know. Update the app.",
-  "problem.invalid": "This pairing code is incomplete or damaged.",
-  "error.unreachable":
-    "The PC does not answer. Check that phone and PC are on the same Wi-Fi, that Atlas OS is open, and that Windows allows it on private networks.",
-  "error.expired_code": "This code has expired. Show a new code in Atlas OS.",
-  "error.unknown_code": "This code was already used or replaced. Show a new code in Atlas OS.",
-  "error.bad_proof": "The PC refused: the code does not match. Show a new code.",
-  "error.read_only": "Atlas OS is open read-only on this PC: pairing is not possible for now.",
-  "error.refused": "The PC refused the pairing. Try again with a new code.",
-  "error.storage": "The phone could not save the pairing safely.",
 };
 
 export type Key = keyof typeof fr;
@@ -96,4 +154,30 @@ export function phoneLanguage(): "fr" | "en" {
 export function t(key: Key, params: Record<string, string> = {}, lang = phoneLanguage()): string {
   const text: string = (lang === "fr" ? fr : en)[key];
   return text.replace(/\{(\w+)\}/g, (_, k: string) => params[k] ?? `{${k}}`);
+}
+
+/** The error shown for a pairing failure (what the design calls the four errors, plus the rest). */
+export type ErrorKind =
+  | "expired_code"
+  | "unknown_code"
+  | "unreachable"
+  | "too_many"
+  | "bad_proof"
+  | "read_only"
+  | "refused"
+  | "storage"
+  | "not_atlas"
+  | "version"
+  | "invalid";
+
+export function errorText(kind: ErrorKind, lang = phoneLanguage()): { title: string; body: string } {
+  return {
+    title: t(`error.${kind}.title` as Key, {}, lang),
+    body: t(`error.${kind}.body` as Key, {}, lang),
+  };
+}
+
+/** Design colour of each error: salmon when the code is the problem, yellow when the network is. */
+export function errorTone(kind: ErrorKind): "salmon" | "amber" {
+  return kind === "unreachable" || kind === "too_many" ? "amber" : "salmon";
 }
