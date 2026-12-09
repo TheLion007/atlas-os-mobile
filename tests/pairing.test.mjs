@@ -126,7 +126,8 @@ describe("pairing with the fake PC", () => {
     assert.equal(r.pairing.pcName, "PC de démo");
     assert.deepEqual(r.pairing.hosts, ["127.0.0.1", "127.0.0.2"]);
     assert.equal(r.pairing.key, offer.key);
-    const again = await pairWithPc(offer, { name: "Autre", nonce: nonce(), now: Date.now, fetch });
+    // One address only, and it answers: nothing is ambiguous, so a used code is just a used code.
+    const again = await pairWithPc({ ...offer, hosts: ["127.0.0.1"] }, { name: "Autre", nonce: nonce(), now: Date.now, fetch });
     assert.deepEqual(again, { ok: false, error: "unknown_code" });
   });
 

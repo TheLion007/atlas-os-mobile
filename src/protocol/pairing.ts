@@ -107,6 +107,19 @@ export function pairingRequest(offer: PairingOffer, name: string, nonce: string)
   return { device: offer.device, name: name.slice(0, 60), nonce, proof };
 }
 
+/** The signature headers of GET /phone/v1/hello ("is this my PC, and am I paired?"). */
+export function helloHeaders(
+  pairing: Pick<Pairing, "device" | "key">,
+  timeMs: number,
+  nonce: string,
+): Record<string, string> {
+  const time = String(timeMs);
+  const sig = toBase64url(
+    hmac(sha256, authKey(pairing.key), utf8(`atlas-hello/1|${pairing.device}|${time}|${nonce}`)),
+  );
+  return { "x-atlas-device": pairing.device, "x-atlas-time": time, "x-atlas-nonce": nonce, "x-atlas-sig": sig };
+}
+
 /** The signature headers of GET /phone/v1/bundle (used from step M3 on). */
 export function signedHeaders(
   pairing: Pick<Pairing, "device" | "key">,
@@ -143,7 +156,30 @@ function timeoutSignal(ms: number): { signal: AbortSignal; clear: () => void } {
   return { signal: ctl.signal, clear: () => clearTimeout(id) };
 }
 
-type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ status: number; json(): Promise<unknown> }>;
+type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<{ status: number; json(): Promise<unknown> }>;
+
+/** Asks the PC, with a signed hello, whether it already knows us: then the pairing did succeed. */
+async function alreadyPaired(
+  offer: PairingOffer,
+  host: string,
+  deps: { nonce: string; now: () => number; fetch: Fetch; timeoutMs?: number },
+): Promise<boolean> {
+  const limit = timeoutSignal(deps.timeoutMs ?? 6000);
+  try {
+    const res = await deps.fetch(`http://${host}:${offer.port}/phone/v1/hello`, {
+      method: "GET",
+      headers: helloHeaders(offer, deps.now(), deps.nonce),
+      signal: limit.signal,
+    });
+    if (res.status !== 200) return false;
+    const answer = (await res.json()) as { pc?: { id?: string } };
+    return answer.pc?.id === offer.pcId;
+  } catch {
+    return false;
+  } finally {
+    limit.clear();
+  }
+}
 
 /**
  * Pairs with the PC: tries each address from the QR code in turn, stops at the first that answers.
@@ -155,6 +191,18 @@ export async function pairWithPc(
 ): Promise<{ ok: true; pairing: Pairing } | { ok: false; error: PairError }> {
   if (isExpired(offer, deps.now())) return { ok: false, error: "expired_code" };
   const body = JSON.stringify(pairingRequest(offer, deps.name, deps.nonce));
+  // An address that failed on us may still have received the request: the PC can have paired us
+  // while its answer was lost. Then the next address says "unknown code" (the code is spent).
+  let unsure = false;
+  const keep = (host: string): Pairing => ({
+    pcId: offer.pcId,
+    pcName: offer.pcName,
+    hosts: [host, ...offer.hosts.filter((h) => h !== host)],
+    port: offer.port,
+    device: offer.device,
+    key: offer.key,
+    pairedAt: new Date(deps.now()).toISOString(),
+  });
   for (const host of offer.hosts) {
     let res;
     const limit = timeoutSignal(deps.timeoutMs ?? 6000);
@@ -166,6 +214,7 @@ export async function pairWithPc(
         signal: limit.signal,
       });
     } catch {
+      unsure = true;
       continue; // this address does not answer: try the next one
     } finally {
       limit.clear();
@@ -188,7 +237,10 @@ export async function pairWithPc(
     }
     // A PC with no code on screen any more answers a plain 404: for a pairing, that always means
     // the code was used, cancelled or replaced.
-    if (res.status === 404) return { ok: false, error: "unknown_code" };
+    if (res.status === 404) {
+      if (unsure && (await alreadyPaired(offer, host, deps))) return { ok: true, pairing: keep(host) };
+      return { ok: false, error: "unknown_code" };
+    }
     // 429: the PC pauses a phone that asks too often.
     if (res.status === 429) return { ok: false, error: "too_many" };
     const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)

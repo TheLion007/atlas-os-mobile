@@ -2,7 +2,7 @@ import * as Crypto from "expo-crypto";
 import { Platform } from "react-native";
 import type { ErrorKind } from "../i18n";
 import { toBase64url } from "../protocol/bytes";
-import { parseAddress, isCompleteCode } from "../protocol/manual";
+import { pairWithCode } from "../protocol/code-pairing";
 import { pairWithPc, parsePairingLink } from "../protocol/pairing";
 import { savePairing } from "./store";
 
@@ -34,15 +34,22 @@ export async function pairFromLink(text: string): Promise<PairResult> {
   return { ok: true, pc: result.pairing.pcName };
 }
 
-/**
- * Pairs from the PC's address and the 8-character backup code.
- *
- * NOT CONNECTED YET: Atlas OS has no backup-code pairing (its QR code is the only way, see
- * CLAUDE.md "Open decisions"). The address and code are checked, then the PC is reported as
- * refusing, until that endpoint exists. No request is sent to a made-up URL.
- */
+/** Pairs from the PC's address and the 8-character backup code (CPace; the code is never sent). */
 export async function pairFromCode(address: string, first: string, second: string): Promise<PairResult> {
-  if (!parseAddress(address)) return { ok: false, error: "unreachable" };
-  if (!isCompleteCode(first, second)) return { ok: false, error: "invalid" };
-  return { ok: false, error: "refused" };
+  const result = await pairWithCode(
+    { address, code: first + second },
+    {
+      name: phoneName(),
+      randomBytes: (n) => Crypto.getRandomBytes(n),
+      now: Date.now,
+      fetch: (url, init) => fetch(url, init),
+    },
+  );
+  if (!result.ok) return { ok: false, error: result.error };
+  try {
+    await savePairing(result.pairing);
+  } catch {
+    return { ok: false, error: "storage" };
+  }
+  return { ok: true, pc: result.pairing.pcName };
 }

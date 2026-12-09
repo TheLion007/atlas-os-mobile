@@ -14,11 +14,12 @@ test("every error has a title and a sentence, in French and English", () => {
     }
 });
 
-test("the four design errors use the design's words", () => {
+test("the four design errors use the design's words (\"Trop d'essais\" says the code is blocked)", () => {
   assert.equal(errorText("expired_code", "fr").title, "Ce code a expiré");
   assert.equal(errorText("unknown_code", "fr").title, "Ce code a déjà servi");
   assert.equal(errorText("unreachable", "fr").title, "Je ne trouve pas ce PC");
   assert.equal(errorText("too_many", "fr").title, "Trop d’essais");
+  assert.equal(errorText("too_many", "fr").body, "Ce code est bloqué, affiche un nouveau code sur le PC.");
 });
 
 test("salmon when the code is the problem, yellow when the network is", () => {

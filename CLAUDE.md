@@ -31,14 +31,15 @@ no model files), **not** the 2D drawing in the design file. Screens use only
 To re-render: serve Atlas OS's `Pip3D` in a small Vite page and screenshot it with a transparent
 background (expressions idle / happy / sleeping / greeting).
 
-# Open decisions (Atlas OS side, not done)
+# Pairing by hand (backup code)
 
-- **Backup code (8 characters, 4–4).** Atlas OS pairs by QR code only. The phone checks the
-  alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (no 0, O, 1, I, L) but the manual screen cannot pair
-  until the PC issues such a code (short, 5 minutes, single use). `pairFromCode` is a marked stub.
-- **"Trop d'essais".** Atlas OS only rate-limits (120 requests per minute per IP, answer 429). The
-  design's copy matches that. Brief: burn the code after 5 wrong tries, plus a one-minute pause per
-  address; then change the copy to say the code is blocked.
+Done on both sides (Atlas OS 1.3.1, docs/PHONE-PAIRING.md "Backup code"). The 8-character code
+(alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, shown 4–4) is the password of a **CPace** key
+exchange (`src/protocol/cpace.ts`, identical to Atlas OS's `src/server/phone/cpace.ts`, checked
+against the IETF draft's test vectors): neither the code nor the phone's key crosses the network.
+5 wrong tries burn the code on the PC, and an address is paused for a minute; the phone then shows
+"Trop d'essais. Ce code est bloqué, affiche un nouveau code sur le PC."
+`npm run e2e:atlas` runs the phone's pairing code against Atlas OS's real phone server.
 
 # Before each commit
 

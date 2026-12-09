@@ -46,7 +46,7 @@ const fr = {
   "error.unreachable.body":
     "Vérifie que le téléphone et le PC sont sur le même Wi-Fi, et qu’Atlas OS est ouvert. L’adresse peut aussi avoir changé.",
   "error.too_many.title": "Trop d’essais",
-  "error.too_many.body": "Le PC met l’appairage en pause une minute. Rien n’est cassé, respire, puis réessaie.",
+  "error.too_many.body": "Ce code est bloqué, affiche un nouveau code sur le PC.",
   // Errors the design does not draw (kept from the first version, shown in the same banner)
   "error.bad_proof.title": "Le code ne correspond pas",
   "error.bad_proof.body": "Le PC a refusé l’appairage. Affiche un nouveau code dans Atlas OS.",
@@ -114,7 +114,7 @@ const en: Record<keyof typeof fr, string> = {
   "error.unreachable.body":
     "Check that the phone and the PC are on the same Wi-Fi, and that Atlas OS is open. The address may also have changed.",
   "error.too_many.title": "Too many tries",
-  "error.too_many.body": "The PC pauses pairing for one minute. Nothing is broken, take a breath, then try again.",
+  "error.too_many.body": "This code is blocked, show a new code on the PC.",
   "error.bad_proof.title": "The code does not match",
   "error.bad_proof.body": "The PC refused the pairing. Show a new code in Atlas OS.",
   "error.read_only.title": "Atlas OS is read-only",
