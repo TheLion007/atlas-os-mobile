@@ -1,0 +1,77 @@
+# Atlas OS sur téléphone — guide d'utilisation
+
+_English: [GUIDE.md](./GUIDE.md)._
+
+## Ce que fait l'appli aujourd'hui
+
+**Pour l'instant, l'appli sait seulement s'appairer à ton PC.** Elle ne copie pas encore ton
+planning : les écrans « Aujourd'hui », « 28 jours » et « Réglages » existent, mais le plan n'y
+apparaît pas. La synchronisation du planning, la lecture hors ligne, le rappel du matin et les
+widgets arrivent avec les prochaines versions. Cette version est une **préversion** : elle sert à
+vérifier que l'appairage marche bien chez toi.
+
+Il te faut **Atlas OS 1.3.1 ou plus récent** sur ton PC (le code de secours n'existe qu'à partir
+de la 1.3.1 ; le QR code marche dès la 1.3.0).
+
+## 1. Installer l'APK
+
+1. Sur ton téléphone, ouvre la page des versions du dépôt de l'appli
+   (<https://github.com/TheLion007/atlas-os-mobile/releases>) et télécharge le fichier
+   `atlas-os-vX.Y.Z.apk`.
+2. Ouvre le fichier téléchargé. Android te dit que l'installation depuis cette source n'est pas
+   autorisée : touche **Paramètres**, active **Autoriser depuis cette source** pour ton navigateur
+   (ou ton gestionnaire de fichiers), reviens en arrière, puis touche **Installer**.
+3. Les mises à jour s'installent de la même façon, par-dessus la version précédente : tes données
+   restent. Tu peux retirer l'autorisation « sources inconnues » ensuite.
+
+L'APK est signé avec la clé de l'auteur. Ne l'installe que depuis la page des versions du dépôt.
+
+## 2. Appairer avec le QR code
+
+1. Le téléphone et le PC doivent être sur **le même Wi-Fi**.
+2. Sur le PC, dans Atlas OS : **Paramètres › Téléphone › Appairer un téléphone**. Un QR code
+   apparaît, valable **5 minutes**, pour **un seul** téléphone.
+3. Sur le téléphone : **Scanner le QR code** (autorise l'appareil photo, il ne sert qu'à ça) et
+   vise le QR code.
+4. « C'est appairé. » : le téléphone apparaît dans la liste de **Paramètres › Téléphone** sur le PC.
+
+## 3. Appairer avec le code de secours (sans appareil photo)
+
+1. Sur le PC, **Paramètres › Téléphone › Appairer un téléphone** : à côté du QR code se trouve un
+   **code de secours** de 8 caractères (par exemple `7K4M-9QX2`). Plus bas, Atlas OS affiche
+   **l'adresse de ce PC** (par exemple `192.168.0.138:47613`).
+2. Sur le téléphone : **Saisir le code à la main**. Tape l'adresse (le port 47613 est ajouté si
+   tu l'oublies), puis le code : majuscules ou minuscules, peu importe. Les lettres qui se
+   ressemblent (0, O, 1, I, L) n'existent pas dans ces codes.
+3. Touche **Appairer**.
+
+Le code et la clé ne circulent jamais sur ton Wi-Fi : le téléphone et le PC les calculent chacun de
+leur côté (échange de clé à mot de passe). Après **5 essais ratés**, le code est bloqué (le QR code
+aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
+
+## 4. Révoquer un téléphone
+
+- **Depuis le PC :** Paramètres › Téléphone › **Retirer** à côté du téléphone. Il ne reçoit plus
+  rien. À son prochain contact, l'appli affiche **« Ce PC ne te reconnaît plus. Réapparie ton
+  téléphone. »** avec un bouton **Réapparier**.
+  Si c'était le dernier téléphone appairé, Atlas OS ferme son écoute sur le réseau (il ne répond
+  plus à personne) : l'appli affiche alors « Je ne trouve pas ce PC » au lieu du message
+  ci-dessus. C'est voulu : un PC sans téléphone appairé ne se signale pas sur le réseau.
+- **Depuis le téléphone :** onglet **Réglages › Dissocier ce PC**. Le téléphone oublie sa clé. Pense
+  aussi à le retirer dans Atlas OS (Paramètres › Téléphone).
+
+## 5. Dépannage
+
+| Message ou symptôme | Que faire |
+| --- | --- |
+| « Je ne trouve pas ce PC » | Le téléphone et le PC sont-ils sur le **même Wi-Fi** (pas le réseau « invité », pas les données mobiles) ? Atlas OS est-il **ouvert** sur le PC ? L'**adresse** a peut-être changé : reprends celle affichée dans Paramètres › Téléphone. |
+| Rien ne répond alors que tout est bon | **Pare-feu Windows :** la première fois qu'Atlas OS écoute sur le réseau, Windows demande l'autorisation. Choisis **Réseaux privés** et autorise. Si tu as refusé : Windows › Sécurité › Pare-feu › Autoriser une application, et coche « Privé » pour Atlas OS. Vérifie aussi que ton Wi-Fi est classé « Réseau privé ». |
+| « Ce code a expiré » | Le QR code et le code de secours durent 5 minutes. Touche **Nouveau code** sur le PC, puis recommence. |
+| « Ce code a déjà servi » | Un code n'appaire qu'un téléphone, une fois. Affiches-en un nouveau sur le PC. |
+| « Trop d'essais » | 5 essais ratés bloquent le code, et le PC met l'adresse en pause une minute. Affiche un nouveau code, attends une minute, réessaie. |
+| Le code est refusé alors qu'il est juste | Vérifie l'adresse (et son port 47613). Un code de secours n'est valable que sur le PC qui l'affiche. |
+| Plusieurs adresses dans le QR code | Normal : le téléphone les essaie l'une après l'autre. |
+| « Ce PC ne te reconnaît plus » | Le téléphone a été retiré dans Atlas OS : touche **Réapparier**. |
+
+Si rien ne marche, note le message exact et le numéro de version d'Atlas OS (Paramètres) et de
+l'appli (Réglages), et ouvre un ticket sur le dépôt.

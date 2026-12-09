@@ -5,16 +5,16 @@ your PC over your home Wi-Fi. **No account, no server, no cloud.** Pair once by 
 in Atlas OS (Settings › Phone); the phone keeps the last copy, so your day is there even with the
 PC off. Locked projects never leave the PC.
 
-_Français : voir [README.fr.md](./README.fr.md)._
+_Français : voir [README.fr.md](./README.fr.md)._ User guide: [docs/GUIDE.md](./docs/GUIDE.md) · [docs/GUIDE.fr.md](./docs/GUIDE.fr.md).
 
 ## Status
 
-Early development, Android first.
+Early development, Android first. **Today the app only pairs with Atlas OS; the plan itself arrives with M3.**
 
 | Step                                         | State   |
 | -------------------------------------------- | ------- |
 | M1 — App skeleton, APK built by CI           | ✅      |
-| M2 — Pairing by QR code                      | ✅      |
+| M2 — Pairing by QR code and by backup code   | ✅      |
 | M3 — Sync over Wi-Fi                         | planned |
 | M4 — Offline plan, "last sync X ago"         | planned |
 | M5 — Morning reminder with the day's plan    | planned |
@@ -50,11 +50,11 @@ Install the test APK from the CI run, then either:
 
 - **Without Atlas OS:** `npm run fake-pc -- --lan` on a computer on the same Wi-Fi, and scan the
   QR code printed in the terminal (Windows asks once to allow Node on private networks).
-- **With Atlas OS:** run Atlas OS from its `feat/phone-server` branch (`npm run dev`, plus
-  `node electron/phone-server.cjs http://127.0.0.1:3000` until the desktop build includes it),
-  open Settings › Phone › Pair a phone, and scan.
+- **With Atlas OS 1.3.1+:** open Settings › Phone › Pair a phone, then scan the QR code or enter the
+  backup code and the PC's address. `npm run e2e:atlas` runs the app's pairing code against Atlas OS's
+  real phone server (needs an Atlas OS checkout).
 
-The app also accepts the pasted `atlas-os://pair?…` link. The pairing (including the phone's key)
+The pairing (including the phone's key)
 is kept in `expo-secure-store`, encrypted with an Android Keystore key.
 
 ## Releases (maintainer)

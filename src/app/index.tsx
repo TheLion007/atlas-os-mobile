@@ -1,12 +1,15 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import * as Crypto from "expo-crypto";
+import { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import app from "../../app.json";
 import { t } from "../i18n";
 import { Mascot } from "../mascot/Mascot";
 import { forgetPairing, usePairing } from "../pairing/store";
+import { checkPc, type PcStatus } from "../protocol/hello";
 import { colors, fonts } from "../theme";
+import { ErrorBanner } from "../ui/ErrorBanner";
 import { Body, Button, Caption, Title } from "../ui/kit";
 import { Tabs, type TabId } from "../ui/Tabs";
 
@@ -17,6 +20,22 @@ import { Tabs, type TabId } from "../ui/Tabs";
 export default function Home() {
   const { loaded, pairing } = usePairing();
   const [tab, setTab] = useState<TabId>("today");
+  // What the PC says about this phone. null while we do not know: never shown as "connected".
+  const [pc, setPc] = useState<PcStatus | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!pairing) return;
+    let alive = true;
+    setPc(null);
+    void checkPc(pairing, {
+      fetch: (url, init) => fetch(url, init),
+      now: Date.now,
+      randomBytes: (n) => Crypto.getRandomBytes(n),
+    }).then((s) => alive && setPc(s));
+    return () => {
+      alive = false;
+    };
+  }, [pairing, attempt]);
   if (!loaded) return <View style={s.fill} />;
   if (!pairing) return <Welcome />;
 
@@ -30,6 +49,18 @@ export default function Home() {
     <SafeAreaView style={s.fill}>
       <ScrollView contentContainerStyle={s.page}>
         <Caption>{pairing.pcName}</Caption>
+        {pc === "not_recognised" && (
+          <View style={s.banner}>
+            <ErrorBanner kind="revoked" />
+            <Button label={t("repair")} onPress={() => router.push("/scan")} />
+          </View>
+        )}
+        {pc === "unreachable" && (
+          <View style={s.banner}>
+            <ErrorBanner kind="unreachable" />
+            <Button label={t("retry")} kind="secondary" onPress={() => setAttempt((n) => n + 1)} />
+          </View>
+        )}
         {tab === "today" && <Title>{t("tabToday")}</Title>}
         {tab === "next" && <Title>{t("tabNext")}</Title>}
         {tab === "settings" && <Title>{t("tabSettings")}</Title>}
@@ -88,6 +119,7 @@ function Welcome() {
 const s = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.bg },
   page: { padding: 24, gap: 14, flexGrow: 1 },
+  banner: { gap: 12 },
   empty: { alignItems: "center", gap: 14, paddingTop: 40 },
   version: { fontFamily: fonts.mono, fontSize: 12, color: colors.faint, textAlign: "center" },
   welcome: { flexGrow: 1, padding: 24, paddingBottom: 28 },

@@ -69,8 +69,11 @@ const fr = {
   tabNext: "28 jours",
   tabSettings: "Réglages",
   waitingData: "Le plan arrive avec la prochaine version.",
-  forget: "Oublier ce PC",
-  forgetTitle: "Oublier « {pc} » ?",
+  forget: "Dissocier ce PC",
+  forgetTitle: "Dissocier « {pc} » ?",
+  revokedTitle: "Ce PC ne te reconnaît plus.",
+  revokedBody: "Réapparie ton téléphone.",
+  repair: "Réapparier",
   forgetBody: "Le téléphone oublie sa clé. Pense aussi à le retirer dans Atlas OS › Paramètres › Téléphone.",
   cancel: "Annuler",
 } as const;
@@ -135,8 +138,11 @@ const en: Record<keyof typeof fr, string> = {
   tabNext: "28 days",
   tabSettings: "Settings",
   waitingData: "The plan arrives with the next version.",
-  forget: "Forget this PC",
-  forgetTitle: "Forget “{pc}”?",
+  forget: "Unpair this PC",
+  forgetTitle: "Unpair “{pc}”?",
+  revokedTitle: "This PC no longer recognises you.",
+  revokedBody: "Pair your phone again.",
+  repair: "Pair again",
   forgetBody: "The phone forgets its key. Also remove it in Atlas OS › Settings › Phone.",
   cancel: "Cancel",
 };
@@ -168,9 +174,11 @@ export type ErrorKind =
   | "storage"
   | "not_atlas"
   | "version"
-  | "invalid";
+  | "invalid"
+  | "revoked";
 
 export function errorText(kind: ErrorKind, lang = phoneLanguage()): { title: string; body: string } {
+  if (kind === "revoked") return { title: t("revokedTitle", {}, lang), body: t("revokedBody", {}, lang) };
   return {
     title: t(`error.${kind}.title` as Key, {}, lang),
     body: t(`error.${kind}.body` as Key, {}, lang),
