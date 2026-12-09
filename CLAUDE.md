@@ -25,9 +25,11 @@ https://claude.ai/artifact/TSjRW2TShNrfQ33kC7xFiC (received 2026-12-09).
 
 Pip is the **3D character of Atlas OS** (`src/design/mascot3d` in the PC app, procedural three.js,
 no model files), **not** the 2D drawing in the design file. Screens use only
-`<Mascot state size />` (`src/mascot/`). Pre-rendered frames from the 3D go in `assets/mascot/`
-and are listed in `src/mascot/assets.ts`; until they exist the Mascot draws nothing. Never
-substitute the 2D Pip.
+`<Mascot state size />` (`src/mascot/`). Four renders of it (idle, cheer = happy, nap = sleeping, icon = greeting; 512 px, transparent) are in
+`assets/mascot/`, listed in `src/mascot/assets.ts`; the movement is added in `Mascot.tsx`. The
+`icon` render is the fixed picture for widgets and the notification. Never substitute the 2D Pip.
+To re-render: serve Atlas OS's `Pip3D` in a small Vite page and screenshot it with a transparent
+background (expressions idle / happy / sleeping / greeting).
 
 # Open decisions (Atlas OS side, not done)
 
