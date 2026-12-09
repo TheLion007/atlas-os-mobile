@@ -130,11 +130,35 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
     res.end(body === undefined ? "" : JSON.stringify(body));
   };
 
+  // Like Atlas OS: anything not from a paired phone gets this same answer.
+  const notFound = (res) => send(res, 404, { error: { code: "not_found" } });
+
+  /** A paired phone's signed request ("get" or "hello"); returns an error code or null. */
+  function check(h, what) {
+    const device = String(h["x-atlas-device"] ?? "");
+    const p = phones.get(device);
+    if (!p || p.status !== "paired") return "not_found";
+    const time = String(h["x-atlas-time"] ?? "");
+    const nonce = String(h["x-atlas-nonce"] ?? "");
+    const sig = b64(hmac(sub(p.key, "auth"), `atlas-${what}/1|${device}|${time}|${nonce}`));
+    if (!same(sig, h["x-atlas-sig"])) return "not_found";
+    if (Math.abs(Date.now() - Number(time)) > MAX_SKEW_MS) return "stale_request";
+    if (seen.has(`${device}|${nonce}`)) return "replayed";
+    seen.add(`${device}|${nonce}`);
+    return null;
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, "http://fake");
-    if (req.method === "GET" && url.pathname === "/phone/v1/hello")
-      return send(res, 200, { format: "atlas-phone-server/1", pc });
+    if (req.method === "GET" && url.pathname === "/phone/v1/hello") {
+      const bad = check(req.headers, "hello");
+      if (bad === "not_found") return notFound(res);
+      if (bad) return send(res, 401, { error: { code: bad } });
+      return send(res, 200, { format: "atlas-phone-server/1", pc: { id: pc.id } });
+    }
     if (req.method === "POST" && url.pathname === "/phone/v1/pair") {
+      const showing = [...phones.values()].some((p) => p.status === "pending" && p.expires > Date.now());
+      if (!showing) return notFound(res);
       let text = "";
       for await (const c of req) text += c;
       let b;
@@ -153,22 +177,15 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
     }
     if (req.method === "GET" && url.pathname === "/phone/v1/bundle") {
       const h = req.headers;
-      const device = String(h["x-atlas-device"] ?? "");
-      const p = phones.get(device);
-      if (!p || p.status !== "paired") return send(res, 404, { error: { code: "unknown_phone" } });
-      const time = String(h["x-atlas-time"] ?? "");
-      const nonce = String(h["x-atlas-nonce"] ?? "");
-      const sig = b64(hmac(sub(p.key, "auth"), `atlas-get/1|${device}|${time}|${nonce}`));
-      if (!same(sig, h["x-atlas-sig"])) return send(res, 401, { error: { code: "bad_signature" } });
-      if (Math.abs(Date.now() - Number(time)) > MAX_SKEW_MS)
-        return send(res, 401, { error: { code: "stale_request" } });
-      if (seen.has(`${device}|${nonce}`)) return send(res, 401, { error: { code: "replayed" } });
-      seen.add(`${device}|${nonce}`);
-      const env = seal(bundle(), device, p.key);
+      const bad = check(h, "get");
+      if (bad === "not_found") return notFound(res);
+      if (bad) return send(res, 401, { error: { code: bad } });
+      const device = String(h["x-atlas-device"]);
+      const env = seal(bundle(), device, phones.get(device).key);
       if (h["x-atlas-rev"] === env.rev) return send(res, 304, undefined, { etag: env.rev });
       return send(res, 200, env, { etag: env.rev });
     }
-    return send(res, 404, { error: { code: "not_found" } });
+    return notFound(res);
   }
 
   const server = http.createServer((req, res) => void handle(req, res));

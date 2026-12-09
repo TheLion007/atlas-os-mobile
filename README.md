@@ -14,7 +14,7 @@ Early development, Android first.
 | Step                                         | State   |
 | -------------------------------------------- | ------- |
 | M1 — App skeleton, APK built by CI           | ✅      |
-| M2 — Pairing by QR code                      | planned |
+| M2 — Pairing by QR code                      | ✅      |
 | M3 — Sync over Wi-Fi                         | planned |
 | M4 — Offline plan, "last sync X ago"         | planned |
 | M5 — Morning reminder with the day's plan    | planned |
@@ -31,7 +31,7 @@ version.
 
 ## Develop
 
-Requirements: Node 22.13+. To build the APK yourself: JDK 17 and the Android SDK.
+Requirements: Node 24 (the tests run the TypeScript in `src/protocol` directly). To build the APK yourself: JDK 17 and the Android SDK.
 
 ```
 npm ci
@@ -43,6 +43,19 @@ bash scripts/build-apk.sh
 `tools/fake-pc.mjs` speaks Atlas OS's protocol (see [spec/](./spec/README.md)) and prints a pairing
 QR code in the terminal, so the app can be developed without Atlas OS. Its tests check it against
 the test vectors Atlas OS publishes.
+
+## Trying pairing on a real phone
+
+Install the test APK from the CI run, then either:
+
+- **Without Atlas OS:** `npm run fake-pc -- --lan` on a computer on the same Wi-Fi, and scan the
+  QR code printed in the terminal (Windows asks once to allow Node on private networks).
+- **With Atlas OS:** run Atlas OS from its `feat/phone-server` branch (`npm run dev`, plus
+  `node electron/phone-server.cjs http://127.0.0.1:3000` until the desktop build includes it),
+  open Settings › Phone › Pair a phone, and scan.
+
+The app also accepts the pasted `atlas-os://pair?…` link. The pairing (including the phone's key)
+is kept in `expo-secure-store`, encrypted with an Android Keystore key.
 
 ## Releases (maintainer)
 

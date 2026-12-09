@@ -76,6 +76,7 @@ describe("pairing and syncing with the fake PC", () => {
   });
 
   it("refuses a forged proof, a forged signature, an old request and an unknown phone", async () => {
+    // (Like Atlas OS: a forged signature and an unknown phone both get the same 404.)
     const q = new URLSearchParams(fake.offer().split("?")[1]);
     const device = q.get("device");
     const key = Buffer.from(q.get("key"), "base64url");
@@ -89,14 +90,36 @@ describe("pairing and syncing with the fake PC", () => {
       method: "POST",
       body: JSON.stringify({ device, name: "x", nonce, proof: b64(hmac(sub(key, "auth"), `atlas-pair/1|${device}|${nonce}`)) }),
     });
-    assert.equal((await signed(device, crypto.randomBytes(32))).status, 401);
+    assert.equal((await signed(device, crypto.randomBytes(32))).status, 404);
     assert.equal((await signed(device, key, { time: Date.now() - 600_000 })).status, 401);
     assert.equal((await signed("x".repeat(24), key)).status, 404);
   });
 
-  it("answers hello with its identity", async () => {
-    const hello = await (await fetch(`${base}/phone/v1/hello`)).json();
-    assert.deepEqual(hello, { format: "atlas-phone-server/1", pc: fake.pc });
+  it("answers hello only to a paired phone, and pairing only while a code is shown", async () => {
+    const anon = await fetch(`${base}/phone/v1/hello`);
+    assert.deepEqual([anon.status, await anon.text()], [404, '{"error":{"code":"not_found"}}']);
+    const q = new URLSearchParams(fake.offer().split("?")[1]);
+    const device = q.get("device");
+    const key = Buffer.from(q.get("key"), "base64url");
+    const nonce = b64(crypto.randomBytes(16));
+    await fetch(`${base}/phone/v1/pair`, {
+      method: "POST",
+      body: JSON.stringify({ device, name: "x", nonce, proof: b64(hmac(sub(key, "auth"), `atlas-pair/1|${device}|${nonce}`)) }),
+    });
+    const time = String(Date.now());
+    const n2 = b64(crypto.randomBytes(16));
+    const hello = await fetch(`${base}/phone/v1/hello`, {
+      headers: {
+        "x-atlas-device": device,
+        "x-atlas-time": time,
+        "x-atlas-nonce": n2,
+        "x-atlas-sig": b64(hmac(sub(key, "auth"), `atlas-hello/1|${device}|${time}|${n2}`)),
+      },
+    });
+    assert.deepEqual(await hello.json(), { format: "atlas-phone-server/1", pc: { id: fake.pc.id } });
+    // No code on screen any more: pairing is not even considered.
+    const late = await fetch(`${base}/phone/v1/pair`, { method: "POST", body: "{}" });
+    assert.deepEqual([late.status, await late.text()], [404, '{"error":{"code":"not_found"}}']);
   });
 
   it("makes a sample plan that starts today", () => {
