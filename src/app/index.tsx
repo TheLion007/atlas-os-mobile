@@ -1,3 +1,4 @@
+import app from "../../app.json";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -10,7 +11,7 @@ import { belongsTo } from "../sync/core";
 import { useSync } from "../sync/store";
 import { useAutoSync } from "../sync/useAutoSync";
 import { colors, fonts } from "../theme";
-import { Body, Button, Title } from "../ui/kit";
+import { Body, Button, Title, Caption } from "../ui/kit";
 import { Settings } from "../ui/Settings";
 import { SyncBanner } from "../ui/SyncBanner";
 import { Tabs, type TabId } from "../ui/Tabs";
@@ -57,6 +58,7 @@ export default function Home() {
         {tab === "settings" ? (
           <>
             <Title>{t("tabSettings")}</Title>
+            <Caption>{t("version", { v: app.expo.version })}</Caption>
             <Settings pairing={pairing} syncedAt={copy?.syncedAt ?? null} now={now} />
           </>
         ) : (

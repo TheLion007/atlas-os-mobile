@@ -10,15 +10,17 @@ Guide d'utilisation : [docs/GUIDE.fr.md](./docs/GUIDE.fr.md) · [docs/GUIDE.md](
 
 ## Où on en est
 
-Début du développement, Android d'abord. **Aujourd'hui l'appli sait seulement s'appairer à Atlas OS ; le planning arrive avec M3.**
+Début du développement, Android d'abord. **Aujourd'hui l'appli s'appaire à Atlas OS, copie ton
+planning par le Wi-Fi, l'affiche pour aujourd'hui et les 28 prochains jours, même PC éteint, et te
+le rappelle le matin.** Les widgets restent à faire.
 
 | Étape                                             | État     |
 | ------------------------------------------------- | -------- |
 | M1 — Squelette de l'appli, APK construit par la CI | ✅       |
 | M2 — Appairage par QR code et code de secours     | ✅       |
-| M3 — Synchro par le Wi-Fi                         | à venir  |
-| M4 — Planning hors ligne, « dernière synchro »    | à venir  |
-| M5 — Rappel du matin avec le plan du jour         | à venir  |
+| M3 — Synchro par le Wi-Fi                         | ✅       |
+| M4 — Planning hors ligne, « dernière synchro »    | ✅       |
+| M5 — Rappel du matin avec le plan du jour         | ✅       |
 | M6 — Widgets d'écran d'accueil                    | à venir  |
 
 ## Installer

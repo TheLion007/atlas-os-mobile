@@ -9,7 +9,9 @@ _Français : voir [README.fr.md](./README.fr.md)._ User guide: [docs/GUIDE.md](.
 
 ## Status
 
-Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi and shows today and the days ahead.** It needs Atlas OS 1.4.2 or newer.
+Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi,
+shows today and the next 28 days even with the PC off, and reminds you in the morning.** Widgets are
+still to come.
 
 | Step                                         | State   |
 | -------------------------------------------- | ------- |
