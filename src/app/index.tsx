@@ -1,4 +1,3 @@
-import app from "../../app.json";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -10,8 +9,9 @@ import { dayKey, shortDate } from "../plan/format";
 import { belongsTo } from "../sync/core";
 import { useSync } from "../sync/store";
 import { useAutoSync } from "../sync/useAutoSync";
-import { colors, fonts } from "../theme";
-import { Body, Button, Title, Caption } from "../ui/kit";
+import { useAutoUpdateCheck, useUpdate } from "../update/store";
+import { colors, fonts, radius } from "../theme";
+import { Body, Button, Title } from "../ui/kit";
 import { Settings } from "../ui/Settings";
 import { SyncBanner } from "../ui/SyncBanner";
 import { Tabs, type TabId } from "../ui/Tabs";
@@ -42,6 +42,8 @@ export default function Home() {
   const { loaded, pairing } = usePairing();
   const [tab, setTab] = useState<TabId>("today");
   const { copy: stored, status, syncing, loaded: planLoaded } = useSync();
+  useAutoUpdateCheck();
+  const update = useUpdate();
   useAutoSync(loaded ? (pairing?.device ?? null) : undefined);
   const ticking = useNow();
   if (!loaded) return <View style={s.fill} />;
@@ -55,10 +57,15 @@ export default function Home() {
   return (
     <SafeAreaView style={s.fill}>
       <ScrollView contentContainerStyle={s.page}>
+        {tab !== "settings" && (update.status === "available" || update.status === "ready") && (
+          <View accessibilityRole="alert" style={s.update}>
+            <Text style={s.updateText}>{t("updateAvailable")}</Text>
+            <Button label={t("see")} kind="secondary" onPress={() => setTab("settings")} />
+          </View>
+        )}
         {tab === "settings" ? (
           <>
             <Title>{t("tabSettings")}</Title>
-            <Caption>{t("version", { v: app.expo.version })}</Caption>
             <Settings pairing={pairing} syncedAt={copy?.syncedAt ?? null} now={now} />
           </>
         ) : (
@@ -125,6 +132,8 @@ function Welcome() {
 }
 
 const s = StyleSheet.create({
+  update: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.card, paddingVertical: 10, paddingHorizontal: 14 },
+  updateText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.fg },
   fill: { flex: 1, backgroundColor: colors.bg },
   page: { padding: 24, gap: 14, flexGrow: 1 },
   empty: { alignItems: "center", gap: 14, paddingTop: 40 },

@@ -4,11 +4,18 @@
 
 ### English
 
+- **Updates from the app** (Settings › Updates): "New version available", download and Android's
+  installer, only on your tap, after checking the file is signed with the same key. The automatic
+  check is on by default, as in Atlas OS on the PC, and can be switched off.
 - The version number is shown at the top of Settings.
 - The French README and the repository status no longer say the plan is still to come.
 
 ### Français
 
+- **Mise à jour depuis l’appli** (Réglages › Mises à jour) : « Nouvelle version disponible »,
+  téléchargement et installateur d’Android, seulement quand tu appuies, après vérification que le
+  fichier est signé avec la même clé. La vérification automatique est activée par défaut, comme dans
+  Atlas OS sur le PC, et se désactive.
 - Le numéro de version est affiché en haut de Réglages.
 - Le README ne dit plus que le planning reste à venir.
 
