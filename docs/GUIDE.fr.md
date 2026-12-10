@@ -5,8 +5,8 @@ _English: [GUIDE.md](./GUIDE.md)._
 ## Ce que fait l'appli aujourd'hui
 
 L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la journée en cours** et
-**les jours suivants**, même quand le PC est éteint. Le rappel du matin et les widgets arrivent avec
-les prochaines versions. Cette version est une **préversion**.
+**les jours suivants**, même quand le PC est éteint. Un **rappel le matin** te donne le plan du jour. Les widgets arrivent avec
+une prochaine version. Cette version est une **préversion**.
 
 Il te faut **Atlas OS 1.4.2 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
 appairer, mais n'arrivent pas à envoyer le planning.
@@ -61,6 +61,10 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
   envoie alors le plan tel qu'il était à la fermeture. Le PC doit rester allumé.
 - Hors de portée du PC, tu vois la **dernière copie reçue**, avec l'heure de la copie. Au-delà de
   **24 h** sans synchro, un bandeau jaune te prévient.
+- **Rappel du matin** : à 07:30 par défaut, règle l'heure dans **Réglages** (− et +, par 5 minutes ;
+  maintiens pour aller vite). Il est programmé sur le téléphone pour les 7 prochains jours à partir de
+  la dernière copie, donc il sonne PC éteint et en mode avion. Un jour sans travail prévu ne sonne pas.
+  Android te demande l'autorisation d'envoyer des notifications.
 - L'onglet **28 jours** montre la charge des 7 premiers jours, puis chaque jour. En bas, **Ne rentre
   pas encore** liste les tâches qui dépassent la période (il faut pour cela une version d'Atlas OS
   plus récente que la 1.4.2).

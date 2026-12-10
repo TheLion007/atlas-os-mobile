@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 (not released / non publiée)
+
+### English
+
+- **Morning reminder** with the day’s plan, at the hour you choose, scheduled on the phone for 7 days
+  and again after each sync: it rings with the PC off and with no network.
+
+### Français
+
+- **Rappel du matin** avec le plan du jour, à l’heure que tu choisis, programmé sur le téléphone pour
+  7 jours et reprogrammé après chaque synchro : il sonne PC éteint et sans réseau.
+
 ## 0.5.0 (not released / non publiée)
 
 ### English

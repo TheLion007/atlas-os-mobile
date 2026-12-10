@@ -4,6 +4,7 @@ import fs from "node:fs";
 import test from "node:test";
 import { ago, dayHeader, dayKey, dueCount, isStale, load, dayOfPlan, duration, reason, summary, timeline } from "../src/plan/format.ts";
 import { isBundle } from "../src/protocol/bundle.ts";
+import { reminders, stepTime } from "../src/reminder/plan.ts";
 import { openEnvelope, revisionOf } from "../src/protocol/envelope.ts";
 import { pairWithPc, parsePairingLink } from "../src/protocol/pairing.ts";
 import { syncOnce } from "../src/sync/core.ts";
@@ -178,4 +179,32 @@ test("the list of what does not fit is optional, and checked when there", () => 
   assert.ok(isBundle(bundle));
   assert.ok(isBundle({ ...bundle, unscheduled: [task] }));
   assert.ok(!isBundle({ ...bundle, unscheduled: [{ title: "x" }] }));
+});
+
+test("the morning reminder: one per coming day with work, at the chosen hour", () => {
+  const start = new Date(2026, 11, 9, 6, 0);
+  const bundle = sampleBundle(start);
+  const [first] = bundle.days;
+  const all = reminders(bundle, start.getTime(), 7 * 60 + 30, "fr");
+  assert.ok(all.length >= 1 && all.length <= 7);
+  assert.equal(all[0].id, `plan-${first.day}`);
+  assert.deepEqual([all[0].at.getHours(), all[0].at.getMinutes()], [7, 30]);
+  assert.match(all[0].title, /^Ton plan du jour · /);
+  assert.equal(all[0].body.split("\n").length, first.blocks.length);
+  assert.ok(all.every((r) => bundle.days.find((d) => `plan-${d.day}` === r.id).blocks.length > 0));
+});
+
+test("an hour already past is not scheduled, and nothing beyond the copy", () => {
+  const start = new Date(2026, 11, 9, 8, 0);
+  const bundle = sampleBundle(start);
+  const all = reminders(bundle, start.getTime(), 7 * 60 + 30, "en");
+  assert.ok(all.every((r) => r.at.getTime() > start.getTime()));
+  assert.ok(!all.some((r) => r.id === `plan-${bundle.days[0].day}`));
+  assert.deepEqual(reminders(bundle, new Date(2027, 5, 1).getTime(), 450, "en"), []);
+});
+
+test("the hour moves by 5 minutes and wraps around midnight", () => {
+  assert.equal(stepTime(450, 1), 455);
+  assert.equal(stepTime(0, -1), 1435);
+  assert.equal(stepTime(1435, 1), 0);
 });
