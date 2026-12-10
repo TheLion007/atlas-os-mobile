@@ -1,79 +1,78 @@
 import { router } from "expo-router";
-import * as Crypto from "expo-crypto";
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import app from "../../app.json";
 import { t } from "../i18n";
 import { Mascot } from "../mascot/Mascot";
-import { forgetPairing, usePairing } from "../pairing/store";
-import { checkPc, type PcStatus } from "../protocol/hello";
+import { usePairing } from "../pairing/store";
+import { belongsTo } from "../sync/core";
+import { useSync } from "../sync/store";
+import { useAutoSync } from "../sync/useAutoSync";
 import { colors, fonts } from "../theme";
-import { ErrorBanner } from "../ui/ErrorBanner";
-import { Body, Button, Caption, Title } from "../ui/kit";
+import { Body, Button, Title } from "../ui/kit";
+import { Settings } from "../ui/Settings";
+import { SyncBanner } from "../ui/SyncBanner";
 import { Tabs, type TabId } from "../ui/Tabs";
+import { Today } from "../ui/Today";
 
-/**
- * Home. Not paired: Pip's welcome (design 1e). Paired: the three tabs of the design, each with its
- * structure only — no plan, no date, no figure — until the plan sync (M3) exists.
- */
+/** The time, refreshed often enough for "12 min ago" and for the day to change. */
+function useNow(): number {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 20_000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+const clock = (ms: number) => {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+/** Home. Not paired: Pip's welcome (design 1e). Paired: the three tabs of the design. */
 export default function Home() {
   const { loaded, pairing } = usePairing();
   const [tab, setTab] = useState<TabId>("today");
-  // What the PC says about this phone. null while we do not know: never shown as "connected".
-  const [pc, setPc] = useState<PcStatus | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!pairing) return;
-    let alive = true;
-    setPc(null);
-    void checkPc(pairing, {
-      fetch: (url, init) => fetch(url, init),
-      now: Date.now,
-      randomBytes: (n) => Crypto.getRandomBytes(n),
-    }).then((s) => alive && setPc(s));
-    return () => {
-      alive = false;
-    };
-  }, [pairing, attempt]);
+  const { copy: stored, status, syncing, loaded: planLoaded } = useSync();
+  useAutoSync(loaded ? (pairing?.device ?? null) : undefined);
+  const ticking = useNow();
   if (!loaded) return <View style={s.fill} />;
   if (!pairing) return <Welcome />;
 
-  const forget = () =>
-    Alert.alert(t("forgetTitle", { pc: pairing.pcName }), t("forgetBody"), [
-      { text: t("cancel"), style: "cancel" },
-      { text: t("forget"), style: "destructive", onPress: () => void forgetPairing() },
-    ]);
+  const copy = stored && belongsTo(stored, pairing) ? stored : null;
+  // A sync just finished: do not wait for the next tick to say "just now".
+  const now = Math.max(ticking, copy?.syncedAt ?? 0);
+  const offline = status !== null && status !== "ok";
 
   return (
     <SafeAreaView style={s.fill}>
       <ScrollView contentContainerStyle={s.page}>
-        <Caption>{pairing.pcName}</Caption>
-        {pc === "not_recognised" && (
-          <View style={s.banner}>
-            <ErrorBanner kind="revoked" />
-            <Button label={t("repair")} onPress={() => router.push("/scan")} />
-          </View>
-        )}
-        {pc === "unreachable" && (
-          <View style={s.banner}>
-            <ErrorBanner kind="unreachable" />
-            <Button label={t("retry")} kind="secondary" onPress={() => setAttempt((n) => n + 1)} />
-          </View>
-        )}
-        {tab === "today" && <Title>{t("tabToday")}</Title>}
-        {tab === "next" && <Title>{t("tabNext")}</Title>}
-        {tab === "settings" && <Title>{t("tabSettings")}</Title>}
-        {tab !== "settings" ? (
-          <View style={s.empty}>
-            <Mascot state="nap" size={120} />
-            <Body center>{t("waitingData")}</Body>
-          </View>
+        {tab === "settings" ? (
+          <>
+            <Title>{t("tabSettings")}</Title>
+            <Settings pairing={pairing} syncedAt={copy?.syncedAt ?? null} now={now} />
+          </>
         ) : (
-          <View style={{ gap: 14 }}>
-            <Button label={t("forget")} kind="secondary" onPress={forget} />
-            <Text style={s.version}>{t("version", { v: app.expo.version })}</Text>
-          </View>
+          <>
+            <SyncBanner
+              pcName={pairing.pcName}
+              status={status}
+              syncing={syncing}
+              syncedAt={copy?.syncedAt ?? null}
+              now={now}
+            />
+            {tab === "today" && copy ? (
+              <Today bundle={copy.bundle} now={now} copyTime={offline ? clock(copy.syncedAt) : null} />
+            ) : (
+              <View style={s.empty}>
+                <Mascot state="nap" size={120} />
+                <Body center>
+                  {tab === "next" ? t("nextSoon") : planLoaded ? t("firstSync", { pc: pairing.pcName }) : ""}
+                </Body>
+              </View>
+            )}
+          </>
         )}
       </ScrollView>
       <Tabs value={tab} onChange={setTab} />
@@ -119,9 +118,7 @@ function Welcome() {
 const s = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.bg },
   page: { padding: 24, gap: 14, flexGrow: 1 },
-  banner: { gap: 12 },
   empty: { alignItems: "center", gap: 14, paddingTop: 40 },
-  version: { fontFamily: fonts.mono, fontSize: 12, color: colors.faint, textAlign: "center" },
   welcome: { flexGrow: 1, padding: 24, paddingBottom: 28 },
   hero: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 20 },
   welcomeTitle: { fontFamily: fonts.title, fontSize: 30, lineHeight: 35, letterSpacing: -0.6, color: colors.fg, marginTop: 26, marginBottom: 12, textAlign: "center" },

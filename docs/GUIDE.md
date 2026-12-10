@@ -4,13 +4,12 @@ _Français : [GUIDE.fr.md](./GUIDE.fr.md)._
 
 ## What the app does today
 
-**For now the app only pairs with your PC.** It does not copy your plan yet: the "Today", "28 days"
-and "Settings" screens exist, but the plan does not appear in them. Syncing the plan, reading it
-offline, the morning reminder and the widgets come in later versions. This version is a
-**preview**: it is there to check that pairing works at your place.
+The app pairs with your PC, **copies your plan** over Wi-Fi and shows **today**, even when the PC is
+off. The 28-day view, the morning reminder and the widgets come in later versions. This version is a
+**preview**.
 
-You need **Atlas OS 1.4.0 or newer** on your PC (the backup code only exists from 1.4.0 on; the
-QR code works from 1.3.0).
+You need **Atlas OS 1.5.0 or newer** on your PC: versions 1.3.0 to 1.4.1 can pair, but fail to send
+the plan.
 
 ## 1. Install the APK
 
@@ -48,7 +47,23 @@ Neither the code nor the key ever travels over your Wi-Fi: phone and PC each com
 own side (a password-based key exchange). After **5 wrong tries** the code is blocked (the QR code
 too): show a new one on the PC with **New code**.
 
-## 4. Revoke a phone
+## 4. Syncing
+
+- It happens **by itself**: when you open the app, when you come back to it, when Wi-Fi returns, and
+  now and then in the background (every 15 minutes at best; Android decides, and some phones block
+  it to save battery).
+- **Wi-Fi only**, no account, no Internet. The plan is end-to-end encrypted with the key given at
+  pairing.
+- **Locked projects** (padlock) are never sent to the phone.
+- At the top of the screen: **"Last sync … ago"** and the PC's name.
+- The Atlas OS window may be closed: with **Stay available when the window is closed** (Settings ›
+  Phone, on by default), the PC keeps a light standby next to the clock. It then sends the plan as it
+  was when you closed the window. The PC must stay on.
+- Away from the PC you see the **last copy received**, with the time of that copy.
+- If the PC changed address, the app looks for it on the Wi-Fi (this may take a few seconds).
+  Otherwise: **Change address**.
+
+## 5. Revoke a phone
 
 - **From the PC:** Settings › Phone › **Remove** next to the phone. It receives nothing any more.
   The next time it reaches the PC, the app shows **"This PC no longer recognises you. Pair your
@@ -59,7 +74,7 @@ too): show a new one on the PC with **New code**.
 - **From the phone:** **Settings › Unpair this PC**. The phone forgets its key. Also remove it in
   Atlas OS (Settings › Phone).
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 
 | Message or symptom | What to do |
 | --- | --- |
@@ -71,6 +86,10 @@ too): show a new one on the PC with **New code**.
 | The code is refused though it is right | Check the address (and its port 47613). A backup code only works on the PC that shows it. |
 | Several addresses in the QR code | Normal: the phone tries them one after the other. |
 | "This PC no longer recognises you" | The phone was removed in Atlas OS: tap **Pair again**. |
+| "PC not found" although it is on | Same Wi-Fi? Atlas OS open, or present next to the clock? Tap **Try again**, then **Change address** with the one in Settings › Phone. |
+| "No Wi-Fi" | Syncing never uses mobile data. |
+| "Clock mismatch" | Set the phone **and** the PC to automatic time. |
+| "Sync failed" right after updating the app | Check the PC runs **Atlas OS 1.5.0 or newer**. |
 
 If nothing works, note the exact message and the version numbers of Atlas OS (Settings) and of the
 app (Settings), and open an issue on the repository.

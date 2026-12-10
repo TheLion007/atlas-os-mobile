@@ -18,8 +18,8 @@ https://claude.ai/artifact/TSjRW2TShNrfQ33kC7xFiC (received 2026-12-09).
   initiative.
 - Its tokens (colours, fonts Instrument Sans / Bricolage Grotesque / JetBrains Mono, radii 12 for
   controls and 20 for cards) live in one place: `src/theme.ts`. Screens never write a hex value.
-- Screens that depend on data (home, 28 days, offline, notification, widgets) have their structure
-  only, no invented data, until M3 (plan sync).
+- Screens show only what the PC sent (since M3). Parts not built yet (28 days, notification,
+  widgets) have their structure only, no invented data.
 
 # Pip, the mascot
 

@@ -27,7 +27,7 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  kind?: "primary" | "secondary";
+  kind?: "primary" | "secondary" | "danger";
   disabled?: boolean;
 }) {
   const primary = kind === "primary";
@@ -38,12 +38,12 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         s.button,
-        primary ? s.buttonPrimary : s.buttonSecondary,
+        primary ? s.buttonPrimary : kind === "danger" ? s.buttonDanger : s.buttonSecondary,
         { minHeight: primary ? 52 : 48 },
         (pressed || disabled) && { opacity: 0.6 },
       ]}
     >
-      <Text style={[primary ? s.buttonPrimaryText : s.buttonSecondaryText]}>{label}</Text>
+      <Text style={[primary ? s.buttonPrimaryText : s.buttonSecondaryText, kind === "danger" && { color: colors.salmon }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -77,6 +77,7 @@ const s = StyleSheet.create({
   button: { borderRadius: radius.control, alignItems: "center", justifyContent: "center", paddingHorizontal: 22 },
   buttonPrimary: { backgroundColor: colors.accent },
   buttonSecondary: { borderWidth: 1, borderColor: colors.border },
+  buttonDanger: { borderWidth: 1, borderColor: colors.salmon + "4d" },
   buttonPrimaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#ffffff" },
   buttonSecondaryText: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   back: { width: 44, height: 44, borderRadius: radius.control, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Atlas OS",
     "slug": "atlas-os-mobile",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -15,7 +15,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "io.github.thelion007.atlasos",
-      "versionCode": 1
+      "versionCode": 1,
+      "allowBackup": false
     },
     "plugins": [
       "expo-router",
@@ -44,7 +45,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-background-task"
     ],
     "scheme": "atlasosmobile",
     "backgroundColor": "#121419"

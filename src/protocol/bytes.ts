@@ -37,3 +37,7 @@ export function fromBase64url(text: string): Uint8Array {
 }
 
 export const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
+
+/** Bytes back to text; throws on invalid UTF-8. Without TextDecoder, which not every phone engine has. */
+export const fromUtf8 = (bytes: Uint8Array): string =>
+  decodeURIComponent(Array.from(bytes, (b) => (b < 16 ? "%0" : "%") + b.toString(16)).join(""));

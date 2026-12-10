@@ -9,25 +9,28 @@ _Français : voir [README.fr.md](./README.fr.md)._ User guide: [docs/GUIDE.md](.
 
 ## Status
 
-Early development, Android first. **Today the app only pairs with Atlas OS; the plan itself arrives with M3.**
+Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi and shows today.** It needs Atlas OS 1.5.0 or newer.
 
 | Step                                         | State   |
 | -------------------------------------------- | ------- |
 | M1 — App skeleton, APK built by CI           | ✅      |
 | M2 — Pairing by QR code and by backup code   | ✅      |
-| M3 — Sync over Wi-Fi                         | planned |
+| M3 — Sync over Wi-Fi                         | ✅      |
 | M4 — Offline plan, "last sync X ago"         | planned |
 | M5 — Morning reminder with the day's plan    | planned |
 | M6 — Home-screen widgets                     | planned |
 
 The plan and its reasons: Atlas OS's
-[decision record 0003](https://github.com/TheLion007/atlas-os/blob/feat/phone-server/docs/decisions/0003-phone-sync-proposal.fr.md).
+[decision record 0003](https://github.com/TheLion007/atlas-os/blob/main/docs/decisions/0003-phone-sync-proposal.fr.md).
 
 ## Install
 
 Download `atlas-os-vX.Y.Z.apk` from the [releases](../../releases) on your phone and open it
 (Android asks once to allow installing apps from your browser). Updates install over the previous
 version.
+
+A signed APK of `main`, without releasing anything: run the **Signed preview APK** workflow (Actions
+tab) and download the file from the run.
 
 ## Develop
 
@@ -50,8 +53,8 @@ Install the test APK from the CI run, then either:
 
 - **Without Atlas OS:** `npm run fake-pc -- --lan` on a computer on the same Wi-Fi, and scan the
   QR code printed in the terminal (Windows asks once to allow Node on private networks).
-- **With Atlas OS 1.3.1+:** open Settings › Phone › Pair a phone, then scan the QR code or enter the
-  backup code and the PC's address. `npm run e2e:atlas` runs the app's pairing code against Atlas OS's
+- **With Atlas OS 1.5.0+:** open Settings › Phone › Pair a phone, then scan the QR code or enter the
+  backup code and the PC's address. `npm run e2e:atlas` runs the app's pairing and sync code against Atlas OS's
   real phone server (needs an Atlas OS checkout).
 
 The pairing (including the phone's key)
