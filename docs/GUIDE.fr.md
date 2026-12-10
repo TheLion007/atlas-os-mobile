@@ -24,6 +24,22 @@ appairer, mais n'arrivent pas à envoyer le planning.
 
 L'APK est signé avec la clé de l'auteur. Ne l'installe que depuis la page des versions du dépôt.
 
+## Mettre à jour depuis l'appli (à partir de la 0.7.0)
+
+Dans **Réglages › Mises à jour** : la version installée, **Vérifier les mises à jour** et
+l'interrupteur **Vérifier les mises à jour automatiquement**.
+
+- La vérification automatique est **activée par défaut**, comme dans Atlas OS sur le PC : peu après
+  l'ouverture, puis toutes les 4 heures tant que l'appli sert. Elle demande à GitHub la liste des
+  versions publiées ; aucune donnée à toi n'est envoyée.
+- Quand une version plus récente existe : **« Nouvelle version disponible »**. Tu touches
+  **Télécharger**, puis **Installer**, puis tu confirmes dans l'écran d'Android. Rien ne s'installe
+  sans toi.
+- Avant d'ouvrir l'installateur, l'appli vérifie que le fichier est bien Atlas OS, **signé avec la
+  même clé** que ton appli, et plus récent. Sinon il est refusé et supprimé.
+- La première fois, Android peut demander d'autoriser Atlas OS à installer des applications.
+- C'est la **seule** partie de l'appli qui utilise Internet. La synchro avec le PC reste en Wi-Fi.
+
 ## 2. Appairer avec le QR code
 
 1. Le téléphone et le PC doivent être sur **le même Wi-Fi**.
@@ -52,7 +68,7 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 - Elle se fait **toute seule** : à l'ouverture de l'appli, quand tu reviens dessus, quand le Wi-Fi
   revient, et de temps en temps en arrière-plan (au mieux toutes les 15 minutes ; c'est Android qui
   décide, et certains téléphones l'empêchent pour économiser la batterie).
-- **En Wi-Fi seulement**, sans compte et sans Internet. Le planning est chiffré de bout en bout avec
+- **En Wi-Fi seulement**, sans compte, et jamais par Internet. Le planning est chiffré de bout en bout avec
   la clé donnée à l'appairage.
 - Les **projets verrouillés** (cadenas) ne sont jamais envoyés au téléphone.
 - En haut de l'écran : **« Dernière synchro il y a … »** et le nom du PC.

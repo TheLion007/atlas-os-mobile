@@ -5,6 +5,7 @@ import test from "node:test";
 import { ago, dayHeader, dayKey, dueCount, isStale, load, dayOfPlan, duration, reason, summary, timeline } from "../src/plan/format.ts";
 import { isBundle } from "../src/protocol/bundle.ts";
 import { reminders, stepTime } from "../src/reminder/plan.ts";
+import { findUpdate, isNewer, pickUpdate, RELEASES_URL, REPO } from "../src/update/core.ts";
 import { openEnvelope, revisionOf } from "../src/protocol/envelope.ts";
 import { pairWithPc, parsePairingLink } from "../src/protocol/pairing.ts";
 import { syncOnce } from "../src/sync/core.ts";
@@ -207,4 +208,32 @@ test("the hour moves by 5 minutes and wraps around midnight", () => {
   assert.equal(stepTime(450, 1), 455);
   assert.equal(stepTime(0, -1), 1435);
   assert.equal(stepTime(1435, 1), 0);
+});
+
+// A made-up releases list, shaped like GitHub's answer.
+const release = (version, extra = {}) => ({
+  tag_name: `v${version}`,
+  draft: false,
+  prerelease: false,
+  assets: [{ browser_download_url: `https://github.com/${REPO}/releases/download/v${version}/atlas-os-v${version}.apk` }],
+  ...extra,
+});
+
+test("updates: only a newer, published release with its own APK", () => {
+  assert.ok(isNewer("0.10.0", "0.9.9"));
+  assert.ok(!isNewer("0.7.0", "0.7.0"));
+  assert.equal(pickUpdate([release("0.8.0"), release("0.9.0")], "0.7.0").version, "0.9.0");
+  assert.equal(pickUpdate([release("0.7.0"), release("0.6.0")], "0.7.0"), null);
+  assert.equal(pickUpdate([release("0.8.0", { draft: true }), release("0.9.0", { prerelease: true })], "0.7.0"), null);
+  assert.equal(pickUpdate([release("0.8.0", { assets: [] })], "0.7.0"), null);
+  assert.equal(pickUpdate([release("0.8.0", { assets: [{ browser_download_url: "https://example.com/atlas-os-v0.8.0.apk" }] })], "0.7.0"), null);
+  assert.equal(pickUpdate({ message: "rate limited" }, "0.7.0"), null);
+});
+
+test("updates: asks only the releases list of this repository, and says when it cannot", async () => {
+  const asked = [];
+  const found = await findUpdate(async (url) => (asked.push(url), { ok: true, json: async () => [release("1.0.0")] }), "0.7.0");
+  assert.equal(found.version, "1.0.0");
+  assert.deepEqual(asked, [RELEASES_URL]);
+  await assert.rejects(findUpdate(async () => ({ ok: false, json: async () => ({}) }), "0.7.0"));
 });

@@ -25,6 +25,21 @@ the plan.
 
 The APK is signed with the author's key. Only install it from the repository's releases page.
 
+## Updating from the app (from 0.7.0)
+
+In **Settings › Updates**: the installed version, **Check for updates** and the **Check for updates
+automatically** switch.
+
+- The automatic check is **on by default**, as in Atlas OS on the PC: shortly after opening, then
+  every 4 hours while the app is used. It asks GitHub for the list of published versions; none of
+  your data is sent.
+- When a newer version exists: **"New version available"**. Tap **Download**, then **Install**, then
+  confirm on Android's screen. Nothing is installed without you.
+- Before opening the installer, the app checks that the file is Atlas OS, **signed with the same
+  key** as your app, and newer. Otherwise it is refused and deleted.
+- The first time, Android may ask you to allow Atlas OS to install apps.
+- This is the **only** part of the app that uses the Internet. Syncing with the PC stays on Wi-Fi.
+
 ## 2. Pair with the QR code
 
 1. Phone and PC must be on **the same Wi-Fi**.

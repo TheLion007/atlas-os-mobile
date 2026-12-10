@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import app from "../../app.json";
 import { phoneLanguage, t } from "../i18n";
 import { forgetPairing } from "../pairing/store";
 import { ago, dayKey, shortDate } from "../plan/format";
@@ -9,6 +8,7 @@ import { clock, stepTime } from "../reminder/plan";
 import { setReminderTime, useReminder } from "../reminder/schedule";
 import { colors, fonts, radius } from "../theme";
 import { Button, Caption, Card } from "./kit";
+import { Updates } from "./Updates";
 
 /** The morning reminder, the paired PC and how to unpair it (design 1a, tab "Réglages"). */
 export function Settings({ pairing, syncedAt, now }: { pairing: Pairing; syncedAt: number | null; now: number }) {
@@ -32,8 +32,8 @@ export function Settings({ pairing, syncedAt, now }: { pairing: Pairing; syncedA
         <Button label={t("forget")} kind="danger" onPress={forget} />
         <Text style={s.small}>{t("forgetNote")}</Text>
       </Card>
+      <Updates />
       <Card style={s.card}>
-        <Row label={t("appVersion")} value={app.expo.version} />
         <Row label={t("onDevice")} value="" />
       </Card>
     </View>
