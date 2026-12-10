@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 (not released / non publiée)
+
+### English
+
+- The version number is shown at the top of Settings.
+- The French README and the repository status no longer say the plan is still to come.
+
+### Français
+
+- Le numéro de version est affiché en haut de Réglages.
+- Le README ne dit plus que le planning reste à venir.
+
 ## 0.6.0 (not released / non publiée)
 
 ### English
