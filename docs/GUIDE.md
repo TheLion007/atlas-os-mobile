@@ -8,7 +8,7 @@ The app pairs with your PC, **copies your plan** over Wi-Fi and shows **today**,
 off. The 28-day view, the morning reminder and the widgets come in later versions. This version is a
 **preview**.
 
-You need **Atlas OS 1.5.0 or newer** on your PC: versions 1.3.0 to 1.4.1 can pair, but fail to send
+You need **Atlas OS 1.4.2 or newer** on your PC: versions 1.3.0 to 1.4.1 can pair, but fail to send
 the plan.
 
 ## 1. Install the APK
@@ -89,7 +89,7 @@ too): show a new one on the PC with **New code**.
 | "PC not found" although it is on | Same Wi-Fi? Atlas OS open, or present next to the clock? Tap **Try again**, then **Change address** with the one in Settings › Phone. |
 | "No Wi-Fi" | Syncing never uses mobile data. |
 | "Clock mismatch" | Set the phone **and** the PC to automatic time. |
-| "Sync failed" right after updating the app | Check the PC runs **Atlas OS 1.5.0 or newer**. |
+| "Sync failed" right after updating the app | Check the PC runs **Atlas OS 1.4.2 or newer**. |
 
 If nothing works, note the exact message and the version numbers of Atlas OS (Settings) and of the
 app (Settings), and open an issue on the repository.
