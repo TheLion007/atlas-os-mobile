@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import test from "node:test";
-import { ago, dayKey, dayOfPlan, duration, reason, summary, timeline } from "../src/plan/format.ts";
+import { ago, dayHeader, dayKey, dueCount, isStale, load, dayOfPlan, duration, reason, summary, timeline } from "../src/plan/format.ts";
+import { isBundle } from "../src/protocol/bundle.ts";
 import { openEnvelope, revisionOf } from "../src/protocol/envelope.ts";
 import { pairWithPc, parsePairingLink } from "../src/protocol/pairing.ts";
 import { syncOnce } from "../src/sync/core.ts";
@@ -156,4 +157,25 @@ test("the words of the plan", () => {
   assert.deepEqual(timeline([b("11:00", 30), late]).map((r) => r.kind), ["block", "gap", "block"]);
   const today = new Date(2026, 11, 9);
   assert.equal(dayOfPlan(sampleBundle(today), dayKey(today)).day, "2026-12-09");
+});
+
+test("a copy older than a day is stale", () => {
+  assert.equal(isStale(0, 24 * 3_600_000), false);
+  assert.equal(isStale(0, 24 * 3_600_000 + 60_000), true);
+});
+
+test("the days ahead: headers, load, deadlines", () => {
+  assert.equal(dayHeader("2026-12-10", "fr"), "Jeudi 10 déc.");
+  assert.equal(load({ day: "2026-12-10", capacity: 240, minutes: 180, blocks: [] }), 0.75);
+  assert.equal(load({ day: "2026-12-12", capacity: 0, minutes: 0, blocks: [] }), 0);
+  const bundle = sampleBundle(new Date(2026, 11, 9));
+  assert.equal(dueCount(bundle, bundle.items[0].day), 1);
+});
+
+test("the list of what does not fit is optional, and checked when there", () => {
+  const bundle = sampleBundle();
+  const task = { taskId: "t", title: "Grande tâche", projectId: null, minutesLeft: 480 };
+  assert.ok(isBundle(bundle));
+  assert.ok(isBundle({ ...bundle, unscheduled: [task] }));
+  assert.ok(!isBundle({ ...bundle, unscheduled: [{ title: "x" }] }));
 });

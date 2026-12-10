@@ -9,14 +9,14 @@ _Français : voir [README.fr.md](./README.fr.md)._ User guide: [docs/GUIDE.md](.
 
 ## Status
 
-Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi and shows today.** It needs Atlas OS 1.4.2 or newer.
+Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi and shows today and the days ahead.** It needs Atlas OS 1.4.2 or newer.
 
 | Step                                         | State   |
 | -------------------------------------------- | ------- |
 | M1 — App skeleton, APK built by CI           | ✅      |
 | M2 — Pairing by QR code and by backup code   | ✅      |
 | M3 — Sync over Wi-Fi                         | ✅      |
-| M4 — Offline plan, "last sync X ago"         | planned |
+| M4 — Offline plan, "last sync X ago"         | ✅      |
 | M5 — Morning reminder with the day's plan    | planned |
 | M6 — Home-screen widgets                     | planned |
 

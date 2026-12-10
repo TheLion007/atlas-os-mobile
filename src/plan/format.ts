@@ -81,6 +81,30 @@ export function reason(block: Block, day: string, lang: Lang): { text: string; t
   return { tone: "steel", text: fr ? "Priorité" : "Priority" };
 }
 
+/** A copy older than this is flagged: the plan may well have changed on the PC. */
+export const STALE_MS = 24 * 3_600_000;
+export const isStale = (syncedAt: number, now: number): boolean => now - syncedAt > STALE_MS;
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "Jeudi 10 déc." / "Thursday 10 Dec". */
+export function dayHeader(day: string, lang: Lang): string {
+  return `${cap(WEEKDAYS[lang][dateOf(day).getDay()]!)} ${shortDate(day, lang)}`;
+}
+
+export const monthName = (day: string, lang: Lang): string => cap(MONTHS[lang][dateOf(day).getMonth()]!);
+export const dayNumber = (day: string): number => dateOf(day).getDate();
+
+/** How full a day is, 0 to 1; a day off with nothing planned is 0. */
+export function load(day: Day): number {
+  if (day.capacity <= 0) return day.minutes > 0 ? 1 : 0;
+  return Math.min(1, day.minutes / day.capacity);
+}
+
+/** The deadlines of a day (reminders are not "échéances"). */
+export const dueCount = (bundle: Bundle, day: string): number =>
+  bundle.items.filter((i) => i.kind === "due" && i.day === day).length;
+
 /** The blocks of a day with the free time between them (30 minutes or more). */
 export function timeline(blocks: Block[]): ({ kind: "block"; block: Block } | { kind: "gap"; start: string; minutes: number })[] {
   const sorted = [...blocks].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));

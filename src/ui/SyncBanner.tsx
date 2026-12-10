@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { phoneLanguage, t } from "../i18n";
-import { ago } from "../plan/format";
+import { ago, isStale } from "../plan/format";
 import type { SyncStatus } from "../sync/core";
 import { sync } from "../sync/store";
 import { colors, fonts, radius } from "../theme";
@@ -15,12 +15,15 @@ export function SyncBanner({
   syncing,
   syncedAt,
   now,
+  quiet = false,
 }: {
   pcName: string;
   status: SyncStatus | null;
   syncing: boolean;
   syncedAt: number | null;
   now: number;
+  /** Say nothing while all is well (the 28-day view only shows problems). */
+  quiet?: boolean;
 }) {
   const when = syncedAt === null ? null : ago(now - syncedAt, phoneLanguage());
   if (status === "not_recognised")
@@ -30,6 +33,8 @@ export function SyncBanner({
         <Button label={t("repair")} onPress={() => router.push("/scan")} />
       </View>
     );
+
+  const stale = syncedAt !== null && isStale(syncedAt, now);
 
   if (status !== null && status !== "ok" && !syncing) {
     const text = {
@@ -44,7 +49,7 @@ export function SyncBanner({
           <View style={[s.dot, s.warningDot]} />
           <View style={{ flex: 1 }}>
             <Text style={s.warningTitle}>{when ? `${text.title} · ${when}` : text.title}</Text>
-            <Text style={s.warningBody}>{text.body}</Text>
+            <Text style={s.warningBody}>{stale && status !== "clock" && status !== "failed" ? t("staleBody") : text.body}</Text>
           </View>
         </View>
         <View style={s.row}>
@@ -61,6 +66,19 @@ export function SyncBanner({
     );
   }
 
+  // Not refused, just old: the app was not near the PC for a day.
+  if (stale && !syncing)
+    return (
+      <View accessibilityRole="alert" style={s.warning}>
+        <View style={[s.dot, s.warningDot]} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.warningTitle}>{`${t("staleTitle")} ${when}`}</Text>
+          <Text style={s.warningBody}>{t("staleBody")}</Text>
+        </View>
+      </View>
+    );
+
+  if (quiet) return null;
   const busy = syncing || !when;
   return (
     <Card style={s.fresh}>

@@ -11,7 +11,7 @@ export function Today({ bundle, now, copyTime }: { bundle: Bundle; now: number; 
   const lang = phoneLanguage();
   const today = dayKey(new Date(now));
   const day = dayOfPlan(bundle, today);
-  const caption = longDate(today, lang) + (copyTime ? ` · ${t("copyFrom", { time: copyTime })}` : "");
+  const caption = longDate(today, lang) + (copyTime ? ` · ${copyTime}` : "");
 
   if (!day || day.blocks.length === 0) {
     const next = bundle.days.find((d) => d.day > today && d.blocks.length > 0);

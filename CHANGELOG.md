@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 (not released / non publiée)
+
+### English
+
+- **28-day view**, readable offline: load of the first week, then each day with its tasks, days off
+  and deadlines, and what does not fit yet (with an Atlas OS newer than 1.4.2).
+- A warning when the copy is more than 24 h old.
+
+### Français
+
+- **Vue 28 jours**, lisible hors ligne : charge de la première semaine, puis chaque jour avec ses
+  tâches, les jours sans travail et les échéances, et ce qui ne rentre pas encore (avec un Atlas OS
+  plus récent que la 1.4.2).
+- Un avertissement quand la copie a plus de 24 h.
+
 ## 0.4.0 (not released / non publiée)
 
 ### English

@@ -41,6 +41,8 @@ export interface Bundle {
     time: string | null;
     projectId: string | null;
   }[];
+  /** Tasks that do not fit between `from` and `to`. Absent when all fit, or from an older PC. */
+  unscheduled?: { taskId: string; title: string; projectId: string | null; minutesLeft: number }[];
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,6 +59,8 @@ export function isBundle(v: unknown): v is Bundle {
   if (![v.today, v.from, v.to].every((d) => typeof d === "string" && DAY.test(d))) return false;
   return (
     isRec(v.settings) &&
+    (v.unscheduled === undefined ||
+      all(v.unscheduled, (u) => typeof u.taskId === "string" && typeof u.title === "string" && typeof u.minutesLeft === "number")) &&
     all(v.projects, (p) => typeof p.id === "string" && typeof p.title === "string" && /^#[0-9a-f]{6}$/i.test(String(p.color))) &&
     all(v.items, (i) => typeof i.id === "string" && typeof i.title === "string" && DAY.test(String(i.day))) &&
     all(

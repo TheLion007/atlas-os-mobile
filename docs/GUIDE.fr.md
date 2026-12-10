@@ -4,9 +4,9 @@ _English: [GUIDE.md](./GUIDE.md)._
 
 ## Ce que fait l'appli aujourd'hui
 
-L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la journée en cours**,
-même quand le PC est éteint. La vue 28 jours, le rappel du matin et les widgets arrivent avec les
-prochaines versions. Cette version est une **préversion**.
+L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la journée en cours** et
+**les jours suivants**, même quand le PC est éteint. Le rappel du matin et les widgets arrivent avec
+les prochaines versions. Cette version est une **préversion**.
 
 Il te faut **Atlas OS 1.4.2 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
 appairer, mais n'arrivent pas à envoyer le planning.
@@ -59,7 +59,11 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 - La fenêtre d'Atlas OS peut être fermée : avec **Rester disponible quand la fenêtre est fermée**
   (Paramètres › Téléphone, activé par défaut), le PC garde une petite veille près de l'horloge. Il
   envoie alors le plan tel qu'il était à la fermeture. Le PC doit rester allumé.
-- Hors de portée du PC, tu vois la **dernière copie reçue**, avec l'heure de la copie.
+- Hors de portée du PC, tu vois la **dernière copie reçue**, avec l'heure de la copie. Au-delà de
+  **24 h** sans synchro, un bandeau jaune te prévient.
+- L'onglet **28 jours** montre la charge des 7 premiers jours, puis chaque jour. En bas, **Ne rentre
+  pas encore** liste les tâches qui dépassent la période (il faut pour cela une version d'Atlas OS
+  plus récente que la 1.4.2).
 - Si le PC a changé d'adresse, l'appli le cherche sur le Wi-Fi (cela peut prendre quelques
   secondes). Sinon : **Changer l'adresse**.
 
