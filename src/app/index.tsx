@@ -2,9 +2,10 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { t } from "../i18n";
+import { phoneLanguage, t } from "../i18n";
 import { Mascot } from "../mascot/Mascot";
 import { usePairing } from "../pairing/store";
+import { dayKey, shortDate } from "../plan/format";
 import { belongsTo } from "../sync/core";
 import { useSync } from "../sync/store";
 import { useAutoSync } from "../sync/useAutoSync";
@@ -14,6 +15,7 @@ import { Settings } from "../ui/Settings";
 import { SyncBanner } from "../ui/SyncBanner";
 import { Tabs, type TabId } from "../ui/Tabs";
 import { Today } from "../ui/Today";
+import { Upcoming } from "../ui/Upcoming";
 
 /** The time, refreshed often enough for "12 min ago" and for the day to change. */
 function useNow(): number {
@@ -25,9 +27,13 @@ function useNow(): number {
   return now;
 }
 
-const clock = (ms: number) => {
+/** "copie de 07:12", with the date when it is not from today. */
+const copyLabel = (ms: number, now: number) => {
   const d = new Date(ms);
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return dayKey(d) === dayKey(new Date(now))
+    ? t("copyFrom", { time })
+    : t("copyFromDay", { date: shortDate(dayKey(d), phoneLanguage()), time });
 };
 
 /** Home. Not paired: Pip's welcome (design 1e). Paired: the three tabs of the design. */
@@ -61,16 +67,17 @@ export default function Home() {
               syncing={syncing}
               syncedAt={copy?.syncedAt ?? null}
               now={now}
+              quiet={tab === "next" && copy !== null}
             />
-            {tab === "today" && copy ? (
-              <Today bundle={copy.bundle} now={now} copyTime={offline ? clock(copy.syncedAt) : null} />
-            ) : (
+            {!copy ? (
               <View style={s.empty}>
                 <Mascot state="nap" size={120} />
-                <Body center>
-                  {tab === "next" ? t("nextSoon") : planLoaded ? t("firstSync", { pc: pairing.pcName }) : ""}
-                </Body>
+                <Body center>{planLoaded ? t("firstSync", { pc: pairing.pcName }) : ""}</Body>
               </View>
+            ) : tab === "today" ? (
+              <Today bundle={copy.bundle} now={now} copyTime={offline ? copyLabel(copy.syncedAt, now) : null} />
+            ) : (
+              <Upcoming bundle={copy.bundle} now={now} />
             )}
           </>
         )}
