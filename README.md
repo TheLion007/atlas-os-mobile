@@ -66,7 +66,8 @@ is kept in `expo-secure-store`, encrypted with an Android Keystore key.
 
 1. Once: `bash scripts/make-signing-key.sh` creates the release signing key outside the repository
    and stores it as GitHub secrets. **Back the key up**: every release must be signed with it.
-2. Set `version` in `app.json`, commit, then publish a GitHub release tagged `vX.Y.Z`. The
+2. Set `version` and `android.versionCode` in `app.json`, commit, then publish a GitHub release
+   tagged `vX.Y.Z`, **not** marked as a pre-release (phones ignore pre-releases). The
    _Release APK_ workflow builds, signs and attaches the APK.
 
 Every push also builds a test APK (debug-signed), downloadable from the CI run.

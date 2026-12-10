@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (not released / non publiée)
+## 0.7.0 — 2026-12
 
 ### English
 
