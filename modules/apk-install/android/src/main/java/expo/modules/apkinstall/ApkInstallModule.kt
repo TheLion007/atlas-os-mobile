@@ -2,6 +2,7 @@ package expo.modules.apkinstall
 
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -21,7 +22,7 @@ class ApkInstallModule : Module() {
       val apk = file(uri)
       val result = ApkVerifier.check(context, apk.path)
       if (result == ApkVerifier.OK) {
-        val content = ApkFileProvider.getUriForFile(context, "${context.packageName}.apkinstall", apk)
+        val content = FileProvider.getUriForFile(context, "${context.packageName}.apkinstall", apk)
         context.startActivity(
           Intent(Intent.ACTION_VIEW)
             .setDataAndType(content, "application/vnd.android.package-archive")
