@@ -4,6 +4,7 @@ import type { ErrorKind } from "../i18n";
 import { toBase64url } from "../protocol/bytes";
 import { pairWithCode } from "../protocol/code-pairing";
 import { pairWithPc, parsePairingLink } from "../protocol/pairing";
+import { removeCopy } from "../sync/cache";
 import { savePairing } from "./store";
 
 /** The phone's name, as the PC will show it in Settings › Phone. */
@@ -27,6 +28,7 @@ export async function pairFromLink(text: string): Promise<PairResult> {
   });
   if (!result.ok) return { ok: false, error: result.error };
   try {
+    await removeCopy(); // a plan from an earlier pairing does not belong to this one
     await savePairing(result.pairing);
   } catch {
     return { ok: false, error: "storage" };
@@ -47,6 +49,7 @@ export async function pairFromCode(address: string, first: string, second: strin
   );
   if (!result.ok) return { ok: false, error: result.error };
   try {
+    await removeCopy(); // a plan from an earlier pairing does not belong to this one
     await savePairing(result.pairing);
   } catch {
     return { ok: false, error: "storage" };

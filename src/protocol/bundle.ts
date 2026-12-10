@@ -1,0 +1,73 @@
+/**
+ * The plan as the PC sends it (`atlas-phone-bundle/1`, Atlas OS's docs/PHONE-BUNDLE.md). Locked
+ * projects are never in it: the PC leaves them out before sealing. Unknown fields are ignored.
+ */
+
+export type Reason = "overdue" | "due" | "deadline" | "priority";
+
+export interface Block {
+  taskId: string;
+  title: string;
+  projectId: string | null;
+  start: string;
+  minutes: number;
+  part: number;
+  due: string | null;
+  reason: Reason;
+  late: boolean;
+}
+
+export interface Day {
+  day: string;
+  capacity: number;
+  minutes: number;
+  blocks: Block[];
+}
+
+export interface Bundle {
+  format: "atlas-phone-bundle/1";
+  generatedAt: string;
+  today: string;
+  from: string;
+  to: string;
+  settings: { dailyMinutes: number; dayStart: string; workDays: number[] };
+  projects: { id: string; title: string; color: string }[];
+  days: Day[];
+  items: {
+    id: string;
+    kind: "due" | "reminder";
+    title: string;
+    day: string;
+    time: string | null;
+    projectId: string | null;
+  }[];
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const HHMM = /^\d{2}:\d{2}$/;
+type Rec = Record<string, unknown>;
+const isRec = (v: unknown): v is Rec => typeof v === "object" && v !== null;
+const all = (v: unknown, ok: (x: Rec) => boolean): boolean =>
+  Array.isArray(v) && v.every((x) => isRec(x) && ok(x));
+
+/** What the screens rely on; anything else of another shape is refused whole. */
+export function isBundle(v: unknown): v is Bundle {
+  if (!isRec(v) || v.format !== "atlas-phone-bundle/1") return false;
+  if (typeof v.generatedAt !== "string" || Number.isNaN(Date.parse(v.generatedAt))) return false;
+  if (![v.today, v.from, v.to].every((d) => typeof d === "string" && DAY.test(d))) return false;
+  return (
+    isRec(v.settings) &&
+    all(v.projects, (p) => typeof p.id === "string" && typeof p.title === "string" && /^#[0-9a-f]{6}$/i.test(String(p.color))) &&
+    all(v.items, (i) => typeof i.id === "string" && typeof i.title === "string" && DAY.test(String(i.day))) &&
+    all(
+      v.days,
+      (d) =>
+        DAY.test(String(d.day)) &&
+        typeof d.minutes === "number" &&
+        all(
+          d.blocks,
+          (b) => typeof b.taskId === "string" && typeof b.title === "string" && HHMM.test(String(b.start)) && typeof b.minutes === "number" && b.minutes > 0,
+        ),
+    )
+  );
+}

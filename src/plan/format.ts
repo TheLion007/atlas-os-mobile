@@ -1,0 +1,97 @@
+import type { Block, Bundle, Day } from "../protocol/bundle.ts";
+
+/** Words and figures of the plan, as the design writes them. Pure. */
+export type Lang = "fr" | "en";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+export const dayKey = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dateOf = (day: string): Date => {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(y!, m! - 1, d!);
+};
+
+const WEEKDAYS = {
+  fr: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+};
+const MONTHS = {
+  fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+const SHORT = {
+  fr: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+};
+
+/** "mercredi 9 décembre" / "Wednesday 9 December". */
+export function longDate(day: string, lang: Lang): string {
+  const d = dateOf(day);
+  return `${WEEKDAYS[lang][d.getDay()]} ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`;
+}
+
+/** "5 déc." / "5 Dec". */
+export function shortDate(day: string, lang: Lang): string {
+  const d = dateOf(day);
+  return `${d.getDate()} ${SHORT[lang][d.getMonth()]}`;
+}
+
+/** 90 → "1 h 30", 30 → "30 min", 240 → "4 h". */
+export function duration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return rest ? `${Math.floor(minutes / 60)} h ${pad(rest)}` : `${minutes / 60} h`;
+}
+
+export const toMinutes = (hhmm: string): number => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+
+/** "à l'instant", "il y a 12 min", "il y a 2 h", "il y a 3 j". */
+export function ago(ms: number, lang: Lang): string {
+  const min = Math.max(0, Math.floor(ms / 60_000));
+  if (min < 1) return lang === "fr" ? "à l’instant" : "just now";
+  const value = min < 60 ? `${min} min` : min < 1440 ? `${Math.floor(min / 60)} h` : `${Math.floor(min / 1440)} ${lang === "fr" ? "j" : "d"}`;
+  return lang === "fr" ? `il y a ${value}` : `${value} ago`;
+}
+
+export function dayOfPlan(bundle: Bundle, day: string): Day | null {
+  return bundle.days.find((d) => d.day === day) ?? null;
+}
+
+/** "4 blocs, 4 h 15 de travail. Un retard à rattraper en premier." */
+export function summary(blocks: Block[], lang: Lang): string {
+  const n = blocks.length;
+  const total = duration(blocks.reduce((s, b) => s + b.minutes, 0));
+  const late = new Set(blocks.filter((b) => b.reason === "overdue").map((b) => b.taskId)).size;
+  if (lang === "fr") {
+    const first = `${n} bloc${n > 1 ? "s" : ""}, ${total} de travail.`;
+    if (!late) return first;
+    return `${first} ${late === 1 ? "Un retard" : `${late} retards`} à rattraper en premier.`;
+  }
+  const first = `${n} block${n > 1 ? "s" : ""}, ${total} of work.`;
+  if (!late) return first;
+  return `${first} ${late === 1 ? "One late task" : `${late} late tasks`} to catch up first.`;
+}
+
+/** The pill under a block: why it is there. */
+export function reason(block: Block, day: string, lang: Lang): { text: string; tone: "salmon" | "amber" | "steel" } {
+  const fr = lang === "fr";
+  const date = block.due ? shortDate(block.due, lang) : "";
+  if (block.reason === "overdue") return { tone: "salmon", text: block.due ? (fr ? `En retard depuis le ${date}` : `Late since ${date}`) : fr ? "En retard" : "Late" };
+  if (block.due === day) return { tone: "amber", text: fr ? "À rendre ce jour" : "Due today" };
+  if (block.due) return { tone: block.late ? "salmon" : "amber", text: fr ? `Échéance ${date}` : `Due ${date}` };
+  return { tone: "steel", text: fr ? "Priorité" : "Priority" };
+}
+
+/** The blocks of a day with the free time between them (30 minutes or more). */
+export function timeline(blocks: Block[]): ({ kind: "block"; block: Block } | { kind: "gap"; start: string; minutes: number })[] {
+  const sorted = [...blocks].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+  const out: ReturnType<typeof timeline> = [];
+  let end: number | null = null;
+  for (const block of sorted) {
+    const start = toMinutes(block.start);
+    if (end !== null && start - end >= 30)
+      out.push({ kind: "gap", start: `${pad(Math.floor(end / 60))}:${pad(end % 60)}`, minutes: start - end });
+    out.push({ kind: "block", block });
+    end = start + block.minutes;
+  }
+  return out;
+}

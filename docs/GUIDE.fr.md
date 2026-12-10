@@ -4,14 +4,12 @@ _English: [GUIDE.md](./GUIDE.md)._
 
 ## Ce que fait l'appli aujourd'hui
 
-**Pour l'instant, l'appli sait seulement s'appairer à ton PC.** Elle ne copie pas encore ton
-planning : les écrans « Aujourd'hui », « 28 jours » et « Réglages » existent, mais le plan n'y
-apparaît pas. La synchronisation du planning, la lecture hors ligne, le rappel du matin et les
-widgets arrivent avec les prochaines versions. Cette version est une **préversion** : elle sert à
-vérifier que l'appairage marche bien chez toi.
+L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la journée en cours**,
+même quand le PC est éteint. La vue 28 jours, le rappel du matin et les widgets arrivent avec les
+prochaines versions. Cette version est une **préversion**.
 
-Il te faut **Atlas OS 1.4.0 ou plus récent** sur ton PC (le code de secours n'existe qu'à partir
-de la 1.4.0 ; le QR code marche dès la 1.3.0).
+Il te faut **Atlas OS 1.5.0 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
+appairer, mais n'arrivent pas à envoyer le planning.
 
 ## 1. Installer l'APK
 
@@ -49,7 +47,23 @@ Le code et la clé ne circulent jamais sur ton Wi-Fi : le téléphone et le PC l
 leur côté (échange de clé à mot de passe). Après **5 essais ratés**, le code est bloqué (le QR code
 aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 
-## 4. Révoquer un téléphone
+## 4. La synchronisation
+
+- Elle se fait **toute seule** : à l'ouverture de l'appli, quand tu reviens dessus, quand le Wi-Fi
+  revient, et de temps en temps en arrière-plan (au mieux toutes les 15 minutes ; c'est Android qui
+  décide, et certains téléphones l'empêchent pour économiser la batterie).
+- **En Wi-Fi seulement**, sans compte et sans Internet. Le planning est chiffré de bout en bout avec
+  la clé donnée à l'appairage.
+- Les **projets verrouillés** (cadenas) ne sont jamais envoyés au téléphone.
+- En haut de l'écran : **« Dernière synchro il y a … »** et le nom du PC.
+- La fenêtre d'Atlas OS peut être fermée : avec **Rester disponible quand la fenêtre est fermée**
+  (Paramètres › Téléphone, activé par défaut), le PC garde une petite veille près de l'horloge. Il
+  envoie alors le plan tel qu'il était à la fermeture. Le PC doit rester allumé.
+- Hors de portée du PC, tu vois la **dernière copie reçue**, avec l'heure de la copie.
+- Si le PC a changé d'adresse, l'appli le cherche sur le Wi-Fi (cela peut prendre quelques
+  secondes). Sinon : **Changer l'adresse**.
+
+## 5. Révoquer un téléphone
 
 - **Depuis le PC :** Paramètres › Téléphone › **Retirer** à côté du téléphone. Il ne reçoit plus
   rien. À son prochain contact, l'appli affiche **« Ce PC ne te reconnaît plus. Réapparie ton
@@ -60,7 +74,7 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 - **Depuis le téléphone :** onglet **Réglages › Dissocier ce PC**. Le téléphone oublie sa clé. Pense
   aussi à le retirer dans Atlas OS (Paramètres › Téléphone).
 
-## 5. Dépannage
+## 6. Dépannage
 
 | Message ou symptôme | Que faire |
 | --- | --- |
@@ -72,6 +86,10 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 | Le code est refusé alors qu'il est juste | Vérifie l'adresse (et son port 47613). Un code de secours n'est valable que sur le PC qui l'affiche. |
 | Plusieurs adresses dans le QR code | Normal : le téléphone les essaie l'une après l'autre. |
 | « Ce PC ne te reconnaît plus » | Le téléphone a été retiré dans Atlas OS : touche **Réapparier**. |
+| « PC introuvable » alors qu'il est allumé | Même Wi-Fi ? Atlas OS ouvert, ou présent près de l'horloge ? Touche **Réessayer**, puis **Changer l'adresse** avec celle de Paramètres › Téléphone. |
+| « Pas de Wi-Fi » | La synchro n'utilise jamais les données mobiles. |
+| « Heure décalée » | Mets le téléphone **et** le PC à l'heure automatique. |
+| « La synchro a échoué » juste après la mise à jour de l'appli | Vérifie que le PC a **Atlas OS 1.5.0 ou plus récent**. |
 
 Si rien ne marche, note le message exact et le numéro de version d'Atlas OS (Paramètres) et de
 l'appli (Réglages), et ouvre un ticket sur le dépôt.

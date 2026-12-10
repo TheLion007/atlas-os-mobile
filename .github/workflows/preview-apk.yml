@@ -1,0 +1,38 @@
+name: Signed preview APK
+
+# Run by hand (Actions tab, or `gh workflow run "Signed preview APK"`): builds the APK of main,
+# signs it with the release key and keeps it with the run for 14 days. Nothing is released; it
+# installs over a released version, to try the next one on a real phone first.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run check
+      - run: bash scripts/build-apk.sh
+      - name: Sign
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash scripts/sign-apk.sh build/atlas-os-preview.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-os-mobile-signed-preview
+          path: build/atlas-os-preview.apk
+          retention-days: 14
