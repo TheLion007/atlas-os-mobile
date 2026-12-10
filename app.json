@@ -2,7 +2,7 @@
   "expo": {
     "name": "Atlas OS",
     "slug": "atlas-os-mobile",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -16,7 +16,11 @@
       "predictiveBackGestureEnabled": false,
       "package": "io.github.thelion007.atlasos",
       "versionCode": 1,
-      "allowBackup": false
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -46,7 +50,15 @@
           "imageWidth": 200
         }
       ],
-      "expo-background-task"
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "largeIcon": "./assets/mascot/icon.png",
+          "color": "#4f60e8"
+        }
+      ]
     ],
     "scheme": "atlasosmobile",
     "backgroundColor": "#121419"

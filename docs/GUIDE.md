@@ -5,7 +5,8 @@ _Français : [GUIDE.fr.md](./GUIDE.fr.md)._
 ## What the app does today
 
 The app pairs with your PC, **copies your plan** over Wi-Fi and shows **today** and **the days
-ahead**, even when the PC is off. The morning reminder and the widgets come in later versions. This version is a
+ahead**, even when the PC is off. A **morning reminder** gives you the day’s plan. The widgets come in a
+later version. This version is a
 **preview**.
 
 You need **Atlas OS 1.4.2 or newer** on your PC: versions 1.3.0 to 1.4.1 can pair, but fail to send
@@ -61,6 +62,10 @@ too): show a new one on the PC with **New code**.
   was when you closed the window. The PC must stay on.
 - Away from the PC you see the **last copy received**, with the time of that copy. After **24 h**
   without a sync, a yellow banner says so.
+- **Morning reminder**: 07:30 by default, change it in **Settings** (− and +, 5 minutes at a time;
+  hold to go fast). It is scheduled on the phone for the next 7 days from the last copy, so it rings
+  with the PC off and in airplane mode. A day with nothing planned stays quiet. Android asks you to
+  allow notifications.
 - The **28 days** tab shows the load of the first 7 days, then each day. At the bottom, **Not fitting
   yet** lists the tasks that go past the period (this needs an Atlas OS newer than 1.4.2).
 - If the PC changed address, the app looks for it on the Wi-Fi (this may take a few seconds).

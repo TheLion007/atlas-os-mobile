@@ -1,6 +1,7 @@
 import * as Network from "expo-network";
 import { useEffect } from "react";
 import { AppState } from "react-native";
+import { reschedule } from "../reminder/schedule";
 import { sync } from "./store";
 import { setBackgroundSync } from "./task";
 
@@ -12,7 +13,8 @@ export function useAutoSync(device: string | null | undefined): void {
   useEffect(() => {
     if (device === undefined) return;
     void setBackgroundSync(device !== null);
-    if (!device) return;
+    // Unpaired: the reminders go with the plan.
+    if (!device) return void reschedule();
     void sync();
     const app = AppState.addEventListener("change", (s) => {
       if (s === "active") void sync();
