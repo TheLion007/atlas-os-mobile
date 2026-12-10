@@ -6,7 +6,7 @@
 //   npm run e2e:atlas                          Atlas OS checked out next to this repo
 //   ATLAS_OS_DIR=D:\src\atlas-os npm run e2e:atlas
 //
-// Needs Atlas OS 1.5.0 or later with its dependencies installed (npm ci there).
+// Needs Atlas OS 1.4.2 or later with its dependencies installed (npm ci there).
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -16,7 +16,7 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const candidates = [process.env.ATLAS_OS_DIR, resolve(here, "../atlas-os-clean"), resolve(here, "../atlas-os")].filter(Boolean);
 const atlas = candidates.find((d) => existsSync(resolve(d, "tests/api/phone-mobile-e2e.test.ts")));
 if (!atlas) {
-  console.error("Atlas OS (1.5.0+) not found. Set ATLAS_OS_DIR to its checkout. Looked in:\n  " + candidates.join("\n  "));
+  console.error("Atlas OS (1.4.2+) not found. Set ATLAS_OS_DIR to its checkout. Looked in:\n  " + candidates.join("\n  "));
   process.exit(1);
 }
 console.log(`Atlas OS: ${atlas}`);

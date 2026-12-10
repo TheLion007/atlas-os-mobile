@@ -9,7 +9,7 @@ _Français : voir [README.fr.md](./README.fr.md)._ User guide: [docs/GUIDE.md](.
 
 ## Status
 
-Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi and shows today.** It needs Atlas OS 1.5.0 or newer.
+Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi and shows today.** It needs Atlas OS 1.4.2 or newer.
 
 | Step                                         | State   |
 | -------------------------------------------- | ------- |
@@ -53,7 +53,7 @@ Install the test APK from the CI run, then either:
 
 - **Without Atlas OS:** `npm run fake-pc -- --lan` on a computer on the same Wi-Fi, and scan the
   QR code printed in the terminal (Windows asks once to allow Node on private networks).
-- **With Atlas OS 1.5.0+:** open Settings › Phone › Pair a phone, then scan the QR code or enter the
+- **With Atlas OS 1.4.2+:** open Settings › Phone › Pair a phone, then scan the QR code or enter the
   backup code and the PC's address. `npm run e2e:atlas` runs the app's pairing and sync code against Atlas OS's
   real phone server (needs an Atlas OS checkout).
 

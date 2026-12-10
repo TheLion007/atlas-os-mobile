@@ -8,7 +8,7 @@ L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la
 même quand le PC est éteint. La vue 28 jours, le rappel du matin et les widgets arrivent avec les
 prochaines versions. Cette version est une **préversion**.
 
-Il te faut **Atlas OS 1.5.0 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
+Il te faut **Atlas OS 1.4.2 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
 appairer, mais n'arrivent pas à envoyer le planning.
 
 ## 1. Installer l'APK
@@ -89,7 +89,7 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 | « PC introuvable » alors qu'il est allumé | Même Wi-Fi ? Atlas OS ouvert, ou présent près de l'horloge ? Touche **Réessayer**, puis **Changer l'adresse** avec celle de Paramètres › Téléphone. |
 | « Pas de Wi-Fi » | La synchro n'utilise jamais les données mobiles. |
 | « Heure décalée » | Mets le téléphone **et** le PC à l'heure automatique. |
-| « La synchro a échoué » juste après la mise à jour de l'appli | Vérifie que le PC a **Atlas OS 1.5.0 ou plus récent**. |
+| « La synchro a échoué » juste après la mise à jour de l'appli | Vérifie que le PC a **Atlas OS 1.4.2 ou plus récent**. |
 
 Si rien ne marche, note le message exact et le numéro de version d'Atlas OS (Paramètres) et de
 l'appli (Réglages), et ouvre un ticket sur le dépôt.

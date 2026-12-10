@@ -10,7 +10,7 @@
 - A PC whose address changed is found again on the Wi-Fi; the address can also be typed.
 - Settings shows the paired PC. Unpairing erases the plan received; the app is excluded from
   Android's backups.
-- Needs Atlas OS 1.5.0 or newer on the PC.
+- Needs Atlas OS 1.4.2 or newer on the PC.
 
 ### Français
 
@@ -20,7 +20,7 @@
 - Un PC qui a changé d'adresse est retrouvé sur le Wi-Fi ; l'adresse peut aussi être saisie.
 - Réglages affiche le PC appairé. Dissocier efface le plan reçu ; l'appli est exclue des
   sauvegardes Android.
-- Nécessite Atlas OS 1.5.0 ou plus récent sur le PC.
+- Nécessite Atlas OS 1.4.2 ou plus récent sur le PC.
 
 ## 0.3.0
 
