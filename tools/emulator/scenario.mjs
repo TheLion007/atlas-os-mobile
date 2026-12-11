@@ -20,7 +20,8 @@ await fake.listen(47613, "0.0.0.0");
 let step = 0;
 function nodes() {
   try {
-    shell("uiautomator dump /sdcard/ui.xml");
+    // A dump can fail while something moves: never read the previous screen's file.
+    shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml");
     const xml = adb("exec-out", "cat", "/sdcard/ui.xml");
     return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => {
       const attr = (a) => new RegExp(` ${a}="([^"]*)"`).exec(n)?.[1] ?? "";
@@ -47,8 +48,14 @@ async function alive(label) {
 
 async function find(pattern, seconds = 40) {
   for (let i = 0; i < seconds; i++) {
-    const hit = nodes().find((n) => pattern.test(n.text));
-    if (hit) return hit;
+    const seen = nodes();
+    // Android asks about notifications whenever the first reminder is set.
+    const allow = seen.find((n) => /^(Allow|Autoriser)$/.test(n.text));
+    if (allow) shell(`input tap ${allow.x} ${allow.y}`);
+    else {
+      const hit = seen.find((n) => pattern.test(n.text));
+      if (hit) return hit;
+    }
     const log = crashed();
     if (log) throw new Error(`CRASH while waiting for ${pattern}:\n${log}`);
     await sleep(1000);
@@ -86,8 +93,9 @@ async function pair() {
       await sleep(800);
     }
   }
-  shell("input keyevent 111"); // close the keyboard
-  await sleep(800);
+  // Close the keyboard, or it covers the button.
+  if (/mInputShown=true/.test(shell("dumpsys input_method"))) shell("input keyevent 4");
+  await sleep(1500);
   // The first tap may land on the keyboard that was still closing.
   for (let i = 0; i < 3 && !nodes().some((n) => /Paired|appairé/i.test(n.text)); i++) {
     await tapIfThere(/^(Pair|Appairer)$/);
