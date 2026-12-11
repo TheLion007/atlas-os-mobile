@@ -131,7 +131,7 @@ describe("pairing and syncing with the fake PC", () => {
   });
 });
 
-test("it pairs by backup code with the app's own code, and serves that phone", async () => {
+it("pairs by backup code with the app's own code, and serves that phone", async () => {
   const fake = createFakePc({ hosts: ["127.0.0.1"] });
   const port = await fake.listen(0);
   fake.offerCode("7K4M9QX2");
