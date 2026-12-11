@@ -102,6 +102,7 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 
 | Message ou symptôme | Que faire |
 | --- | --- |
+| L'appli se ferme dès l'ouverture | Versions 0.4.0 à 0.7.0 : installe la 0.7.1 ou plus récente à la main, par-dessus, sans désinstaller. |
 | « Je ne trouve pas ce PC » | Le téléphone et le PC sont-ils sur le **même Wi-Fi** (pas le réseau « invité », pas les données mobiles) ? Atlas OS est-il **ouvert** sur le PC ? L'**adresse** a peut-être changé : reprends celle affichée dans Paramètres › Téléphone. |
 | Rien ne répond alors que tout est bon | **Pare-feu Windows :** la première fois qu'Atlas OS écoute sur le réseau, Windows demande l'autorisation. Choisis **Réseaux privés** et autorise. Si tu as refusé : Windows › Sécurité › Pare-feu › Autoriser une application, et coche « Privé » pour Atlas OS. Vérifie aussi que ton Wi-Fi est classé « Réseau privé ». |
 | « Ce code a expiré » | Le QR code et le code de secours durent 5 minutes. Touche **Nouveau code** sur le PC, puis recommence. |

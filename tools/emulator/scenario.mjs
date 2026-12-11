@@ -1,6 +1,7 @@
 // Drives the app on a running Android emulator against a fake PC with made-up data, the way a
 // person would: pair with the old version, install the new one over it, then use it. Fails as soon
 // as Android records a crash. Usage: node tools/emulator/scenario.mjs <old.apk|-> <new.apk> <out>
+// BROKEN_APK: a version installed and opened between the two (0.7.0, which crashed on opening).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createFakePc } from "../fake-pc.mjs";
@@ -87,7 +88,11 @@ async function pair() {
   }
   shell("input keyevent 111"); // close the keyboard
   await sleep(800);
-  await tap(/^(Pair|Appairer)$/);
+  // The first tap may land on the keyboard that was still closing.
+  for (let i = 0; i < 3 && !nodes().some((n) => /Paired|appairé/i.test(n.text)); i++) {
+    await tapIfThere(/^(Pair|Appairer)$/);
+    await sleep(5000);
+  }
   await find(/Paired|appairé/i);
   await alive("paired");
 }
@@ -106,6 +111,9 @@ async function use() {
   await tap(/^\+$/);
   await tapIfThere(/^(Allow|Autoriser)$/);
   await alive("reminder-time-changed");
+  const alarms = () => shell("dumpsys alarm").split("\n").filter((l) => l.includes(APP)).length;
+  if (!alarms()) throw new Error("no alarm set for the morning reminder");
+  console.log("ok: reminder alarms are set");
   await sleep(22_000); // the automatic update check
   await alive("after-automatic-update-check");
   shell("input swipe 500 1800 500 300 300");
@@ -116,6 +124,13 @@ async function use() {
   await sleep(3000);
   launch();
   await alive("back-from-home");
+  // The background sync, run now instead of whenever Android likes.
+  shell("input keyevent 3");
+  const jobs = [...shell("dumpsys jobscheduler").matchAll(new RegExp(`JOB #u\\w+/(\\d+): \\S+ ${APP}/`, "g"))].map((m) => m[1]);
+  for (const id of new Set(jobs)) shell(`cmd jobscheduler run -f ${APP} ${id}`);
+  console.log(`background jobs run: ${new Set(jobs).size}`);
+  await sleep(10_000);
+  await alive("background-sync");
   await restart();
   await sleep(6000);
   await alive("second-start");
@@ -128,6 +143,14 @@ try {
     launch();
     await pair();
     shell(`am force-stop ${APP}`);
+    if (process.env.BROKEN_APK) {
+      adb("install", "-r", process.env.BROKEN_APK);
+      launch();
+      await sleep(8000);
+      console.log(`the broken version ${crashed() ? "crashed, as reported" : "did not crash"}`);
+      shell(`am force-stop ${APP}`);
+      adb("logcat", "-b", "all", "-c");
+    }
     adb("install", "-r", newApk);
     // What Android does after an update, even before the person opens the app.
     await sleep(8000);
