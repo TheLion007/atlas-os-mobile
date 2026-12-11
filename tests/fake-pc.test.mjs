@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+import { pairWithCode } from "../src/protocol/code-pairing.ts";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -127,4 +129,17 @@ describe("pairing and syncing with the fake PC", () => {
     assert.equal(b.today, "2026-12-08");
     assert.equal(b.days[0].blocks.length, 2);
   });
+});
+
+it("pairs by backup code with the app's own code, and serves that phone", async () => {
+  const fake = createFakePc({ hosts: ["127.0.0.1"] });
+  const port = await fake.listen(0);
+  fake.offerCode("7K4M9QX2");
+  const deps = { name: "Test", randomBytes: (n) => randomBytes(n), now: Date.now, fetch };
+  const wrong = await pairWithCode({ address: `127.0.0.1:${port}`, code: "7K4M9QX3" }, deps);
+  assert.deepEqual(wrong, { ok: false, error: "bad_proof" });
+  const right = await pairWithCode({ address: `127.0.0.1:${port}`, code: "7K4M9QX2" }, deps);
+  assert.equal(right.ok, true);
+  assert.equal(fake.phones.get(right.pairing.device).status, "paired");
+  await fake.close();
 });

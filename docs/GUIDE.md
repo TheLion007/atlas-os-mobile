@@ -101,6 +101,7 @@ too): show a new one on the PC with **New code**.
 
 | Message or symptom | What to do |
 | --- | --- |
+| The app closes as soon as it opens | Versions 0.4.0 to 0.7.0: install 0.7.1 or newer by hand, over it, without uninstalling. |
 | "I can't find this PC" | Are phone and PC on the **same Wi-Fi** (not the "guest" network, not mobile data)? Is Atlas OS **open** on the PC? The **address** may have changed: use the one shown in Settings › Phone. |
 | Nothing answers though all is right | **Windows firewall:** the first time Atlas OS listens on the network, Windows asks for permission. Choose **Private networks** and allow. If you refused: Windows › Security › Firewall › Allow an app, and tick "Private" for Atlas OS. Also check that your Wi-Fi is classed as a "Private network". |
 | "This code has expired" | The QR code and the backup code last 5 minutes. Tap **New code** on the PC, then start again. |

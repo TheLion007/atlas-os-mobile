@@ -12,6 +12,16 @@
 import crypto from "node:crypto";
 import http from "node:http";
 import os from "node:os";
+import {
+  CI,
+  confirmation,
+  deviceKeyFrom,
+  generator,
+  publicShare,
+  same as sameBytes,
+  sessionKey,
+  sharedPoint,
+} from "../src/protocol/cpace.ts";
 
 export const PORT = 47613;
 const TTL_MS = 5 * 60 * 1000;
@@ -106,6 +116,35 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
   const seen = new Set();
   let port = PORT;
 
+  let code = null; // the backup code on screen, if any
+  const exchanges = new Map(); // sid -> { isk }
+
+  /** Shows a backup code (8 characters), as Atlas OS does next to the QR code. */
+  function offerCode(typed) {
+    code = typed;
+  }
+
+  /** The two requests of pairing by hand (CPace). No limit on tries: this PC is for tests. */
+  async function pairByCode(res, step, b) {
+    if (!code) return send(res, 404, { error: { code: "unknown_code" } });
+    const sid = Buffer.from(String(b.sid), "base64url");
+    const ya = Buffer.from(String(b.ya), "base64url");
+    if (step === "start") {
+      const secret = crypto.randomBytes(64);
+      const yb = publicShare(generator(new TextEncoder().encode(code), CI, sid), secret);
+      const empty = new Uint8Array(0);
+      exchanges.set(b.sid, sessionKey(sharedPoint(secret, ya), sid, ya, empty, yb, empty));
+      return send(res, 200, { yb: b64(yb) });
+    }
+    const isk = exchanges.get(b.sid);
+    if (!isk || !sameBytes(Buffer.from(String(b.confirm), "base64url"), confirmation(isk, "phone", sid)))
+      return send(res, 403, { error: { code: "bad_proof" } });
+    const device = b64(crypto.randomBytes(18));
+    phones.set(device, { key: Buffer.from(deviceKeyFrom(isk)), status: "paired", name: String(b.name) });
+    code = null;
+    return send(res, 201, { pc, device, confirm: b64(confirmation(isk, "pc", sid)) });
+  }
+
   function offer(now = Date.now()) {
     for (const [d, p] of phones) if (p.status === "pending") phones.delete(d);
     const device = b64(crypto.randomBytes(18));
@@ -156,6 +195,16 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
       if (bad) return send(res, 401, { error: { code: bad } });
       return send(res, 200, { format: "atlas-phone-server/1", pc: { id: pc.id } });
     }
+    const step = /^\/phone\/v1\/pair-code\/(start|finish)$/.exec(url.pathname)?.[1];
+    if (req.method === "POST" && step) {
+      let text = "";
+      for await (const c of req) text += c;
+      try {
+        return await pairByCode(res, step, JSON.parse(text));
+      } catch {
+        return send(res, 400, { error: { code: "validation" } });
+      }
+    }
     if (req.method === "POST" && url.pathname === "/phone/v1/pair") {
       const showing = [...phones.values()].some((p) => p.status === "pending" && p.expires > Date.now());
       if (!showing) return notFound(res);
@@ -193,6 +242,7 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
     pc,
     phones,
     offer,
+    offerCode,
     listen(p = PORT, host = "127.0.0.1") {
       return new Promise((resolve) =>
         server.listen(p, host, () => {
