@@ -81,8 +81,11 @@ const restart = async () => {
 
 async function pair() {
   fake.offerCode("7K4M9QX2");
-  await tap(/by hand|manually|à la main/i, 90);
-  await find(/Backup code|Code de secours/i);
+  launch();
+  await sleep(5000);
+  // Straight to the manual screen: the welcome screen's mascot moves, which hides it from uiautomator.
+  shell(`am start -W -a android.intent.action.VIEW -d atlasosmobile://manual ${APP}`);
+  await find(/Backup code|Code de secours/i, 90);
   const inputs = () => nodes().filter((n) => n.cls === "android.widget.EditText");
   for (const [i, value] of ["10.0.2.2", "7K4M", "9QX2"].entries()) {
     const box = inputs()[i];
@@ -96,12 +99,13 @@ async function pair() {
   // Close the keyboard, or it covers the button.
   if (/mInputShown=true/.test(shell("dumpsys input_method"))) shell("input keyevent 4");
   await sleep(1500);
-  // The first tap may land on the keyboard that was still closing.
-  for (let i = 0; i < 3 && !nodes().some((n) => /Paired|appairé/i.test(n.text)); i++) {
+  // The PC knows when it is paired; the "paired" screen has a moving mascot (0.3.0 cannot hold it still).
+  const paired = () => [...fake.phones.values()].some((p) => p.status === "paired");
+  for (let i = 0; i < 3 && !paired(); i++) {
     await tapIfThere(/^(Pair|Appairer)$/);
-    await sleep(5000);
+    await sleep(6000);
   }
-  await find(/Paired|appairé/i);
+  if (!paired()) throw new Error(`not paired. Seen: ${nodes().map((n) => n.text).filter(Boolean).join(" | ")}`);
   await alive("paired");
 }
 

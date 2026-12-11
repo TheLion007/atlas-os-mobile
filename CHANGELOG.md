@@ -7,12 +7,14 @@
 - **Fixed: the app closed as soon as it was opened** (0.4.0 to 0.7.0). The build removed code that the
   background sync needs.
 - If a screen fails, the app now shows what happened and lets you try again.
+- Pip holds still when Android is set to remove animations.
 
 ### Français
 
 - **Corrigé : l’appli se fermait dès l’ouverture** (0.4.0 à 0.7.0). La compilation supprimait du code
   nécessaire à la synchro en arrière-plan.
 - Si un écran échoue, l’appli montre maintenant l’erreur et permet de réessayer.
+- Pip ne bouge plus quand Android est réglé pour supprimer les animations.
 
 ## 0.7.0 — 2026-12
 

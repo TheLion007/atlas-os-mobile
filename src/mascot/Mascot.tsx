@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Animated, Easing, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, View } from "react-native";
 import { stills, type MascotState } from "./assets";
 
 export type { MascotState } from "./assets";
@@ -14,9 +14,16 @@ export type { MascotState } from "./assets";
  */
 export function Mascot({ state, size }: { state: MascotState; size: number }) {
   const v = useRef(new Animated.Value(0)).current;
+  // Pip holds still when Android is set to remove animations.
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setStill);
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setStill);
+    return () => sub.remove();
+  }, []);
   useEffect(() => {
     v.setValue(0);
-    if (state === "icon") return;
+    if (state === "icon" || still) return;
     const [ms, easing] =
       state === "cheer" ? [1100, Easing.out(Easing.back(1.6))] : state === "nap" ? [3200, Easing.inOut(Easing.ease)] : [1700, Easing.inOut(Easing.ease)];
     const loop = Animated.loop(
@@ -32,7 +39,7 @@ export function Mascot({ state, size }: { state: MascotState; size: number }) {
     );
     loop.start();
     return () => loop.stop();
-  }, [state, v]);
+  }, [state, still, v]);
 
   const lift = state === "cheer" ? -size * 0.09 : state === "idle" ? -3 : 0;
   const breath = state === "nap" ? 0.025 : 0;
