@@ -50,7 +50,8 @@ async function find(pattern, seconds = 40) {
   for (let i = 0; i < seconds; i++) {
     const seen = nodes();
     // Android asks about notifications whenever the first reminder is set.
-    const allow = seen.find((n) => /^(Allow|Autoriser)$/.test(n.text));
+    // The emulator's own launcher sometimes stops answering: tell Android to wait.
+    const allow = seen.find((n) => /^(Allow|Autoriser|Wait|Attendre)$/.test(n.text));
     if (allow) shell(`input tap ${allow.x} ${allow.y}`);
     else {
       const hit = seen.find((n) => pattern.test(n.text));
@@ -138,9 +139,14 @@ async function use() {
   await alive("back-from-home");
   // The background sync, run now instead of whenever Android likes.
   shell("input keyevent 3");
-  const jobs = [...shell("dumpsys jobscheduler").matchAll(new RegExp(`JOB #u\\w+/(\\d+): \\S+ ${APP}/`, "g"))].map((m) => m[1]);
-  for (const id of new Set(jobs)) shell(`cmd jobscheduler run -f ${APP} ${id}`);
-  console.log(`background jobs run: ${new Set(jobs).size}`);
+  // "JOB #u0a190/4: …" or, with a namespace (WorkManager on Android 14+), "JOB androidx.work…:u0a190/4: …".
+  const dump = shell("dumpsys jobscheduler");
+  const jobs = new Map();
+  for (const m of dump.matchAll(/^\s*JOB (?:#|@)?(?:([\w.]+)[:@])?#?u\w+\/(\d+):(.*)$/gm))
+    if (m[3].includes(APP)) jobs.set(m[2], m[1]);
+  if (!jobs.size) throw new Error(`no background job registered:\n${dump.split("\n").filter((l) => l.includes(APP)).slice(0, 20).join("\n")}`);
+  for (const [id, space] of jobs) shell(`cmd jobscheduler run -f ${space ? `-n ${space} ` : ""}${APP} ${id}`);
+  console.log(`ok: background jobs run: ${jobs.size}`);
   await sleep(10_000);
   await alive("background-sync");
   await restart();
