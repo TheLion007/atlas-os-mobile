@@ -2,7 +2,7 @@
   "expo": {
     "name": "Atlas OS",
     "slug": "atlas-os-mobile",
-    "version": "0.7.2",
+    "version": "0.8.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -15,7 +15,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "io.github.thelion007.atlasos",
-      "versionCode": 7,
+      "versionCode": 800,
       "allowBackup": false,
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM",
