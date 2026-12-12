@@ -137,11 +137,14 @@ async function pair() {
 async function stopwatch() {
   await tap(/^(Timer|Minuteur)$/);
   await tap(/^(Stopwatch|Chronomètre)$/);
-  await tap(/^(Start|Démarrer)$/);
+  // While the figure ticks, Android cannot read the screen: remember where the main button is.
+  const main = await find(/^(Start|Démarrer)$/);
+  shell(`input tap ${main.x} ${main.y}`);
   await sleep(3000);
-  await tapIfThere(/^(Allow|Autoriser)$/);
   await alive("stopwatch-running");
   await sleep(65_000);
+  shell(`input tap ${main.x} ${main.y}`); // the same button, now "Pause"
+  await sleep(2000);
   await tap(/^(Finish and save|Terminer et enregistrer)$/);
   for (let i = 0; i < 20 && fake.received.length === 0; i++) await sleep(1000);
   if (fake.received.length === 0) throw new Error("the PC did not receive the session");
@@ -201,7 +204,7 @@ async function use() {
   if (!alarms()) throw new Error("no alarm set for the morning reminder");
   console.log("ok: reminder alarms are set");
   await stopwatch();
-  await tap(/^(Today|Aujourd’hui)$/);
+  await tap(/^(Settings|Réglages)$/);
   await widgets();
   await tap(/^(Settings|Réglages)$/);
   await sleep(22_000); // the automatic update check

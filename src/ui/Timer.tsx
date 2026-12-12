@@ -32,9 +32,10 @@ function useSecond(counting: boolean): number {
 
 /** The tasks of the plan, today's first: what can be timed. */
 function tasksOf(bundle: Bundle | null, today: string): { projectId: string | null; task: string }[] {
+  // A session keeps the project and the title: two tasks alike there are one choice here.
   const seen = new Map<string, { projectId: string | null; task: string }>();
   for (const day of bundle?.days.filter((d) => d.day >= today) ?? [])
-    for (const b of day.blocks) if (!seen.has(b.taskId)) seen.set(b.taskId, { projectId: b.projectId, task: b.title });
+    for (const b of day.blocks) seen.set(`${b.projectId}|${b.title}`, { projectId: b.projectId, task: b.title });
   return [...seen.values()].slice(0, LISTED);
 }
 
@@ -77,7 +78,7 @@ export function Timer({ bundle }: { bundle: Bundle | null }) {
         <View style={s.chips}>
           <Chip label={t("freeWork")} on={work.task === null} disabled={locked} onPress={() => void act((w) => setTarget(w, { projectId: null, task: null }))} />
           {tasksOf(bundle, today).map((x) => (
-            <Chip key={x.task} label={x.task} dot={color(x.projectId)} on={work.task === x.task} disabled={locked} onPress={() => void act((w) => setTarget(w, x))} />
+            <Chip key={`${x.projectId}|${x.task}`} label={x.task} dot={color(x.projectId)} on={work.task === x.task && work.projectId === x.projectId} disabled={locked} onPress={() => void act((w) => setTarget(w, x))} />
           ))}
         </View>
       </Card>
