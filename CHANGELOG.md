@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.7.1 (not released / non publiée)
+## 0.7.2 — 2026-12
+
+### English
+
+- No change in the app: this version checks that the phone is told about an update.
+
+### Français
+
+- Aucun changement dans l’appli : cette version vérifie que le téléphone est bien prévenu d’une mise à jour.
+
+## 0.7.1 — 2026-12
 
 ### English
 

@@ -48,6 +48,12 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: node tools/emulator/scenario.mjs - "build/atlas-os-${GITHUB_REF_NAME}.apk" out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walk
+          path: out
+          retention-days: 7
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}

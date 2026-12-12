@@ -140,11 +140,20 @@ async function use() {
   // The background sync, run now instead of whenever Android likes.
   shell("input keyevent 3");
   // "JOB #u0a190/4: …" or, with a namespace (WorkManager on Android 14+), "JOB androidx.work…:u0a190/4: …".
-  const dump = shell("dumpsys jobscheduler");
+  // Android registers it a moment after the app leaves the screen: a busy machine needs longer.
+  let dump = "";
   const jobs = new Map();
-  for (const m of dump.matchAll(/^\s*JOB (?:#|@)?(?:([\w.]+)[:@])?#?u\w+\/(\d+):(.*)$/gm))
-    if (m[3].includes(APP)) jobs.set(m[2], m[1]);
-  if (!jobs.size) throw new Error(`no background job registered:\n${dump.split("\n").filter((l) => l.includes(APP)).slice(0, 20).join("\n")}`);
+  for (let i = 0; i < 30 && !jobs.size; i++) {
+    await sleep(2000);
+    dump = shell("dumpsys jobscheduler");
+    for (const m of dump.matchAll(/^\s*JOB (?:#|@)?(?:([\w.]+)[:@])?#?u\w+\/(\d+):(.*)$/gm))
+      if (m[3].includes(APP)) jobs.set(m[2], m[1]);
+  }
+  if (!jobs.size) {
+    const work = adb("logcat", "-d").split("\n").filter((l) => /BackgroundTask|WM-/.test(l)).slice(-30);
+    const lines = dump.split("\n").filter((l) => l.includes(APP)).slice(0, 20);
+    throw new Error(`no background job registered:\n${[...lines, ...work].join("\n")}`);
+  }
   for (const [id, space] of jobs) shell(`cmd jobscheduler run -f ${space ? `-n ${space} ` : ""}${APP} ${id}`);
   console.log(`ok: background jobs run: ${jobs.size}`);
   await sleep(10_000);
