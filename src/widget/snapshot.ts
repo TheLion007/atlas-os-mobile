@@ -10,7 +10,6 @@ const TEXTS = {
   fr: {
     today: "Aujourd’hui",
     free: "Journée libre",
-    done: "Journée terminée",
     until: "Rien de prévu jusqu’à {day}",
     synced: "synchro {time}",
     lastCopy: "Dernière copie reçue : {time}.",
@@ -21,7 +20,6 @@ const TEXTS = {
   en: {
     today: "Today",
     free: "Free day",
-    done: "Day finished",
     until: "Nothing planned until {day}",
     synced: "sync {time}",
     lastCopy: "Last copy received: {time}.",
