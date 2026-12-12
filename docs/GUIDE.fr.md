@@ -6,7 +6,8 @@ _English: [GUIDE.md](./GUIDE.md)._
 
 L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la journée en cours** et
 **les jours suivants**, même quand le PC est éteint. Un **rappel le matin** te donne le plan du jour, et
-deux **widgets** le montrent sur l'écran d'accueil. Cette version est une **préversion**.
+deux **widgets** le montrent sur l'écran d'accueil. Un **minuteur** et un **chronomètre**
+enregistrent ton temps de travail. Cette version est une **préversion**.
 
 Il te faut **Atlas OS 1.4.2 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
 appairer, mais n'arrivent pas à envoyer le planning.
@@ -90,6 +91,22 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
   plus récente que la 1.4.2).
 - Si le PC a changé d'adresse, l'appli le cherche sur le Wi-Fi (cela peut prendre quelques
   secondes). Sinon : **Changer l'adresse**.
+
+## Minuteur et chronomètre
+
+L'onglet **Minuteur** reprend celui du PC.
+
+- **Minuteur** : 25, 50 ou 90 minutes (− 5 et + 5 pour ajuster), puis la pause. **Terminer et
+  enregistrer** garde le temps déjà fait.
+- **Chronomètre** : il compte le temps réel, avec une pause de 10 minutes toutes les heures (réglable
+  sur activé ou désactivé). Pendant la pause : **Passer la pause** ou **Reporter de 10 min**.
+- Choisis **sur quoi** tu travailles parmi les tâches du plan, ou **Travail libre**. Depuis la carte
+  **Maintenant**, **Chronométrer cette tâche** fait les deux d'un coup.
+- Le compte continue appli fermée, et une notification prévient à la fin.
+- **Historique** : les séances d'au moins une minute, par jour. Elles sont envoyées au PC à la synchro
+  suivante, chiffrées, et s'ajoutent à la liste du Minuteur d'Atlas OS. Il faut **Atlas OS 1.5.0 ou
+  plus récent**, ouvert. En attendant, elles sont marquées **pas encore sur le PC**.
+- Dissocier le PC efface aussi cet historique du téléphone.
 
 ## Les widgets
 

@@ -6,7 +6,7 @@ _Français : [GUIDE.fr.md](./GUIDE.fr.md)._
 
 The app pairs with your PC, **copies your plan** over Wi-Fi and shows **today** and **the days
 ahead**, even when the PC is off. A **morning reminder** gives you the day’s plan. Two **widgets** show it
-on the home screen. This version is a
+on the home screen. A **timer** and a **stopwatch** record the time you work. This version is a
 **preview**.
 
 You need **Atlas OS 1.4.2 or newer** on your PC: versions 1.3.0 to 1.4.1 can pair, but fail to send
@@ -89,6 +89,22 @@ too): show a new one on the PC with **New code**.
 - While a planned task is going on, **Today** shows it first under **Now**, with how much of the day's
   work is behind you.
 - A task's colour tells its state: **red** late, **yellow** due, **blue** priority.
+
+## Timer and stopwatch
+
+The **Timer** tab is the PC's.
+
+- **Timer**: 25, 50 or 90 minutes (− 5 and + 5 to adjust), then the break. **Finish and save** keeps
+  the time already done.
+- **Stopwatch**: counts the real time, with a 10 minute break every hour (on or off). During the
+  break: **Skip the break** or **Postpone 10 min**.
+- Choose what you are **working on** among the tasks of the plan, or **Free work**. On the **Now**
+  card, **Time this task** does both at once.
+- The count goes on with the app closed, and a notification tells you when it ends.
+- **History**: sessions of a minute or more, by day. They are sent to the PC at the next sync,
+  encrypted, and join the list of Atlas OS's Timer. This needs **Atlas OS 1.5.0 or newer**, open.
+  Until then they are marked **not on the PC yet**.
+- Unpairing the PC also erases this history from the phone.
 
 ## Widgets
 

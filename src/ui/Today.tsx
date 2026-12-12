@@ -4,10 +4,20 @@ import { Mascot } from "../mascot/Mascot";
 import { dayElapsed, dayKey, dayOfPlan, duration, endTime, longDate, reason, runningBlock, summary, timeline } from "../plan/format";
 import type { Block, Bundle } from "../protocol/bundle";
 import { colors, fonts, radius } from "../theme";
-import { Body, Caption, Glow, Pill, stateWash, Title } from "./kit";
+import { Body, Button, Caption, Glow, Pill, stateWash, Title } from "./kit";
 
 /** Today's plan from the last copy (design 1a, with the card of 1b on top; empty day: 1c). */
-export function Today({ bundle, now, copyTime }: { bundle: Bundle; now: number; copyTime: string | null }) {
+export function Today({
+  bundle,
+  now,
+  copyTime,
+  onTime,
+}: {
+  bundle: Bundle;
+  now: number;
+  copyTime: string | null;
+  onTime: (target: { projectId: string | null; task: string }) => void;
+}) {
   const lang = phoneLanguage();
   const today = dayKey(new Date(now));
   const day = dayOfPlan(bundle, today);
@@ -50,7 +60,12 @@ export function Today({ bundle, now, copyTime }: { bundle: Bundle; now: number; 
       <Caption>{caption}</Caption>
       <Title>{t("todayTitle")}</Title>
       <Body>{summary(day.blocks, lang)}</Body>
-      {current && <Now block={current} bundle={bundle} day={today} share={dayElapsed(day.blocks, minute)} />}
+      {current && (
+        <>
+          <Now block={current} bundle={bundle} day={today} share={dayElapsed(day.blocks, minute)} />
+          <Button label={t("timerThis")} kind="secondary" onPress={() => onTime({ projectId: current.projectId, task: current.title })} />
+        </>
+      )}
       {current && rows.length > 0 && <Caption style={s.then}>{t("thenCaption")}</Caption>}
       <View>
         {rows.map((row, i) =>

@@ -118,6 +118,7 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
 
   let code = null; // the backup code on screen, if any
   const exchanges = new Map(); // sid -> { isk }
+  const received = []; // work sessions handed over by phones
 
   /** Shows a backup code (8 characters), as Atlas OS does next to the QR code. */
   function offerCode(typed) {
@@ -187,8 +188,35 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
     return null;
   }
 
+  /** Like Atlas OS: a signed request whose body is sealed with the key of this direction. */
+  async function takeSessions(req, res) {
+    const bad = check(req.headers, "sessions");
+    if (bad === "not_found") return notFound(res);
+    if (bad) return send(res, 401, { error: { code: bad } });
+    const device = req.headers["x-atlas-device"];
+    const nonce = req.headers["x-atlas-nonce"];
+    const up = sub(phones.get(device).key, "up");
+    let text = "";
+    for await (const c of req) text += c;
+    let sessions;
+    try {
+      const body = JSON.parse(text);
+      const sealed = Buffer.from(body.ciphertext, "base64url");
+      const d = crypto.createDecipheriv("chacha20-poly1305", up, Buffer.from(body.nonce, "base64url"), { authTagLength: 16 });
+      d.setAAD(Buffer.from(`atlas-phone-sessions/1|${device}|${req.headers["x-atlas-time"]}|${nonce}`), { plaintextLength: sealed.length - 16 });
+      d.setAuthTag(sealed.subarray(-16));
+      ({ sessions } = JSON.parse(Buffer.concat([d.update(sealed.subarray(0, -16)), d.final()]).toString("utf8")));
+    } catch {
+      return send(res, 400, { error: { code: "validation" } });
+    }
+    for (const s of sessions) if (!received.some((r) => r.id === s.id)) received.push(s);
+    const ids = sessions.map((s) => s.id);
+    return send(res, 200, { ids, proof: b64(hmac(up, `atlas-ack/1|${nonce}|${ids.join(",")}`)) });
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, "http://fake");
+    if (req.method === "POST" && url.pathname === "/phone/v1/sessions") return takeSessions(req, res);
     if (req.method === "GET" && url.pathname === "/phone/v1/hello") {
       const bad = check(req.headers, "hello");
       if (bad === "not_found") return notFound(res);
@@ -241,6 +269,7 @@ export function createFakePc({ name = "PC de démo", hosts, bundle = () => sampl
   return {
     pc,
     phones,
+    received,
     offer,
     offerCode,
     listen(p = PORT, host = "127.0.0.1") {

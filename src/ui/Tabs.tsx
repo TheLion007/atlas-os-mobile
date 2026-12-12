@@ -2,13 +2,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { t } from "../i18n";
 import { colors, fonts } from "../theme";
 
-export type TabId = "today" | "next" | "settings";
+export type TabId = "today" | "next" | "timer" | "settings";
 
-/** The bottom navigation of the design: Aujourd'hui / 28 jours / Réglages. */
+/** The bottom navigation: Aujourd'hui / 28 jours / Minuteur / Réglages. */
 export function Tabs({ value, onChange }: { value: TabId; onChange: (id: TabId) => void }) {
   const items: { id: TabId; label: string }[] = [
     { id: "today", label: t("tabToday") },
     { id: "next", label: t("tabNext") },
+    { id: "timer", label: t("tabTimer") },
     { id: "settings", label: t("tabSettings") },
   ];
   return (

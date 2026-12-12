@@ -1,14 +1,21 @@
 # Changelog
 
-## 0.8.1 — 2026-12
+## 0.9.0 — 2026-12
 
 ### English
 
+- **Timer and stopwatch**, the same as on the PC, in a new tab, with a notification when a session or
+  a break ends.
+- **Work history** on the phone, handed to the PC at the next sync (needs Atlas OS 1.5.0 or newer).
 - **Fixed**: the widgets said “Day finished” once the planned hours had passed, though the tasks were
   still to do. They now keep showing them.
 
 ### Français
 
+- **Minuteur et chronomètre**, les mêmes que sur le PC, dans un nouvel onglet, avec une notification à
+  la fin d'une séance ou d'une pause.
+- **Historique de travail** sur le téléphone, transmis au PC à la synchro suivante (il faut Atlas OS
+  1.5.0 ou plus récent).
 - **Corrigé** : les widgets affichaient « Journée terminée » une fois les heures prévues passées, alors
   que les tâches restaient à faire. Ils continuent maintenant de les montrer.
 

@@ -2,6 +2,7 @@ import * as SecureStore from "expo-secure-store";
 import { useSyncExternalStore } from "react";
 import type { Pairing } from "../protocol/pairing.ts";
 import { removeCopy } from "../sync/cache";
+import { forgetWork } from "../timer/store";
 import { createPairingStore, type PairingState } from "./store-core.ts";
 
 /**
@@ -21,6 +22,7 @@ export const savePairing = (pairing: Pairing): Promise<void> => store.save(pairi
 export const forgetPairing = async (): Promise<void> => {
   await store.forget();
   await removeCopy();
+  await forgetWork();
 };
 export const currentPairing = (): Pairing | null => store.getState().pairing;
 
