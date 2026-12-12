@@ -26,7 +26,7 @@ function plan() {
   today.blocks = [
     block("w-1", "Valider les prix", first, 90, { reason: "overdue", late: true, due: bundle.from }),
     block("w-2", "Site vitrine", first + 125, 30, { part: 2, projectId: "p-home" }),
-    block("w-3", "Prototypes", first + 155, 20),
+    block("w-3", "Prototypes", first + 155, 20, { reason: "due", due: today.day }),
   ];
   today.capacity = 240;
   today.minutes = 140;

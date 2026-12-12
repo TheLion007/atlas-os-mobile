@@ -8,6 +8,7 @@
   sync). Add them from Android's widget list or from **Settings › Widgets**.
 - **A clearer Today screen**: what is going on now sits on top, with how far the day is; the rest of
   the day follows a timeline.
+- A light wash of colour on each task tells its state: red late, yellow due, blue priority.
 - Pull the plan down to sync. Small touches: a fade between tabs, a soft halo behind Pip, buttons that
   answer the finger.
 
@@ -18,6 +19,7 @@
   **Réglages › Widgets**.
 - **Un écran Aujourd'hui plus lisible** : la tâche en cours est en haut, avec l'avancement de la
   journée ; la suite se lit sur une ligne du temps.
+- Un léger dégradé sur chaque tâche dit son état : rouge en retard, jaune à échéance, bleu priorité.
 - Tire le plan vers le bas pour synchroniser. Et des finitions : fondu entre les onglets, halo doux
   derrière Pip, boutons qui réagissent au doigt.
 

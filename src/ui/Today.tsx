@@ -4,7 +4,7 @@ import { Mascot } from "../mascot/Mascot";
 import { dayElapsed, dayKey, dayOfPlan, duration, endTime, longDate, reason, runningBlock, summary, timeline } from "../plan/format";
 import type { Block, Bundle } from "../protocol/bundle";
 import { colors, fonts, radius } from "../theme";
-import { Body, Caption, Glow, Pill, Title } from "./kit";
+import { Body, Caption, Glow, Pill, stateWash, Title } from "./kit";
 
 /** Today's plan from the last copy (design 1a, with the card of 1b on top; empty day: 1c). */
 export function Today({ bundle, now, copyTime }: { bundle: Bundle; now: number; copyTime: string | null }) {
@@ -135,7 +135,7 @@ function Row({ block, bundle, day, last }: { block: Block; bundle: Bundle; day: 
         <Text style={s.time}>{block.start}</Text>
       </View>
       <Rail dot={tone} last={last} />
-      <View style={s.card}>
+      <View style={[s.card, { borderColor: tone + "40" }, stateWash(tone)]}>
         <View style={s.head}>
           <View style={s.titleRow}>
             <Text style={s.title}>{block.title}</Text>

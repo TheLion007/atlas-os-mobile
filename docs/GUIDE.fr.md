@@ -75,6 +75,7 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
   pour synchroniser tout de suite.
 - Pendant une tâche planifiée, l'écran **Aujourd'hui** la met en avant sous **Maintenant**, avec la
   part de la journée de travail écoulée.
+- La couleur d’une tâche dit son état : **rouge** en retard, **jaune** à échéance, **bleu** priorité.
 - La fenêtre d'Atlas OS peut être fermée : avec **Rester disponible quand la fenêtre est fermée**
   (Paramètres › Téléphone, activé par défaut), le PC garde une petite veille près de l'horloge. Il
   envoie alors le plan tel qu'il était à la fermeture. Le PC doit rester allumé.
