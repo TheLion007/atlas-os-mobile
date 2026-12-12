@@ -63,6 +63,15 @@ object Widgets {
     return (0 until blocks.length()).map { blocks.getJSONObject(it) }.filter { it.getInt("to") > now }
   }
 
+  /**
+   * What a widget lists: the blocks still to come, else all of the day's. A block whose hour has
+   * passed is not done: the PC takes a finished task out of the plan.
+   */
+  private fun shown(day: JSONObject): List<JSONObject> = remaining(day).ifEmpty {
+    val blocks = day.getJSONArray("blocks")
+    (0 until blocks.length()).map { blocks.getJSONObject(it) }
+  }
+
   private fun tone(context: Context, name: String) = context.getColor(
     when (name) {
       "salmon" -> R.color.atlas_salmon
@@ -94,7 +103,7 @@ object Widgets {
     views.setViewVisibility(R.id.content, View.VISIBLE)
   }
 
-  /** Nothing left to show today: says why and returns true; false when there are blocks. */
+  /** Nothing to show today: says why and returns true; false when there are blocks. */
   private fun nothingLeft(views: RemoteViews, plan: JSONObject?, pip: Boolean): Boolean {
     if (plan == null) {
       message(views, "Atlas OS", null, pip)
@@ -106,16 +115,15 @@ object Widgets {
       message(views, "Atlas OS", texts.getString("outOfDate"), pip)
       return true
     }
-    if (remaining(day).isNotEmpty()) return false
-    val title = texts.getString(if (day.getJSONArray("blocks").length() == 0) "free" else "done")
-    message(views, title, day.getString("next"), pip)
+    if (day.getJSONArray("blocks").length() > 0) return false
+    message(views, texts.getString("free"), day.getString("next"), pip)
     return true
   }
 
   private fun nextViews(context: Context, plan: JSONObject?): RemoteViews {
     val views = views(context, R.layout.atlas_widget_next)
     if (nothingLeft(views, plan, true)) return views
-    val block = remaining(day(plan!!)!!).first()
+    val block = shown(day(plan!!)!!).first()
     val color = tone(context, block.getString("tone"))
     content(views)
     views.setInt(R.id.dot, "setColorFilter", color)
@@ -155,7 +163,7 @@ object Widgets {
     views.setViewVisibility(R.id.footer, if (offline.isEmpty()) View.GONE else View.VISIBLE)
     views.setTextViewText(R.id.footer, texts.getString("lastCopy").replace("{time}", time))
     views.removeAllViews(R.id.rows)
-    remaining(day).take(3).forEachIndexed { index, block ->
+    shown(day).take(3).forEachIndexed { index, block ->
       val row = RemoteViews(context.packageName, R.layout.atlas_widget_row)
       row.setTextViewText(R.id.row_time, block.getString("start"))
       row.setTextViewText(R.id.row_title, block.getString("title"))

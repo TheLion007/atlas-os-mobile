@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.1 — 2026-12
+
+### English
+
+- **Fixed**: the widgets said “Day finished” once the planned hours had passed, though the tasks were
+  still to do. They now keep showing them.
+
+### Français
+
+- **Corrigé** : les widgets affichaient « Journée terminée » une fois les heures prévues passées, alors
+  que les tâches restaient à faire. Ils continuent maintenant de les montrer.
+
 ## 0.8.0 — 2026-12
 
 ### English
