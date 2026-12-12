@@ -107,7 +107,12 @@ async function pair() {
   await find(/Backup code|Code de secours/i, 90);
   const inputs = () => nodes().filter((n) => n.cls === "android.widget.EditText");
   for (const [i, value] of ["10.0.2.2", "7K4M", "9QX2"].entries()) {
-    const box = inputs()[i];
+    // The fields may show a moment after the screen's title (seen on Android 14).
+    let box = inputs()[i];
+    for (let t = 0; !box && i < 2 && t < 15; t++) {
+      await sleep(1000);
+      box = inputs()[i];
+    }
     if (i < 2 || box) {
       shell(`input tap ${box.x} ${box.y}`);
       await sleep(500);
@@ -164,6 +169,9 @@ async function use() {
   await alive("today-with-blocks");
   await tap(/^(28 days|28 jours)$/);
   await alive("28-days");
+  // Today again, once Android's notification question is out of the way.
+  await tap(/^(Today|Aujourd’hui)$/);
+  await alive("today");
   await tap(/^(Settings|Réglages)$/);
   await sleep(2000);
   await tapIfThere(/^(Allow|Autoriser)$/);
