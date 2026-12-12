@@ -85,6 +85,9 @@ too): show a new one on the PC with **New code**.
   yet** lists the tasks that go past the period (this needs an Atlas OS newer than 1.4.2).
 - If the PC changed address, the app looks for it on the Wi-Fi (this may take a few seconds).
   Otherwise: **Change address**.
+- **Pull the screen down** to sync right away.
+- While a planned task is going on, **Today** shows it first under **Now**, with how much of the day's
+  work is behind you.
 
 ## Widgets
 

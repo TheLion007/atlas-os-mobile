@@ -6,12 +6,20 @@
 
 - **Two home-screen widgets**: “Next task” (small) and “Today” (wide: the next three tasks and the last
   sync). Add them from Android's widget list or from **Settings › Widgets**.
+- **A clearer Today screen**: what is going on now sits on top, with how far the day is; the rest of
+  the day follows a timeline.
+- Pull the plan down to sync. Small touches: a fade between tabs, a soft halo behind Pip, buttons that
+  answer the finger.
 
 ### Français
 
 - **Deux widgets d'écran d'accueil** : « Prochaine tâche » (petit) et « Aujourd'hui » (large : les trois
   prochaines tâches et la dernière synchro). Ajoute-les depuis la liste des widgets d'Android ou depuis
   **Réglages › Widgets**.
+- **Un écran Aujourd'hui plus lisible** : la tâche en cours est en haut, avec l'avancement de la
+  journée ; la suite se lit sur une ligne du temps.
+- Tire le plan vers le bas pour synchroniser. Et des finitions : fondu entre les onglets, halo doux
+  derrière Pip, boutons qui réagissent au doigt.
 
 ## 0.7.2 — 2026-12
 

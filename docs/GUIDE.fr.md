@@ -71,7 +71,10 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 - **En Wi-Fi seulement**, sans compte, et jamais par Internet. Le planning est chiffré de bout en bout avec
   la clé donnée à l'appairage.
 - Les **projets verrouillés** (cadenas) ne sont jamais envoyés au téléphone.
-- En haut de l'écran : **« Dernière synchro il y a … »** et le nom du PC.
+- En haut de l'écran : **« Dernière synchro il y a … »** et le nom du PC. **Tire l'écran vers le bas**
+  pour synchroniser tout de suite.
+- Pendant une tâche planifiée, l'écran **Aujourd'hui** la met en avant sous **Maintenant**, avec la
+  part de la journée de travail écoulée.
 - La fenêtre d'Atlas OS peut être fermée : avec **Rester disponible quand la fenêtre est fermée**
   (Paramètres › Téléphone, activé par défaut), le PC garde une petite veille près de l'horloge. Il
   envoie alors le plan tel qu'il était à la fermeture. Le PC doit rester allumé.

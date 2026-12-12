@@ -119,3 +119,20 @@ export function timeline(blocks: Block[]): ({ kind: "block"; block: Block } | { 
   }
   return out;
 }
+
+/** The block going on at this minute of the day, if any. */
+export const runningBlock = (blocks: Block[], minute: number): Block | null =>
+  blocks.find((b) => toMinutes(b.start) <= minute && minute < toMinutes(b.start) + b.minutes) ?? null;
+
+/** How much of the day's planned work is behind us, 0 to 100 (design 1b). */
+export function dayElapsed(blocks: Block[], minute: number): number {
+  const total = blocks.reduce((sum, b) => sum + b.minutes, 0);
+  const done = blocks.reduce((sum, b) => sum + Math.min(b.minutes, Math.max(0, minute - toMinutes(b.start))), 0);
+  return total ? Math.round((done * 100) / total) : 0;
+}
+
+/** "09:00" + 90 → "10:30". */
+export function endTime(block: Block): string {
+  const end = toMinutes(block.start) + block.minutes;
+  return `${pad(Math.floor(end / 60) % 24)}:${pad(end % 60)}`;
+}

@@ -14,18 +14,22 @@ const adb = (...args) => execFileSync("adb", args, { encoding: "utf8", maxBuffer
 const shell = (cmd) => adb("shell", cmd);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Blocks late today whatever the day, so the screens and widgets have something to show.
+// One block going on and two to come whatever the day and hour, so the screens and widgets have
+// something to show.
 function plan() {
   const bundle = sampleBundle();
   const today = bundle.days[0];
-  const block = (taskId, title, start, minutes, more) => ({ taskId, title, projectId: "p-shop", start, minutes, part: 1, due: null, reason: "priority", late: false, ...more });
+  const now = new Date().getHours() * 60 + new Date().getMinutes();
+  const first = Math.max(0, Math.min(now - 30, 21 * 60));
+  const at = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  const block = (taskId, title, start, minutes, more) => ({ taskId, title, projectId: "p-shop", start: at(start), minutes, part: 1, due: null, reason: "priority", late: false, ...more });
   today.blocks = [
-    block("w-1", "Valider les prix", "21:00", 90, { reason: "overdue", late: true, due: bundle.from }),
-    block("w-2", "Site vitrine", "23:00", 30, { part: 2, projectId: "p-home" }),
-    block("w-3", "Prototypes", "23:30", 25),
+    block("w-1", "Valider les prix", first, 90, { reason: "overdue", late: true, due: bundle.from }),
+    block("w-2", "Site vitrine", first + 125, 30, { part: 2, projectId: "p-home" }),
+    block("w-3", "Prototypes", first + 155, 20),
   ];
   today.capacity = 240;
-  today.minutes = 145;
+  today.minutes = 140;
   return bundle;
 }
 const fake = createFakePc({ hosts: ["10.0.2.2"], bundle: plan });
