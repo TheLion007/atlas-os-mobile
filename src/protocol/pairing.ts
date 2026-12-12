@@ -107,6 +107,19 @@ export function pairingRequest(offer: PairingOffer, name: string, nonce: string)
   return { device: offer.device, name: name.slice(0, 60), nonce, proof };
 }
 
+/** The signature headers of POST /phone/v1/sessions. */
+export function sessionHeaders(
+  pairing: Pick<Pairing, "device" | "key">,
+  timeMs: number,
+  nonce: string,
+): Record<string, string> {
+  const time = String(timeMs);
+  const sig = toBase64url(
+    hmac(sha256, authKey(pairing.key), utf8(`atlas-sessions/1|${pairing.device}|${time}|${nonce}`)),
+  );
+  return { "x-atlas-device": pairing.device, "x-atlas-time": time, "x-atlas-nonce": nonce, "x-atlas-sig": sig };
+}
+
 /** The signature headers of GET /phone/v1/hello ("is this my PC, and am I paired?"). */
 export function helloHeaders(
   pairing: Pick<Pairing, "device" | "key">,

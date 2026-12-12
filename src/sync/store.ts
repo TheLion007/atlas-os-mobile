@@ -3,6 +3,7 @@ import * as Network from "expo-network";
 import { useSyncExternalStore } from "react";
 import { currentPairing, loadPairing, savePairing } from "../pairing/store";
 import { reschedule } from "../reminder/schedule";
+import { sendSessions } from "../timer/store";
 import { updateWidgets } from "../widget";
 import { readCopy, writeCopy } from "./cache";
 import { belongsTo, syncOnce, type Copy, type SyncStatus } from "./core";
@@ -66,6 +67,8 @@ async function run(): Promise<void> {
     });
     await show();
     set({ status, syncing: false });
+    const found = currentPairing();
+    if (status === "ok" && found?.device === pairing.device) await sendSessions(found);
   } catch {
     set({ status: "failed", syncing: false });
   }

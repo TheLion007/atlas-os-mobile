@@ -133,6 +133,24 @@ async function pair() {
   await alive("paired");
 }
 
+/** Times a little more than a minute on the stopwatch; the PC must receive the session. */
+async function stopwatch() {
+  await tap(/^(Timer|Minuteur)$/);
+  await tap(/^(Stopwatch|Chronomètre)$/);
+  await tap(/^(Start|Démarrer)$/);
+  await sleep(3000);
+  await tapIfThere(/^(Allow|Autoriser)$/);
+  await alive("stopwatch-running");
+  await sleep(65_000);
+  await tap(/^(Finish and save|Terminer et enregistrer)$/);
+  for (let i = 0; i < 20 && fake.received.length === 0; i++) await sleep(1000);
+  if (fake.received.length === 0) throw new Error("the PC did not receive the session");
+  console.log(`ok: the PC received ${fake.received.length} session(s): ${fake.received[0].minutes} min`);
+  shell("input swipe 500 1600 500 500 300");
+  await sleep(2000);
+  await alive("timer-history");
+}
+
 /** Puts both widgets on the home screen through Android's own dialog, and reads them there. */
 async function widgets() {
   for (const [name, button] of [["next", /Next task|Prochaine tâche/], ["today", /“Today”|« Aujourd’hui »/]]) {
@@ -182,6 +200,8 @@ async function use() {
   const alarms = () => shell("dumpsys alarm").split("\n").filter((l) => l.includes(APP)).length;
   if (!alarms()) throw new Error("no alarm set for the morning reminder");
   console.log("ok: reminder alarms are set");
+  await stopwatch();
+  await tap(/^(Today|Aujourd’hui)$/);
   await widgets();
   await tap(/^(Settings|Réglages)$/);
   await sleep(22_000); // the automatic update check

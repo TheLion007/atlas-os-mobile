@@ -16,6 +16,9 @@ import { Settings } from "../ui/Settings";
 import { SyncBanner } from "../ui/SyncBanner";
 import { Tabs, type TabId } from "../ui/Tabs";
 import { Today } from "../ui/Today";
+import { Timer } from "../ui/Timer";
+import { setMode, setTarget } from "../timer/state";
+import { act } from "../timer/store";
 import { Upcoming } from "../ui/Upcoming";
 
 /** The time, refreshed often enough for "12 min ago" and for the day to change. */
@@ -84,7 +87,9 @@ export default function Home() {
             <Button label={t("see")} kind="secondary" onPress={() => setTab("settings")} />
           </View>
         )}
-        {tab === "settings" ? (
+        {tab === "timer" ? (
+          <Timer bundle={copy?.bundle ?? null} />
+        ) : tab === "settings" ? (
           <>
             <Title>{t("tabSettings")}</Title>
             <Settings pairing={pairing} syncedAt={copy?.syncedAt ?? null} now={now} />
@@ -107,7 +112,15 @@ export default function Home() {
                 <Body center>{planLoaded ? t("firstSync", { pc: pairing.pcName }) : ""}</Body>
               </View>
             ) : tab === "today" ? (
-              <Today bundle={copy.bundle} now={now} copyTime={offline ? copyLabel(copy.syncedAt, now) : null} />
+              <Today
+                bundle={copy.bundle}
+                now={now}
+                copyTime={offline ? copyLabel(copy.syncedAt, now) : null}
+                onTime={(target) => {
+                  void act((w) => setTarget(setMode(w, "timer"), target));
+                  setTab("timer");
+                }}
+              />
             ) : (
               <Upcoming bundle={copy.bundle} now={now} />
             )}

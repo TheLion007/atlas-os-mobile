@@ -7,6 +7,7 @@ import { phoneLanguage, t } from "../i18n";
 import { currentPairing, loadPairing } from "../pairing/store";
 import { readCopy } from "../sync/cache";
 import { belongsTo } from "../sync/core";
+import { ALERT_ID } from "../timer/store";
 import { DEFAULT_TIME, reminders } from "./plan";
 
 /**
@@ -71,7 +72,9 @@ async function allowed(): Promise<boolean> {
 
 async function apply(): Promise<void> {
   set({ minutes: await readTime() });
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  // The morning ones only: the timer's alert stays.
+  for (const n of await Notifications.getAllScheduledNotificationsAsync())
+    if (!n.identifier.startsWith(ALERT_ID)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
   await loadPairing();
   const pairing = currentPairing();
   const copy = await readCopy();
