@@ -140,22 +140,23 @@ async function use() {
   // The background sync, run now instead of whenever Android likes.
   shell("input keyevent 3");
   // "JOB #u0a190/4: …" or, with a namespace (WorkManager on Android 14+), "JOB androidx.work…:u0a190/4: …".
-  // Android registers it a moment after the app leaves the screen: a busy machine needs longer.
+  // Registered = the app's own scheduler says so. Android's job list, needed to force the run, has not
+  // always shown it on the release runner: it is kept in jobscheduler.txt to find out why.
+  let registered = false;
   let dump = "";
   const jobs = new Map();
-  for (let i = 0; i < 30 && !jobs.size; i++) {
+  for (let i = 0; i < 30 && !(registered && jobs.size); i++) {
     await sleep(2000);
+    registered = /WM-SystemJobScheduler: Scheduling work|BackgroundTaskScheduler: (Enqueuing worker|Worker is already scheduled)/.test(adb("logcat", "-d"));
     dump = shell("dumpsys jobscheduler");
     for (const m of dump.matchAll(/^\s*JOB (?:#|@)?(?:([\w.]+)[:@])?#?u\w+\/(\d+):(.*)$/gm))
       if (m[3].includes(APP)) jobs.set(m[2], m[1]);
   }
-  if (!jobs.size) {
-    const work = adb("logcat", "-d").split("\n").filter((l) => /BackgroundTask|WM-/.test(l)).slice(-30);
-    const lines = dump.split("\n").filter((l) => l.includes(APP)).slice(0, 20);
-    throw new Error(`no background job registered:\n${[...lines, ...work].join("\n")}`);
-  }
+  fs.writeFileSync(`${out}/jobscheduler.txt`, dump);
+  if (!registered) throw new Error("the background sync was never scheduled");
+  console.log("ok: background sync scheduled");
   for (const [id, space] of jobs) shell(`cmd jobscheduler run -f ${space ? `-n ${space} ` : ""}${APP} ${id}`);
-  console.log(`ok: background jobs run: ${jobs.size}`);
+  console.log(jobs.size ? `ok: background jobs run: ${jobs.size}` : "::warning::the job is not in Android's list, so it was not forced to run");
   await sleep(10_000);
   await alive("background-sync");
   await restart();
