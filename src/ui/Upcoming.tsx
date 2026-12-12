@@ -3,7 +3,7 @@ import { phoneLanguage, t } from "../i18n";
 import { dayHeader, dayKey, dayNumber, dueCount, duration, load, monthName, reason, shortDate } from "../plan/format";
 import type { Bundle, Day } from "../protocol/bundle";
 import { colors, fonts, radius } from "../theme";
-import { Caption, Title } from "./kit";
+import { Caption, stateWash, Title } from "./kit";
 
 const LISTED = 3;
 
@@ -98,9 +98,9 @@ function DaySection({ bundle, day }: { bundle: Bundle; day: Day }) {
           {due > 0 && <Text style={s.pill}>{t(due > 1 ? "dueMany" : "dueOne", { n: String(due) })}</Text>}
         </View>
       ) : (
-        <View style={s.card}>
+        <View style={[s.card, s.rows]}>
           {day.blocks.map((b, i) => (
-            <View key={`${b.taskId}-${b.start}`} style={[s.row, i > 0 && s.line]}>
+            <View key={`${b.taskId}-${b.start}`} style={[s.row, i > 0 && s.line, stateWash(colors[reason(b, day.day, lang).tone], "90deg")]}>
               <Text style={s.time}>{b.start}</Text>
               <Square bundle={bundle} project={b.projectId} />
               <Text style={s.name} numberOfLines={1}>
@@ -138,7 +138,9 @@ const s = StyleSheet.create({
   day: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.fg },
   off: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 14, borderStyle: "dashed" },
   pill: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.muted, backgroundColor: colors.raised, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 4, overflow: "hidden" },
-  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11 },
+  // The wash of a row goes from one edge of the card to the other.
+  rows: { paddingHorizontal: 0, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, paddingHorizontal: 14 },
   line: { borderTopWidth: 1, borderTopColor: colors.border },
   time: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted, width: 40 },
   square: { width: 7, height: 7, borderRadius: 2 },

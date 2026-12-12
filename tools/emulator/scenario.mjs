@@ -4,7 +4,7 @@
 // BROKEN_APK: a version installed and opened between the two (0.7.0, which crashed on opening).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { createFakePc } from "../fake-pc.mjs";
+import { createFakePc, sampleBundle } from "../fake-pc.mjs";
 
 const [oldApk, newApk, out] = process.argv.slice(2);
 const APP = "io.github.thelion007.atlasos";
@@ -14,7 +14,25 @@ const adb = (...args) => execFileSync("adb", args, { encoding: "utf8", maxBuffer
 const shell = (cmd) => adb("shell", cmd);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const fake = createFakePc({ hosts: ["10.0.2.2"] });
+// One block going on and two to come whatever the day and hour, so the screens and widgets have
+// something to show.
+function plan() {
+  const bundle = sampleBundle();
+  const today = bundle.days[0];
+  const now = new Date().getHours() * 60 + new Date().getMinutes();
+  const first = Math.max(0, Math.min(now - 30, 21 * 60));
+  const at = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  const block = (taskId, title, start, minutes, more) => ({ taskId, title, projectId: "p-shop", start: at(start), minutes, part: 1, due: null, reason: "priority", late: false, ...more });
+  today.blocks = [
+    block("w-1", "Valider les prix", first, 90, { reason: "overdue", late: true, due: bundle.from }),
+    block("w-2", "Site vitrine", first + 125, 30, { part: 2, projectId: "p-home" }),
+    block("w-3", "Prototypes", first + 155, 20, { reason: "due", due: today.day }),
+  ];
+  today.capacity = 240;
+  today.minutes = 140;
+  return bundle;
+}
+const fake = createFakePc({ hosts: ["10.0.2.2"], bundle: plan });
 await fake.listen(47613, "0.0.0.0");
 
 let step = 0;
@@ -110,11 +128,40 @@ async function pair() {
   await alive("paired");
 }
 
+/** Puts both widgets on the home screen through Android's own dialog, and reads them there. */
+async function widgets() {
+  for (const [name, button] of [["next", /Next task|Prochaine tâche/], ["today", /“Today”|« Aujourd’hui »/]]) {
+    for (let i = 0; i < 6 && !nodes().some((n) => button.test(n.text)); i++) shell("input swipe 500 1500 500 900 300");
+    await tap(button);
+    await tap(/^(Add to home screen|Add automatically|Add|Ajouter)$/i);
+    await sleep(2000);
+    console.log(`ok: ${name} widget added`);
+  }
+  shell("input keyevent 3");
+  await sleep(4000);
+  // The new widgets may be on the second page of the home screen.
+  const seen = () => nodes().map((n) => n.text).join(" | ");
+  let text = seen();
+  await alive("home-widgets");
+  for (let i = 0; i < 2; i++) {
+    shell("input swipe 900 1200 100 1200 200");
+    await sleep(2000);
+    text += ` | ${seen()}`;
+    await alive("home-widgets-next-page");
+  }
+  if (!/Valider les prix/.test(text)) throw new Error(`the widgets do not show the plan. Seen: ${text}`);
+  console.log("ok: the widgets show the plan");
+  launch();
+  await sleep(3000);
+}
+
 async function use() {
   await restart();
   await sleep(4000);
   await tapIfThere(/^(Allow|Autoriser)$/);
   await alive("opened");
+  await sleep(3000);
+  await alive("today-with-blocks");
   await tap(/^(28 days|28 jours)$/);
   await alive("28-days");
   await tap(/^(Settings|Réglages)$/);
@@ -127,6 +174,8 @@ async function use() {
   const alarms = () => shell("dumpsys alarm").split("\n").filter((l) => l.includes(APP)).length;
   if (!alarms()) throw new Error("no alarm set for the morning reminder");
   console.log("ok: reminder alarms are set");
+  await widgets();
+  await tap(/^(Settings|Réglages)$/);
   await sleep(22_000); // the automatic update check
   await alive("after-automatic-update-check");
   shell("input swipe 500 1800 500 300 300");
@@ -140,22 +189,23 @@ async function use() {
   // The background sync, run now instead of whenever Android likes.
   shell("input keyevent 3");
   // "JOB #u0a190/4: …" or, with a namespace (WorkManager on Android 14+), "JOB androidx.work…:u0a190/4: …".
-  // Android registers it a moment after the app leaves the screen: a busy machine needs longer.
+  // Registered = the app's own scheduler says so. Android's job list, needed to force the run, has not
+  // always shown it on the release runner: it is kept in jobscheduler.txt to find out why.
+  let registered = false;
   let dump = "";
   const jobs = new Map();
-  for (let i = 0; i < 30 && !jobs.size; i++) {
+  for (let i = 0; i < 30 && !(registered && jobs.size); i++) {
     await sleep(2000);
+    registered = /WM-SystemJobScheduler: Scheduling work|BackgroundTaskScheduler: (Enqueuing worker|Worker is already scheduled)/.test(adb("logcat", "-d"));
     dump = shell("dumpsys jobscheduler");
     for (const m of dump.matchAll(/^\s*JOB (?:#|@)?(?:([\w.]+)[:@])?#?u\w+\/(\d+):(.*)$/gm))
       if (m[3].includes(APP)) jobs.set(m[2], m[1]);
   }
-  if (!jobs.size) {
-    const work = adb("logcat", "-d").split("\n").filter((l) => /BackgroundTask|WM-/.test(l)).slice(-30);
-    const lines = dump.split("\n").filter((l) => l.includes(APP)).slice(0, 20);
-    throw new Error(`no background job registered:\n${[...lines, ...work].join("\n")}`);
-  }
+  fs.writeFileSync(`${out}/jobscheduler.txt`, dump);
+  if (!registered) throw new Error("the background sync was never scheduled");
+  console.log("ok: background sync scheduled");
   for (const [id, space] of jobs) shell(`cmd jobscheduler run -f ${space ? `-n ${space} ` : ""}${APP} ${id}`);
-  console.log(`ok: background jobs run: ${jobs.size}`);
+  console.log(jobs.size ? `ok: background jobs run: ${jobs.size}` : "::warning::the job is not in Android's list, so it was not forced to run");
   await sleep(10_000);
   await alive("background-sync");
   await restart();

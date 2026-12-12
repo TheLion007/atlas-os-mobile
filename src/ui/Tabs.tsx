@@ -16,7 +16,7 @@ export function Tabs({ value, onChange }: { value: TabId; onChange: (id: TabId) 
       {items.map((it) => {
         const on = it.id === value;
         return (
-          <Pressable key={it.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(it.id)} style={s.tab}>
+          <Pressable key={it.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(it.id)} android_ripple={{ color: colors.raised }} style={s.tab}>
             <View style={[s.mark, on && { backgroundColor: colors.accent }]} />
             <Text style={[s.label, { color: on ? colors.fg : colors.faint }]}>{it.label}</Text>
           </Pressable>

@@ -5,8 +5,8 @@ _Français : [GUIDE.fr.md](./GUIDE.fr.md)._
 ## What the app does today
 
 The app pairs with your PC, **copies your plan** over Wi-Fi and shows **today** and **the days
-ahead**, even when the PC is off. A **morning reminder** gives you the day’s plan. The widgets come in a
-later version. This version is a
+ahead**, even when the PC is off. A **morning reminder** gives you the day’s plan. Two **widgets** show it
+on the home screen. This version is a
 **preview**.
 
 You need **Atlas OS 1.4.2 or newer** on your PC: versions 1.3.0 to 1.4.1 can pair, but fail to send
@@ -85,6 +85,26 @@ too): show a new one on the PC with **New code**.
   yet** lists the tasks that go past the period (this needs an Atlas OS newer than 1.4.2).
 - If the PC changed address, the app looks for it on the Wi-Fi (this may take a few seconds).
   Otherwise: **Change address**.
+- **Pull the screen down** to sync right away.
+- While a planned task is going on, **Today** shows it first under **Now**, with how much of the day's
+  work is behind you.
+- A task's colour tells its state: **red** late, **yellow** due, **blue** priority.
+
+## Widgets
+
+Two widgets for the home screen:
+
+- **Next task** (small): the time, the title, the project and why it is there. With nothing left:
+  **Free day** and the next planned day.
+- **Today** (wide): the day's total, the next three tasks and the time of the last sync. PC not found:
+  the widget says so and tells how old the copy is.
+
+To add them: **Settings › Widgets** in the app, or long-press the home screen, then
+**Widgets › Atlas OS**. Tapping a widget opens the app.
+
+They are updated at every sync (in the background too), when a task ends and at least every half
+hour; Android may delay these updates a little to save battery. Your task titles are then visible on
+the home screen. **Locked projects** are never there, and unpairing empties the widgets.
 
 ## 5. Revoke a phone
 

@@ -5,8 +5,8 @@ _English: [GUIDE.md](./GUIDE.md)._
 ## Ce que fait l'appli aujourd'hui
 
 L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la journée en cours** et
-**les jours suivants**, même quand le PC est éteint. Un **rappel le matin** te donne le plan du jour. Les widgets arrivent avec
-une prochaine version. Cette version est une **préversion**.
+**les jours suivants**, même quand le PC est éteint. Un **rappel le matin** te donne le plan du jour, et
+deux **widgets** le montrent sur l'écran d'accueil. Cette version est une **préversion**.
 
 Il te faut **Atlas OS 1.4.2 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
 appairer, mais n'arrivent pas à envoyer le planning.
@@ -71,7 +71,11 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 - **En Wi-Fi seulement**, sans compte, et jamais par Internet. Le planning est chiffré de bout en bout avec
   la clé donnée à l'appairage.
 - Les **projets verrouillés** (cadenas) ne sont jamais envoyés au téléphone.
-- En haut de l'écran : **« Dernière synchro il y a … »** et le nom du PC.
+- En haut de l'écran : **« Dernière synchro il y a … »** et le nom du PC. **Tire l'écran vers le bas**
+  pour synchroniser tout de suite.
+- Pendant une tâche planifiée, l'écran **Aujourd'hui** la met en avant sous **Maintenant**, avec la
+  part de la journée de travail écoulée.
+- La couleur d’une tâche dit son état : **rouge** en retard, **jaune** à échéance, **bleu** priorité.
 - La fenêtre d'Atlas OS peut être fermée : avec **Rester disponible quand la fenêtre est fermée**
   (Paramètres › Téléphone, activé par défaut), le PC garde une petite veille près de l'horloge. Il
   envoie alors le plan tel qu'il était à la fermeture. Le PC doit rester allumé.
@@ -86,6 +90,23 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
   plus récente que la 1.4.2).
 - Si le PC a changé d'adresse, l'appli le cherche sur le Wi-Fi (cela peut prendre quelques
   secondes). Sinon : **Changer l'adresse**.
+
+## Les widgets
+
+Deux widgets pour l'écran d'accueil :
+
+- **Prochaine tâche** (petit) : l'heure, le titre, le projet et la raison. Quand il n'y a rien :
+  **Journée libre** et le prochain jour prévu.
+- **Aujourd'hui** (large) : le total du jour, les trois prochaines tâches et l'heure de la dernière
+  synchro. PC introuvable : le widget le dit et précise de quand date la copie.
+
+Pour les ajouter : **Réglages › Widgets** dans l'appli, ou un appui long sur l'écran d'accueil puis
+**Widgets › Atlas OS**. Un appui sur un widget ouvre l'appli.
+
+Ils se mettent à jour à chaque synchro (aussi en arrière-plan), quand une tâche se termine et au
+moins toutes les demi-heures ; Android peut retarder un peu ces mises à jour pour économiser la
+batterie. Les titres de tes tâches sont alors visibles sur l'écran d'accueil. Les **projets
+verrouillés** n'y sont jamais, et dissocier le PC vide les widgets.
 
 ## 5. Révoquer un téléphone
 

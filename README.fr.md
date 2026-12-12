@@ -12,7 +12,7 @@ Guide d'utilisation : [docs/GUIDE.fr.md](./docs/GUIDE.fr.md) · [docs/GUIDE.md](
 
 Début du développement, Android d'abord. **Aujourd'hui l'appli s'appaire à Atlas OS, copie ton
 planning par le Wi-Fi, l'affiche pour aujourd'hui et les 28 prochains jours, même PC éteint, et te
-le rappelle le matin.** Les widgets restent à faire.
+le rappelle le matin.** Deux widgets le montrent sur l'écran d'accueil.
 
 | Étape                                             | État     |
 | ------------------------------------------------- | -------- |
@@ -21,7 +21,7 @@ le rappelle le matin.** Les widgets restent à faire.
 | M3 — Synchro par le Wi-Fi                         | ✅       |
 | M4 — Planning hors ligne, « dernière synchro »    | ✅       |
 | M5 — Rappel du matin avec le plan du jour         | ✅       |
-| M6 — Widgets d'écran d'accueil                    | à venir  |
+| M6 — Widgets d'écran d'accueil                    | ✅       |
 
 ## Installer
 

@@ -1,17 +1,17 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { phoneLanguage, t } from "../i18n";
 import { Mascot } from "../mascot/Mascot";
 import { usePairing } from "../pairing/store";
 import { dayKey, shortDate } from "../plan/format";
 import { belongsTo } from "../sync/core";
-import { useSync } from "../sync/store";
+import { sync, useSync } from "../sync/store";
 import { useAutoSync } from "../sync/useAutoSync";
 import { useAutoUpdateCheck, useUpdate } from "../update/store";
 import { colors, fonts, radius } from "../theme";
-import { Body, Button, Title } from "../ui/kit";
+import { Body, Button, Glow, Title } from "../ui/kit";
 import { Settings } from "../ui/Settings";
 import { SyncBanner } from "../ui/SyncBanner";
 import { Tabs, type TabId } from "../ui/Tabs";
@@ -26,6 +26,15 @@ function useNow(): number {
     return () => clearInterval(id);
   }, []);
   return now;
+}
+
+/** A short fade when the tab changes. */
+function FadeIn({ children }: { children: React.ReactNode }) {
+  const [opacity] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+  }, [opacity]);
+  return <Animated.View style={[s.content, { opacity }]}>{children}</Animated.View>;
 }
 
 /** "copie de 07:12", with the date when it is not from today. */
@@ -46,6 +55,12 @@ export default function Home() {
   const update = useUpdate();
   useAutoSync(loaded ? (pairing?.device ?? null) : undefined);
   const ticking = useNow();
+  // Pulling the plan down syncs; the spinner only shows for a sync asked that way.
+  const [pulled, setPulled] = useState(false);
+  const refresh = () => {
+    setPulled(true);
+    void sync().finally(() => setPulled(false));
+  };
   if (!loaded) return <View style={s.fill} />;
   if (!pairing) return <Welcome />;
 
@@ -56,7 +71,13 @@ export default function Home() {
 
   return (
     <SafeAreaView style={s.fill}>
-      <ScrollView contentContainerStyle={s.page}>
+      {/* A new list per tab: each starts from the top. */}
+      <ScrollView
+        key={tab}
+        contentContainerStyle={s.page}
+        refreshControl={tab === "settings" ? undefined : <RefreshControl refreshing={pulled} onRefresh={refresh} colors={[colors.accentText]} progressBackgroundColor={colors.raised} />}
+      >
+        <FadeIn>
         {tab !== "settings" && (update.status === "available" || update.status === "ready") && (
           <View accessibilityRole="alert" style={s.update}>
             <Text style={s.updateText}>{t("updateAvailable")}</Text>
@@ -80,7 +101,9 @@ export default function Home() {
             />
             {!copy ? (
               <View style={s.empty}>
-                <Mascot state="nap" size={120} />
+                <Glow size={120}>
+                  <Mascot state="nap" size={120} />
+                </Glow>
                 <Body center>{planLoaded ? t("firstSync", { pc: pairing.pcName }) : ""}</Body>
               </View>
             ) : tab === "today" ? (
@@ -90,6 +113,7 @@ export default function Home() {
             )}
           </>
         )}
+        </FadeIn>
       </ScrollView>
       <Tabs value={tab} onChange={setTab} />
     </SafeAreaView>
@@ -102,7 +126,9 @@ function Welcome() {
     <SafeAreaView style={s.fill}>
       <ScrollView contentContainerStyle={s.welcome}>
         <View style={s.hero}>
-          <Mascot state="idle" size={168} />
+          <Glow size={168}>
+            <Mascot state="idle" size={168} />
+          </Glow>
           <Text style={s.welcomeTitle}>{t("welcomeTitle")}</Text>
           <Text style={s.welcomeBody}>{t("welcomeBody")}</Text>
           <View style={s.note}>
@@ -135,7 +161,8 @@ const s = StyleSheet.create({
   update: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.card, paddingVertical: 10, paddingHorizontal: 14 },
   updateText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: colors.fg },
   fill: { flex: 1, backgroundColor: colors.bg },
-  page: { padding: 24, gap: 14, flexGrow: 1 },
+  page: { padding: 24, flexGrow: 1 },
+  content: { gap: 14, flexGrow: 1 },
   empty: { alignItems: "center", gap: 14, paddingTop: 40 },
   welcome: { flexGrow: 1, padding: 24, paddingBottom: 28 },
   hero: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 20 },

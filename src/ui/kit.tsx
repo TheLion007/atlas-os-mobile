@@ -41,6 +41,7 @@ export function Button({
         primary ? s.buttonPrimary : kind === "danger" ? s.buttonDanger : s.buttonSecondary,
         { minHeight: primary ? 52 : 48 },
         (pressed || disabled) && { opacity: 0.6 },
+        pressed && s.pressed,
       ]}
     >
       <Text style={[primary ? s.buttonPrimaryText : s.buttonSecondaryText, kind === "danger" && { color: colors.salmon }]}>{label}</Text>
@@ -51,7 +52,7 @@ export function Button({
 /** The 44px square button with an arrow, top left of sub-screens. */
 export function BackButton({ onPress, label }: { onPress: () => void; label: string }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={s.back}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.back, pressed && s.pressed]}>
       <Text style={{ color: colors.fg, fontSize: 17 }}>←</Text>
     </Pressable>
   );
@@ -59,6 +60,26 @@ export function BackButton({ onPress, label }: { onPress: () => void; label: str
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[s.card, style]}>{children}</View>;
+}
+
+/** A light wash of the colour of a task's state: late, due, priority. */
+export const stateWash = (tone: string, angle = "135deg") => ({
+  experimental_backgroundImage: `linear-gradient(${angle}, ${tone}26 0%, ${tone}00 65%)`,
+});
+
+/** The soft halo the design puts behind Pip. */
+export function Glow({ size, children }: { size: number; children: ReactNode }) {
+  const halo = size * 1.7;
+  const offset = (size - halo) / 2;
+  return (
+    <View style={{ width: size, height: size }}>
+      <View
+        pointerEvents="none"
+        style={{ position: "absolute", left: offset, top: offset, width: halo, height: halo, experimental_backgroundImage: `radial-gradient(circle closest-side, ${colors.accent}3d 0%, ${colors.accent}00 100%)` }}
+      />
+      {children}
+    </View>
+  );
 }
 
 export function Pill({ children, dot }: { children: ReactNode; dot: string }) {
@@ -80,6 +101,7 @@ const s = StyleSheet.create({
   buttonDanger: { borderWidth: 1, borderColor: colors.salmon + "4d" },
   buttonPrimaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#ffffff" },
   buttonSecondaryText: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
+  pressed: { transform: [{ scale: 0.98 }] },
   back: { width: 44, height: 44, borderRadius: radius.control, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card, padding: 16 },
   pill: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 14, alignSelf: "center" },
