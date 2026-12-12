@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 — 2026-12
+
+### English
+
+- **Two home-screen widgets**: “Next task” (small) and “Today” (wide: the next three tasks and the last
+  sync). Add them from Android's widget list or from **Settings › Widgets**.
+
+### Français
+
+- **Deux widgets d'écran d'accueil** : « Prochaine tâche » (petit) et « Aujourd'hui » (large : les trois
+  prochaines tâches et la dernière synchro). Ajoute-les depuis la liste des widgets d'Android ou depuis
+  **Réglages › Widgets**.
+
 ## 0.7.2 — 2026-12
 
 ### English

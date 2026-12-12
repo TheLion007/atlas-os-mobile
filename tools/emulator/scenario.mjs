@@ -4,7 +4,7 @@
 // BROKEN_APK: a version installed and opened between the two (0.7.0, which crashed on opening).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { createFakePc } from "../fake-pc.mjs";
+import { createFakePc, sampleBundle } from "../fake-pc.mjs";
 
 const [oldApk, newApk, out] = process.argv.slice(2);
 const APP = "io.github.thelion007.atlasos";
@@ -14,7 +14,21 @@ const adb = (...args) => execFileSync("adb", args, { encoding: "utf8", maxBuffer
 const shell = (cmd) => adb("shell", cmd);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const fake = createFakePc({ hosts: ["10.0.2.2"] });
+// Blocks late today whatever the day, so the screens and widgets have something to show.
+function plan() {
+  const bundle = sampleBundle();
+  const today = bundle.days[0];
+  const block = (taskId, title, start, minutes, more) => ({ taskId, title, projectId: "p-shop", start, minutes, part: 1, due: null, reason: "priority", late: false, ...more });
+  today.blocks = [
+    block("w-1", "Valider les prix", "21:00", 90, { reason: "overdue", late: true, due: bundle.from }),
+    block("w-2", "Site vitrine", "23:00", 30, { part: 2, projectId: "p-home" }),
+    block("w-3", "Prototypes", "23:30", 25),
+  ];
+  today.capacity = 240;
+  today.minutes = 145;
+  return bundle;
+}
+const fake = createFakePc({ hosts: ["10.0.2.2"], bundle: plan });
 await fake.listen(47613, "0.0.0.0");
 
 let step = 0;
@@ -110,11 +124,40 @@ async function pair() {
   await alive("paired");
 }
 
+/** Puts both widgets on the home screen through Android's own dialog, and reads them there. */
+async function widgets() {
+  for (const [name, button] of [["next", /Next task|Prochaine tâche/], ["today", /“Today”|« Aujourd’hui »/]]) {
+    for (let i = 0; i < 6 && !nodes().some((n) => button.test(n.text)); i++) shell("input swipe 500 1500 500 900 300");
+    await tap(button);
+    await tap(/^(Add to home screen|Add automatically|Add|Ajouter)$/i);
+    await sleep(2000);
+    console.log(`ok: ${name} widget added`);
+  }
+  shell("input keyevent 3");
+  await sleep(4000);
+  // The new widgets may be on the second page of the home screen.
+  const seen = () => nodes().map((n) => n.text).join(" | ");
+  let text = seen();
+  await alive("home-widgets");
+  for (let i = 0; i < 2; i++) {
+    shell("input swipe 900 1200 100 1200 200");
+    await sleep(2000);
+    text += ` | ${seen()}`;
+    await alive("home-widgets-next-page");
+  }
+  if (!/Valider les prix/.test(text)) throw new Error(`the widgets do not show the plan. Seen: ${text}`);
+  console.log("ok: the widgets show the plan");
+  launch();
+  await sleep(3000);
+}
+
 async function use() {
   await restart();
   await sleep(4000);
   await tapIfThere(/^(Allow|Autoriser)$/);
   await alive("opened");
+  await sleep(3000);
+  await alive("today-with-blocks");
   await tap(/^(28 days|28 jours)$/);
   await alive("28-days");
   await tap(/^(Settings|Réglages)$/);
@@ -127,6 +170,8 @@ async function use() {
   const alarms = () => shell("dumpsys alarm").split("\n").filter((l) => l.includes(APP)).length;
   if (!alarms()) throw new Error("no alarm set for the morning reminder");
   console.log("ok: reminder alarms are set");
+  await widgets();
+  await tap(/^(Settings|Réglages)$/);
   await sleep(22_000); // the automatic update check
   await alive("after-automatic-update-check");
   shell("input swipe 500 1800 500 300 300");

@@ -3,6 +3,7 @@ import * as Network from "expo-network";
 import { useSyncExternalStore } from "react";
 import { currentPairing, loadPairing, savePairing } from "../pairing/store";
 import { reschedule } from "../reminder/schedule";
+import { updateWidgets } from "../widget";
 import { readCopy, writeCopy } from "./cache";
 import { belongsTo, syncOnce, type Copy, type SyncStatus } from "./core";
 
@@ -77,7 +78,7 @@ export function sync(): Promise<void> {
   // Paired again while the old pairing was syncing: wait for it, then sync the new one.
   if (running && running.device !== device) return running.done.then(sync);
   if (!running) {
-    const done: Promise<void> = run().then(reschedule).finally(() => {
+    const done: Promise<void> = run().then(reschedule).then(() => updateWidgets(state.copy, state.status)).finally(() => {
       running = null;
     });
     running = { device, done };

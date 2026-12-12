@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="atlas_widget_next">Next task</string>
+  <string name="atlas_widget_next_description">The next task of your day.</string>
+  <string name="atlas_widget_today">Today</string>
+  <string name="atlas_widget_today_description">Your next three tasks and the last sync.</string>
+  <string name="atlas_widget_empty">Open Atlas OS to see your plan here.</string>
+</resources>

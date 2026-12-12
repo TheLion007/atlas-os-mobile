@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import { reschedule } from "../reminder/schedule";
 import { sync } from "./store";
+import { updateWidgets } from "../widget";
 import { setBackgroundSync } from "./task";
 
 /**
@@ -13,8 +14,8 @@ export function useAutoSync(device: string | null | undefined): void {
   useEffect(() => {
     if (device === undefined) return;
     void setBackgroundSync(device !== null);
-    // Unpaired: the reminders go with the plan.
-    if (!device) return void reschedule();
+    // Unpaired: the reminders and the widgets go with the plan.
+    if (!device) return void Promise.all([reschedule(), updateWidgets(null, null)]);
     void sync();
     const app = AppState.addEventListener("change", (s) => {
       if (s === "active") void sync();

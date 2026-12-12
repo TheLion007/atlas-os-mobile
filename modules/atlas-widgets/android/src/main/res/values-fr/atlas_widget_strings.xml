@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="atlas_widget_next">Prochaine tâche</string>
+  <string name="atlas_widget_next_description">La prochaine tâche de ta journée.</string>
+  <string name="atlas_widget_today">Aujourd’hui</string>
+  <string name="atlas_widget_today_description">Tes trois prochaines tâches et la dernière synchro.</string>
+  <string name="atlas_widget_empty">Ouvre Atlas OS pour voir ton plan ici.</string>
+</resources>

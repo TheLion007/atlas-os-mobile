@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <receiver android:name="expo.modules.atlaswidgets.NextWidget" android:exported="false" android:label="@string/atlas_widget_next">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_next" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.TodayWidget" android:exported="false" android:label="@string/atlas_widget_today">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_today" />
+    </receiver>
+  </application>
+</manifest>

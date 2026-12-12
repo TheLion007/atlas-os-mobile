@@ -9,6 +9,7 @@ import { setReminderTime, useReminder } from "../reminder/schedule";
 import { colors, fonts, radius } from "../theme";
 import { Button, Caption, Card } from "./kit";
 import { Updates } from "./Updates";
+import { Widgets } from "./Widgets";
 
 /** The morning reminder, the paired PC and how to unpair it (design 1a, tab "Réglages"). */
 export function Settings({ pairing, syncedAt, now }: { pairing: Pairing; syncedAt: number | null; now: number }) {
@@ -24,6 +25,7 @@ export function Settings({ pairing, syncedAt, now }: { pairing: Pairing; syncedA
   return (
     <View style={s.gap}>
       <Reminder />
+      <Widgets />
       <Card style={s.card}>
         <Caption>{t("pairedDevice")}</Caption>
         <Text style={s.pc}>{pairing.pcName}</Text>

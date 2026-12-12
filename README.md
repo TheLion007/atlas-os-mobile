@@ -10,8 +10,8 @@ _Français : voir [README.fr.md](./README.fr.md)._ User guide: [docs/GUIDE.md](.
 ## Status
 
 Early development, Android first. **Today the app pairs with Atlas OS, copies your plan over Wi-Fi,
-shows today and the next 28 days even with the PC off, and reminds you in the morning.** Widgets are
-still to come.
+shows today and the next 28 days even with the PC off, reminds you in the morning, and has two
+home-screen widgets.**
 
 | Step                                         | State   |
 | -------------------------------------------- | ------- |
@@ -20,7 +20,7 @@ still to come.
 | M3 — Sync over Wi-Fi                         | ✅      |
 | M4 — Offline plan, "last sync X ago"         | ✅      |
 | M5 — Morning reminder with the day's plan    | ✅      |
-| M6 — Home-screen widgets                     | planned |
+| M6 — Home-screen widgets                     | ✅      |
 
 The plan and its reasons: Atlas OS's
 [decision record 0003](https://github.com/TheLion007/atlas-os/blob/main/docs/decisions/0003-phone-sync-proposal.fr.md).
