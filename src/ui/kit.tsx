@@ -62,6 +62,11 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[s.card, style]}>{children}</View>;
 }
 
+/** A light wash of the colour of a task's state: late, due, priority. */
+export const stateWash = (tone: string, angle = "135deg") => ({
+  experimental_backgroundImage: `linear-gradient(${angle}, ${tone}26 0%, ${tone}00 65%)`,
+});
+
 /** The soft halo the design puts behind Pip. */
 export function Glow({ size, children }: { size: number; children: ReactNode }) {
   const halo = size * 1.7;

@@ -88,6 +88,7 @@ too): show a new one on the PC with **New code**.
 - **Pull the screen down** to sync right away.
 - While a planned task is going on, **Today** shows it first under **Now**, with how much of the day's
   work is behind you.
+- A task's colour tells its state: **red** late, **yellow** due, **blue** priority.
 
 ## Widgets
 
