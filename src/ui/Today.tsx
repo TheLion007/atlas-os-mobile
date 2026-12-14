@@ -142,7 +142,7 @@ function Now({ block, bundle, day, share }: { block: Block; bundle: Bundle; day:
           <Part block={block} />
         </View>
         <Text style={s.nowTitle}>{block.title}</Text>
-        <Project block={block} bundle={bundle} after={[duration(block.minutes), intensityWord(block, phoneLanguage())].filter(Boolean).join(" · ")} />
+        <Project block={block} bundle={bundle} after={[duration(block.minutes), intensityWord(block, phoneLanguage(), bundle)].filter(Boolean).join(" · ")} />
         <Note block={block} />
         <View style={s.track}>
           <View style={[s.fillBar, { width: `${share}%` }]} />
@@ -169,7 +169,7 @@ function Row({ block, bundle, day, last }: { block: Block; bundle: Bundle; day: 
           </View>
           <Text style={s.duration}>{duration(block.minutes)}</Text>
         </View>
-        <Project block={block} bundle={bundle} after={intensityWord(block, phoneLanguage())} />
+        <Project block={block} bundle={bundle} after={intensityWord(block, phoneLanguage(), bundle)} />
         <Note block={block} />
         <Reason block={block} day={day} />
       </View>

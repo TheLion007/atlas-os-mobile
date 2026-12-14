@@ -83,11 +83,18 @@ export function reason(block: Block, day: string, lang: Lang): { text: string; t
   return { tone: "steel", text: fr ? "Priorité" : "Priority" };
 }
 
-/** "lourd" / "light": the word shown beside a task that is not medium, "" otherwise. */
-export function intensityWord(block: Block, lang: Lang): string {
-  if (block.intensity === "heavy") return lang === "fr" ? "lourd" : "heavy";
-  if (block.intensity === "light") return lang === "fr" ? "léger" : "light";
-  return "";
+const INTENSITY = {
+  fr: { light: "léger", medium: "moyen", heavy: "lourd" },
+  en: { light: "light", medium: "medium", heavy: "heavy" },
+};
+
+/**
+ * The word shown beside a task: "léger", "moyen", "lourd". A PC older than 1.5.6 only marks light
+ * and heavy tasks, so a task without a mark gets no word then.
+ */
+export function intensityWord(block: Block, lang: Lang, bundle?: Pick<Bundle, "tasks">): string {
+  const level = bundle?.tasks?.[block.taskId]?.intensity ?? block.intensity;
+  return (level && INTENSITY[lang][level]) || "";
 }
 
 /** The note left on an unfinished task, ready to show; "" when there is none (or an older PC). */

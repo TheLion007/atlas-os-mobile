@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { intensityWord, reason, resumeNote } from "../src/plan/format.ts";
 import { isBundle } from "../src/protocol/bundle.ts";
+import { widgetSnapshot } from "../src/widget/snapshot.ts";
 
 const block = (extra = {}) => ({ taskId: "t", title: "Poncer", projectId: null, start: "09:00", minutes: 60, part: 1, due: null, reason: "priority", late: false, ...extra });
 const bundle = (b) => ({
@@ -31,3 +32,15 @@ test("a plan from an older PC shows nothing more", () => {
   assert.equal(resumeNote(block(), "fr"), "");
   assert.equal(reason(block(), "2026-12-14", "fr").text, "Priorité");
 });
+
+test("a PC that describes its tasks names all three levels, in the app and in the widgets", () => {
+  const b = block();
+  const tasks = { t: { intensity: "medium", effort: 60, left: null, note: "", since: "2026-12-01", sessions: [] } };
+  const plan = { ...bundle(b), tasks };
+  assert.equal(isBundle(plan), true);
+  assert.equal(intensityWord(b, "fr", plan), "moyen");
+  assert.equal(widgetSnapshot(plan, 0, "ok", "en").days[0].blocks[0].intensity, "medium");
+  assert.equal(widgetSnapshot(bundle(block({ intensity: "light" })), 0, "ok", "fr").days[0].blocks[0].intensity, "léger");
+  assert.equal(isBundle({ ...plan, tasks: { t: { effort: "1" } } }), false);
+});
+

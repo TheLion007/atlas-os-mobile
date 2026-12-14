@@ -132,8 +132,10 @@ object Widgets {
     views.setTextViewText(R.id.time, block.getString("start"))
     views.setTextViewText(R.id.title, block.getString("title"))
     val project = block.getString("project")
-    views.setViewVisibility(R.id.project_row, if (project.isEmpty()) View.GONE else View.VISIBLE)
-    views.setTextViewText(R.id.project, project)
+    val detail = listOf(project, block.optString("intensity")).filter { it.isNotEmpty() }.joinToString(" · ")
+    views.setViewVisibility(R.id.project_row, if (detail.isEmpty()) View.GONE else View.VISIBLE)
+    views.setTextViewText(R.id.project, detail)
+    views.setViewVisibility(R.id.square, if (project.isEmpty()) View.GONE else View.VISIBLE)
     if (project.isNotEmpty()) {
       views.setInt(R.id.square, "setColorFilter", projectColor(context, block.getString("color")))
     }
@@ -167,7 +169,10 @@ object Widgets {
       val row = RemoteViews(context.packageName, R.layout.atlas_widget_row)
       row.setTextViewText(R.id.row_time, block.getString("start"))
       row.setTextViewText(R.id.row_title, block.getString("title"))
-      row.setTextViewText(R.id.row_duration, block.getString("duration"))
+      row.setTextViewText(
+        R.id.row_duration,
+        listOf(block.optString("intensity"), block.getString("duration")).filter { it.isNotEmpty() }.joinToString(" · "),
+      )
       row.setInt(R.id.row_dot, "setColorFilter", tone(context, block.getString("tone")))
       // An old copy, or not the next one: quieter.
       if (offline.isNotEmpty() || index > 0) row.setTextColor(R.id.row_title, context.getColor(R.color.atlas_muted))
