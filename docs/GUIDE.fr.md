@@ -92,7 +92,7 @@ aussi) : affiches-en un nouveau sur le PC avec **Nouveau code**.
 - Si le PC a changé d'adresse, l'appli le cherche sur le Wi-Fi (cela peut prendre quelques
   secondes). Sinon : **Changer l'adresse**.
 
-Avec Atlas OS 1.6.0 ou plus récent, Aujourd’hui marque aussi les tâches lourdes et légères, et une
+Avec Atlas OS 1.5.5 ou plus récent, Aujourd’hui marque aussi les tâches lourdes et légères, et une
 tâche laissée « Pas fini » sur le PC affiche **Reprise** avec sa note. Les notes des projets
 verrouillés ne sont jamais envoyées.
 

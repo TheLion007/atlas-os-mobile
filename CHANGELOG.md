@@ -4,12 +4,12 @@
 
 ### English
 
-- **Intensity and “Not finished” notes** from the PC (Atlas OS 1.6.0 or newer): heavy and light tasks
+- **Intensity and “Not finished” notes** from the PC (Atlas OS 1.5.5 or newer): heavy and light tasks
   are marked in Today, and a task picked up again shows “Resuming” with its note.
 
 ### Français
 
-- **Intensité et notes « Pas fini »** venues du PC (Atlas OS 1.6.0 ou plus récent) : les tâches lourdes
+- **Intensité et notes « Pas fini »** venues du PC (Atlas OS 1.5.5 ou plus récent) : les tâches lourdes
   et légères sont marquées dans Aujourd'hui, et une tâche reprise affiche « Reprise » avec sa note.
 
 ## 0.9.0 — 2026-12

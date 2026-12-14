@@ -90,7 +90,7 @@ too): show a new one on the PC with **New code**.
   work is behind you.
 - A task's colour tells its state: **red** late, **yellow** due, **blue** priority.
 
-With Atlas OS 1.6.0 or newer, Today also marks heavy and light tasks, and a task you left
+With Atlas OS 1.5.5 or newer, Today also marks heavy and light tasks, and a task you left
 unfinished on the PC shows **Resuming** with its note. Notes of locked projects are never sent.
 
 ## Timer and stopwatch
