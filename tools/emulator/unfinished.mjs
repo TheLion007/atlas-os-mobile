@@ -73,6 +73,7 @@ async function markUnfinished(note) {
   await sleep(800);
   await hideKeyboard();
   await scrollTap(/^(More time|Plus de temps)$/);
+  await alive("unfinished-form");
   await scrollTap(/^(Save for next time|Garder pour la prochaine fois)$/);
   await find(/waiting to sync|en attente de synchro/);
 }
