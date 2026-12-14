@@ -15,6 +15,11 @@ export interface Block {
   due: string | null;
   reason: Reason;
   late: boolean;
+  /** Atlas OS 1.6 and newer. "light" or "heavy"; absent for a medium task. */
+  intensity?: "light" | "heavy";
+  /** Atlas OS 1.6 and newer: left unfinished, being picked up again, with its note if any. */
+  resume?: boolean;
+  note?: string;
 }
 
 export interface Day {
