@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { phoneLanguage, t } from "../i18n";
-import { dayHeader, dayKey, dayNumber, dueCount, duration, load, monthName, reason, shortDate } from "../plan/format";
+import { dayHeader, dayKey, dayNumber, dueCount, duration, intensityWord, load, monthName, reason, shortDate } from "../plan/format";
 import type { Bundle, Day } from "../protocol/bundle";
 import { colors, fonts, radius } from "../theme";
 import { Caption, stateWash, Title } from "./kit";
@@ -106,6 +106,7 @@ function DaySection({ bundle, day }: { bundle: Bundle; day: Day }) {
               <Text style={s.name} numberOfLines={1}>
                 {b.title}
               </Text>
+              {intensityWord(b, lang, bundle) !== "" && <Text style={s.intensity}>{intensityWord(b, lang, bundle)}</Text>}
               {b.part > 1 && <Text style={s.part}>{t("part", { n: String(b.part) })}</Text>}
               <View style={[s.dot, { backgroundColor: colors[reason(b, day.day, lang).tone] }]} />
             </View>
@@ -147,6 +148,7 @@ const s = StyleSheet.create({
   name: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, color: colors.fg },
   part: { fontFamily: fonts.bodyMedium, fontSize: 10.5, color: colors.accentText, backgroundColor: colors.accent + "33", borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2, overflow: "hidden" },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  intensity: { fontFamily: fonts.mono, fontSize: 11, color: colors.faint },
   waiting: { paddingVertical: 14, gap: 10, marginTop: 6 },
   waitingTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.fg },
   muted: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: colors.muted },

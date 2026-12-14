@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### English
+
+- **Intensity and “Not finished” notes** from the PC (Atlas OS 1.5.5 or newer): tasks show their
+  intensity in Today, 28 days and the widgets (heavy and light; medium too from Atlas OS 1.5.6), and a task picked up again shows “Resuming” with its note.
+
+### Français
+
+- **Intensité et notes « Pas fini »** venues du PC (Atlas OS 1.5.5 ou plus récent) : les tâches affichent leur
+  intensité dans Aujourd'hui, 28 jours et les widgets (lourd et léger ; moyen aussi à partir d'Atlas OS 1.5.6), et une tâche reprise affiche « Reprise » avec sa note.
+
 ## 0.9.0 — 2026-12
 
 ### English

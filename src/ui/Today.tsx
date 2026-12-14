@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { phoneLanguage, t } from "../i18n";
 import { Mascot } from "../mascot/Mascot";
-import { dayElapsed, dayKey, dayOfPlan, duration, endTime, longDate, reason, runningBlock, summary, timeline } from "../plan/format";
+import { dayElapsed, dayKey, dayOfPlan, duration, endTime, intensityWord, longDate, reason, resumeNote, runningBlock, summary, timeline } from "../plan/format";
 import type { Block, Bundle } from "../protocol/bundle";
 import { colors, fonts, radius } from "../theme";
 import { Body, Button, Caption, Glow, Pill, stateWash, Title } from "./kit";
@@ -120,6 +120,16 @@ function Reason({ block, day }: { block: Block; day: string }) {
 const Part = ({ block }: { block: Block }) =>
   block.part > 1 ? <Text style={s.part}>{t("part", { n: String(block.part) })}</Text> : null;
 
+/** The note left for next time, under an unfinished task picked up again. */
+function Note({ block }: { block: Block }) {
+  const text = resumeNote(block, phoneLanguage());
+  return text ? (
+    <Text style={s.note} numberOfLines={4}>
+      {text}
+    </Text>
+  ) : null;
+}
+
 /** What is being done right now (design 1b). */
 function Now({ block, bundle, day, share }: { block: Block; bundle: Bundle; day: string; share: number }) {
   const tone = colors[reason(block, day, phoneLanguage()).tone];
@@ -132,7 +142,8 @@ function Now({ block, bundle, day, share }: { block: Block; bundle: Bundle; day:
           <Part block={block} />
         </View>
         <Text style={s.nowTitle}>{block.title}</Text>
-        <Project block={block} bundle={bundle} after={duration(block.minutes)} />
+        <Project block={block} bundle={bundle} after={[duration(block.minutes), intensityWord(block, phoneLanguage(), bundle)].filter(Boolean).join(" · ")} />
+        <Note block={block} />
         <View style={s.track}>
           <View style={[s.fillBar, { width: `${share}%` }]} />
         </View>
@@ -158,7 +169,8 @@ function Row({ block, bundle, day, last }: { block: Block; bundle: Bundle; day: 
           </View>
           <Text style={s.duration}>{duration(block.minutes)}</Text>
         </View>
-        <Project block={block} bundle={bundle} />
+        <Project block={block} bundle={bundle} after={intensityWord(block, phoneLanguage(), bundle)} />
+        <Note block={block} />
         <Reason block={block} day={day} />
       </View>
     </View>
@@ -184,6 +196,7 @@ const s = StyleSheet.create({
   project: { flexDirection: "row", alignItems: "center", gap: 7 },
   square: { width: 8, height: 8, borderRadius: 2 },
   projectName: { flexShrink: 1, fontFamily: fonts.body, fontSize: 12.5, color: colors.muted },
+  note: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.fg },
   tag: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill },
   tagDot: { width: 5, height: 5, borderRadius: 3 },
   tagText: { fontFamily: fonts.bodyMedium, fontSize: 11.5 },

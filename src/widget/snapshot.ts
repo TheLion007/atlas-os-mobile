@@ -2,7 +2,7 @@
  * What the widgets show, worded here once; the native side only applies the clock. Pure.
  * Built from the plan the PC sent, so locked projects are never in it.
  */
-import { duration, longDate, reason, toMinutes, type Lang } from "../plan/format.ts";
+import { duration, intensityWord, longDate, reason, toMinutes, type Lang } from "../plan/format.ts";
 import type { Bundle } from "../protocol/bundle.ts";
 import type { SyncStatus } from "../sync/core.ts";
 
@@ -54,6 +54,7 @@ export function widgetSnapshot(bundle: Bundle, syncedAt: number, status: SyncSta
               duration: duration(b.minutes),
               project: project?.title ?? "",
               color: project?.color ?? "",
+              intensity: intensityWord(b, lang, bundle),
               reason: why.text,
               tone: why.tone,
             };

@@ -90,6 +90,9 @@ too): show a new one on the PC with **New code**.
   work is behind you.
 - A task's colour tells its state: **red** late, **yellow** due, **blue** priority.
 
+With Atlas OS 1.5.5 or newer, Today, 28 days and the widgets also mark heavy and light tasks (from
+Atlas OS 1.5.6, medium ones too), and a task you left unfinished shows **Resuming** with your note.
+
 ## Timer and stopwatch
 
 The **Timer** tab is the PC's.

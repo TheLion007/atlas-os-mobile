@@ -15,6 +15,29 @@ export interface Block {
   due: string | null;
   reason: Reason;
   late: boolean;
+  /** Atlas OS 1.5.5 and newer. "light" or "heavy"; absent for a medium task. */
+  intensity?: "light" | "heavy";
+  /** Atlas OS 1.5.5 and newer: left unfinished, being picked up again, with its note if any. */
+  resume?: boolean;
+  note?: string;
+}
+
+export type Intensity = "light" | "medium" | "heavy";
+
+/**
+ * Atlas OS 1.5.6 and newer, by task id, for the planned tasks: what "Not finished" starts from. Its
+ * presence in the plan is also how the app knows the PC can receive it.
+ */
+export interface BundleTask {
+  intensity: Intensity;
+  /** First estimate, and what was declared left if it was left unfinished before (minutes). */
+  effort: number;
+  left: number | null;
+  note: string;
+  /** The day the task was created. */
+  since: string;
+  /** Time already measured on it: [session id, minutes]. */
+  sessions: [string, number][];
 }
 
 export interface Day {
@@ -33,6 +56,7 @@ export interface Bundle {
   settings: { dailyMinutes: number; dayStart: string; workDays: number[] };
   projects: { id: string; title: string; color: string }[];
   days: Day[];
+  tasks?: Record<string, BundleTask>;
   items: {
     id: string;
     kind: "due" | "reminder";
@@ -57,7 +81,19 @@ export function isBundle(v: unknown): v is Bundle {
   if (!isRec(v) || v.format !== "atlas-phone-bundle/1") return false;
   if (typeof v.generatedAt !== "string" || Number.isNaN(Date.parse(v.generatedAt))) return false;
   if (![v.today, v.from, v.to].every((d) => typeof d === "string" && DAY.test(d))) return false;
+  const tasksOk =
+    v.tasks === undefined ||
+    (isRec(v.tasks) &&
+      Object.values(v.tasks).every(
+        (t) =>
+          isRec(t) &&
+          typeof t.effort === "number" &&
+          typeof t.note === "string" &&
+          typeof t.since === "string" &&
+          Array.isArray(t.sessions),
+      ));
   return (
+    tasksOk &&
     isRec(v.settings) &&
     (v.unscheduled === undefined ||
       all(v.unscheduled, (u) => typeof u.taskId === "string" && typeof u.title === "string" && typeof u.minutesLeft === "number")) &&

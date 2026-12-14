@@ -77,8 +77,30 @@ export function reason(block: Block, day: string, lang: Lang): { text: string; t
   const date = block.due ? shortDate(block.due, lang) : "";
   if (block.reason === "overdue") return { tone: "salmon", text: block.due ? (fr ? `En retard depuis le ${date}` : `Late since ${date}`) : fr ? "En retard" : "Late" };
   if (block.due === day) return { tone: "amber", text: fr ? "À rendre ce jour" : "Due today" };
+  // A task picked up again says so, unless its deadline is what put it here.
+  if (block.resume === true && block.reason === "priority") return { tone: "steel", text: fr ? "Reprise" : "Resuming" };
   if (block.due) return { tone: block.late ? "salmon" : "amber", text: fr ? `Échéance ${date}` : `Due ${date}` };
   return { tone: "steel", text: fr ? "Priorité" : "Priority" };
+}
+
+const INTENSITY = {
+  fr: { light: "léger", medium: "moyen", heavy: "lourd" },
+  en: { light: "light", medium: "medium", heavy: "heavy" },
+};
+
+/**
+ * The word shown beside a task: "léger", "moyen", "lourd". A PC older than 1.5.6 only marks light
+ * and heavy tasks, so a task without a mark gets no word then.
+ */
+export function intensityWord(block: Block, lang: Lang, bundle?: Pick<Bundle, "tasks">): string {
+  const level = bundle?.tasks?.[block.taskId]?.intensity ?? block.intensity;
+  return (level && INTENSITY[lang][level]) || "";
+}
+
+/** The note left on an unfinished task, ready to show; "" when there is none (or an older PC). */
+export function resumeNote(block: Block, lang: Lang): string {
+  const note = typeof block.note === "string" ? block.note.trim() : "";
+  return note ? `${lang === "fr" ? "Reprise : " : "Resuming: "}${note}` : "";
 }
 
 /** A copy older than this is flagged: the plan may well have changed on the PC. */
