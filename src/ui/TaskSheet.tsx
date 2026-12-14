@@ -59,7 +59,7 @@ export function TaskSheet({
               <View style={s.waiting}>
                 <Text style={s.waitingTitle}>{t("unfinishedWaiting")}</Text>
                 {entry.note !== "" && <Text style={s.note}>{entry.note}</Text>}
-                <Text style={s.meta}>{`${t("unfinishedLeft")} : ${duration(entry.minutes)}`}</Text>
+                <Text style={s.meta}>{t("unfinishedLeftValue", { d: duration(entry.minutes) })}</Text>
                 <Text style={s.hint}>{t("unfinishedWaitingBody")}</Text>
               </View>
             )}
