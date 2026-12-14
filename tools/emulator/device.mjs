@@ -84,7 +84,9 @@ export async function pair(code, paired) {
   for (const [i, value] of ["10.0.2.2", code.slice(0, 4), code.slice(-4)].entries()) {
     // The fields may show a moment after the screen's title (seen on Android 14).
     let box = inputs()[i];
-    for (let t = 0; !box && i < 2 && t < 15; t++) {
+    for (let t = 0; !box && i < 2 && t < 30; t++) {
+      // A "not responding" dialog of the emulator's launcher can cover the screen: wait it out.
+      await tapIfThere(/^(Wait|Attendre)$/);
       await sleep(1000);
       box = inputs()[i];
     }
