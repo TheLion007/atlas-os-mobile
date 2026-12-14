@@ -1,19 +1,11 @@
 // Drives the app on a running Android emulator against a fake PC with made-up data, the way a
 // person would: pair with the old version, install the new one over it, then use it. Fails as soon
 // as Android records a crash. Usage: node tools/emulator/scenario.mjs <old.apk|-> <new.apk> <out>
-// BROKEN_APK: a version installed and opened between the two (0.7.0, which crashed on opening).
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createFakePc, sampleBundle } from "../fake-pc.mjs";
+import { APP, adb, alive, crashed, find, launch, nodes, out, pair, restart, shell, sleep, tap, tapIfThere } from "./device.mjs";
 
-const [oldApk, newApk, out] = process.argv.slice(2);
-const APP = "io.github.thelion007.atlasos";
-fs.mkdirSync(out, { recursive: true });
-
-const adb = (...args) => execFileSync("adb", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-const shell = (cmd) => adb("shell", cmd);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
+const [oldApk, newApk] = process.argv.slice(2);
 // One block going on and two to come whatever the day and hour, so the screens and widgets have
 // something to show.
 function plan() {
@@ -24,7 +16,7 @@ function plan() {
   const at = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
   const block = (taskId, title, start, minutes, more) => ({ taskId, title, projectId: "p-shop", start: at(start), minutes, part: 1, due: null, reason: "priority", late: false, ...more });
   today.blocks = [
-    block("w-1", "Valider les prix", first, 90, { reason: "overdue", late: true, due: bundle.from }),
+    block("w-1", "Valider les prix", first, 90, { reason: "overdue", late: true, due: bundle.from, intensity: "heavy" }),
     block("w-2", "Site vitrine", first + 125, 30, { part: 2, projectId: "p-home" }),
     block("w-3", "Prototypes", first + 155, 20, { reason: "due", due: today.day }),
   ];
@@ -34,104 +26,6 @@ function plan() {
 }
 const fake = createFakePc({ hosts: ["10.0.2.2"], bundle: plan });
 await fake.listen(47613, "0.0.0.0");
-
-let step = 0;
-function nodes() {
-  try {
-    // A dump can fail while something moves: never read the previous screen's file.
-    shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml");
-    const xml = adb("exec-out", "cat", "/sdcard/ui.xml");
-    return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => {
-      const attr = (a) => new RegExp(` ${a}="([^"]*)"`).exec(n)?.[1] ?? "";
-      const [x1, y1, x2, y2] = attr("bounds").match(/\d+/g).map(Number);
-      return { text: attr("text") || attr("content-desc"), cls: attr("class"), x: (x1 + x2) >> 1, y: (y1 + y2) >> 1 };
-    });
-  } catch {
-    return [];
-  }
-}
-
-function crashed() {
-  const log = adb("logcat", "-b", "crash", "-d");
-  return log.includes(APP) ? log : null;
-}
-
-async function alive(label) {
-  await sleep(1500);
-  fs.writeFileSync(`${out}/${String(++step).padStart(2, "0")}-${label}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024 }));
-  const log = crashed();
-  if (log) throw new Error(`CRASH at "${label}":\n${log}`);
-  console.log(`ok: ${label}`);
-}
-
-async function find(pattern, seconds = 40) {
-  for (let i = 0; i < seconds; i++) {
-    const seen = nodes();
-    // Android asks about notifications whenever the first reminder is set.
-    // The emulator's own launcher sometimes stops answering: tell Android to wait.
-    const allow = seen.find((n) => /^(Allow|Autoriser|Wait|Attendre)$/.test(n.text));
-    if (allow) shell(`input tap ${allow.x} ${allow.y}`);
-    else {
-      const hit = seen.find((n) => pattern.test(n.text));
-      if (hit) return hit;
-    }
-    const log = crashed();
-    if (log) throw new Error(`CRASH while waiting for ${pattern}:\n${log}`);
-    await sleep(1000);
-  }
-  throw new Error(`not on screen: ${pattern}. Seen: ${nodes().map((n) => n.text).filter(Boolean).join(" | ")}`);
-}
-const tap = async (pattern, seconds) => {
-  const n = await find(pattern, seconds);
-  shell(`input tap ${n.x} ${n.y}`);
-  await sleep(800);
-};
-const tapIfThere = async (pattern) => {
-  const n = nodes().find((x) => pattern.test(x.text));
-  if (n) shell(`input tap ${n.x} ${n.y}`);
-};
-
-const launch = () => shell(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`);
-const restart = async () => {
-  shell(`am force-stop ${APP}`);
-  await sleep(1000);
-  launch();
-};
-
-async function pair() {
-  fake.offerCode("7K4M9QX2");
-  launch();
-  await sleep(5000);
-  // Straight to the manual screen: the welcome screen's mascot moves, which hides it from uiautomator.
-  shell(`am start -W -a android.intent.action.VIEW -d atlasosmobile://manual ${APP}`);
-  await find(/Backup code|Code de secours/i, 90);
-  const inputs = () => nodes().filter((n) => n.cls === "android.widget.EditText");
-  for (const [i, value] of ["10.0.2.2", "7K4M", "9QX2"].entries()) {
-    // The fields may show a moment after the screen's title (seen on Android 14).
-    let box = inputs()[i];
-    for (let t = 0; !box && i < 2 && t < 15; t++) {
-      await sleep(1000);
-      box = inputs()[i];
-    }
-    if (i < 2 || box) {
-      shell(`input tap ${box.x} ${box.y}`);
-      await sleep(500);
-      shell(`input text ${value}`);
-      await sleep(800);
-    }
-  }
-  // Close the keyboard, or it covers the button.
-  if (/mInputShown=true/.test(shell("dumpsys input_method"))) shell("input keyevent 4");
-  await sleep(1500);
-  // The PC knows when it is paired; the "paired" screen has a moving mascot (0.3.0 cannot hold it still).
-  const paired = () => [...fake.phones.values()].some((p) => p.status === "paired");
-  for (let i = 0; i < 3 && !paired(); i++) {
-    await tapIfThere(/^(Pair|Appairer)$/);
-    await sleep(6000);
-  }
-  if (!paired()) throw new Error(`not paired. Seen: ${nodes().map((n) => n.text).filter(Boolean).join(" | ")}`);
-  await alive("paired");
-}
 
 /** Times a little more than a minute on the stopwatch; the PC must receive the session. */
 async function stopwatch() {
@@ -176,10 +70,16 @@ async function widgets() {
     await alive("home-widgets-next-page");
   }
   if (!/Valider les prix/.test(text)) throw new Error(`the widgets do not show the plan. Seen: ${text}`);
-  console.log("ok: the widgets show the plan");
+  if (!/heavy|lourd/.test(text)) throw new Error(`the widgets do not show the intensity. Seen: ${text}`);
+  console.log("ok: the widgets show the plan and the intensity");
   launch();
   await sleep(3000);
 }
+
+const pairWithFake = () => {
+  fake.offerCode("7K4M9QX2");
+  return pair("7K4M9QX2", () => [...fake.phones.values()].some((p) => p.status === "paired"));
+};
 
 async function use() {
   await restart();
@@ -249,16 +149,8 @@ try {
   if (oldApk !== "-") {
     adb("install", oldApk);
     launch();
-    await pair();
+    await pairWithFake();
     shell(`am force-stop ${APP}`);
-    if (process.env.BROKEN_APK) {
-      adb("install", "-r", process.env.BROKEN_APK);
-      launch();
-      await sleep(8000);
-      console.log(`the broken version ${crashed() ? "crashed, as reported" : "did not crash"}`);
-      shell(`am force-stop ${APP}`);
-      adb("logcat", "-b", "all", "-c");
-    }
     adb("install", "-r", newApk);
     // What Android does after an update, even before the person opens the app.
     await sleep(8000);
@@ -267,7 +159,7 @@ try {
   } else {
     adb("install", newApk);
     launch();
-    await pair();
+    await pairWithFake();
     await use();
   }
   console.log("NO CRASH");

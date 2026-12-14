@@ -107,18 +107,27 @@ export function pairingRequest(offer: PairingOffer, name: string, nonce: string)
   return { device: offer.device, name: name.slice(0, 60), nonce, proof };
 }
 
-/** The signature headers of POST /phone/v1/sessions. */
-export function sessionHeaders(
+/** The signature headers of the two requests that hand something back to the PC. */
+function postHeaders(
+  what: "sessions" | "unfinished",
   pairing: Pick<Pairing, "device" | "key">,
   timeMs: number,
   nonce: string,
 ): Record<string, string> {
   const time = String(timeMs);
   const sig = toBase64url(
-    hmac(sha256, authKey(pairing.key), utf8(`atlas-sessions/1|${pairing.device}|${time}|${nonce}`)),
+    hmac(sha256, authKey(pairing.key), utf8(`atlas-${what}/1|${pairing.device}|${time}|${nonce}`)),
   );
   return { "x-atlas-device": pairing.device, "x-atlas-time": time, "x-atlas-nonce": nonce, "x-atlas-sig": sig };
 }
+
+/** POST /phone/v1/sessions. */
+export const sessionHeaders = (pairing: Pick<Pairing, "device" | "key">, timeMs: number, nonce: string) =>
+  postHeaders("sessions", pairing, timeMs, nonce);
+
+/** POST /phone/v1/unfinished. */
+export const unfinishedHeaders = (pairing: Pick<Pairing, "device" | "key">, timeMs: number, nonce: string) =>
+  postHeaders("unfinished", pairing, timeMs, nonce);
 
 /** The signature headers of GET /phone/v1/hello ("is this my PC, and am I paired?"). */
 export function helloHeaders(

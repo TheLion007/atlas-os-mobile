@@ -7,6 +7,7 @@ import type { Pairing } from "../protocol/pairing";
 import { clock, stepTime } from "../reminder/plan";
 import { setReminderTime, useReminder } from "../reminder/schedule";
 import { colors, fonts, radius } from "../theme";
+import { pendingFor, useUnfinished } from "../unfinished/store";
 import { Button, Caption, Card } from "./kit";
 import { Updates } from "./Updates";
 import { Widgets } from "./Widgets";
@@ -14,8 +15,10 @@ import { Widgets } from "./Widgets";
 /** The morning reminder, the paired PC and how to unpair it (design 1a, tab "Réglages"). */
 export function Settings({ pairing, syncedAt, now }: { pairing: Pairing; syncedAt: number | null; now: number }) {
   const lang = phoneLanguage();
+  const unsent = pendingFor(useUnfinished(), pairing.pcId).length;
+  const body = unsent ? `${t("forgetBody")}\n\n${t("unfinishedLost", { n: String(unsent) })}` : t("forgetBody");
   const forget = () =>
-    Alert.alert(t("forgetTitle", { pc: pairing.pcName }), t("forgetBody"), [
+    Alert.alert(t("forgetTitle", { pc: pairing.pcName }), body, [
       { text: t("cancel"), style: "cancel" },
       { text: t("forget"), style: "destructive", onPress: () => void forgetPairing() },
     ]);

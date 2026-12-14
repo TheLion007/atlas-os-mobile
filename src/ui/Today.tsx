@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { phoneLanguage, t } from "../i18n";
 import { Mascot } from "../mascot/Mascot";
 import { dayElapsed, dayKey, dayOfPlan, duration, endTime, intensityWord, longDate, reason, resumeNote, runningBlock, summary, timeline } from "../plan/format";
@@ -12,11 +12,16 @@ export function Today({
   now,
   copyTime,
   onTime,
+  onOpen,
+  waiting,
 }: {
   bundle: Bundle;
   now: number;
   copyTime: string | null;
   onTime: (target: { projectId: string | null; task: string }) => void;
+  onOpen: (block: Block, day: string) => void;
+  /** Tasks marked "Not finished" on this phone and not yet sent. */
+  waiting: ReadonlySet<string>;
 }) {
   const lang = phoneLanguage();
   const today = dayKey(new Date(now));
@@ -62,7 +67,9 @@ export function Today({
       <Body>{summary(day.blocks, lang)}</Body>
       {current && (
         <>
-          <Now block={current} bundle={bundle} day={today} share={dayElapsed(day.blocks, minute)} />
+          <Pressable accessibilityRole="button" onPress={() => onOpen(current, today)} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+            <Now block={current} bundle={bundle} day={today} share={dayElapsed(day.blocks, minute)} waiting={waiting.has(current.taskId)} />
+          </Pressable>
           <Button label={t("timerThis")} kind="secondary" onPress={() => onTime({ projectId: current.projectId, task: current.title })} />
         </>
       )}
@@ -76,7 +83,14 @@ export function Today({
               <Text style={s.free}>{t("freeTime", { d: duration(row.minutes) })}</Text>
             </View>
           ) : (
-            <Row key={`${row.block.taskId}-${row.block.start}`} block={row.block} bundle={bundle} day={today} last={i === rows.length - 1} />
+            <Pressable
+              key={`${row.block.taskId}-${row.block.start}`}
+              accessibilityRole="button"
+              onPress={() => onOpen(row.block, today)}
+              style={({ pressed }) => pressed && { opacity: 0.7 }}
+            >
+              <Row block={row.block} bundle={bundle} day={today} last={i === rows.length - 1} waiting={waiting.has(row.block.taskId)} />
+            </Pressable>
           ),
         )}
       </View>
@@ -131,7 +145,9 @@ function Note({ block }: { block: Block }) {
 }
 
 /** What is being done right now (design 1b). */
-function Now({ block, bundle, day, share }: { block: Block; bundle: Bundle; day: string; share: number }) {
+const Waiting = () => <Text style={s.waiting}>{t("unfinishedWaiting")}</Text>;
+
+function Now({ block, bundle, day, share, waiting }: { block: Block; bundle: Bundle; day: string; share: number; waiting: boolean }) {
   const tone = colors[reason(block, day, phoneLanguage()).tone];
   return (
     <View style={s.nowGroup}>
@@ -144,6 +160,7 @@ function Now({ block, bundle, day, share }: { block: Block; bundle: Bundle; day:
         <Text style={s.nowTitle}>{block.title}</Text>
         <Project block={block} bundle={bundle} after={[duration(block.minutes), intensityWord(block, phoneLanguage(), bundle)].filter(Boolean).join(" · ")} />
         <Note block={block} />
+        {waiting && <Waiting />}
         <View style={s.track}>
           <View style={[s.fillBar, { width: `${share}%` }]} />
         </View>
@@ -153,7 +170,7 @@ function Now({ block, bundle, day, share }: { block: Block; bundle: Bundle; day:
   );
 }
 
-function Row({ block, bundle, day, last }: { block: Block; bundle: Bundle; day: string; last: boolean }) {
+function Row({ block, bundle, day, last, waiting }: { block: Block; bundle: Bundle; day: string; last: boolean; waiting: boolean }) {
   const tone = colors[reason(block, day, phoneLanguage()).tone];
   return (
     <View style={s.row}>
@@ -171,6 +188,7 @@ function Row({ block, bundle, day, last }: { block: Block; bundle: Bundle; day: 
         </View>
         <Project block={block} bundle={bundle} after={intensityWord(block, phoneLanguage(), bundle)} />
         <Note block={block} />
+        {waiting && <Waiting />}
         <Reason block={block} day={day} />
       </View>
     </View>
@@ -197,6 +215,7 @@ const s = StyleSheet.create({
   square: { width: 8, height: 8, borderRadius: 2 },
   projectName: { flexShrink: 1, fontFamily: fonts.body, fontSize: 12.5, color: colors.muted },
   note: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.fg },
+  waiting: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.amber },
   tag: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill },
   tagDot: { width: 5, height: 5, borderRadius: 3 },
   tagText: { fontFamily: fonts.bodyMedium, fontSize: 11.5 },

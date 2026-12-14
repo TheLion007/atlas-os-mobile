@@ -96,6 +96,19 @@ Avec Atlas OS 1.5.5 ou plus récent, Aujourd’hui, 28 jours et les widgets marq
 lourdes et légères (à partir d’Atlas OS 1.5.6, les moyennes aussi), et une tâche laissée « Pas fini »
 affiche **Reprise** avec sa note. Les notes des projets verrouillés ne sont jamais envoyées.
 
+### Pas fini
+
+Touche une tâche (Aujourd’hui ou 28 jours), puis **Pas fini** : écris où tu en es et la prochaine
+étape, et règle le temps qu’il reste. Le temps proposé est l’effort de la tâche moins ce que les
+minuteurs ont déjà mesuré. Ça marche sans le PC, même en mode avion : la tâche indique **en attente
+de synchro**, et Atlas OS la reçoit à la synchro suivante, avec Atlas OS ouvert sur le PC. Atlas OS
+remet alors la tâche au prochain jour travaillé, avec la raison **Reprise** et ta note. Si la tâche a
+aussi changé sur le PC entre-temps, les deux notes et les deux temps sont gardés.
+
+Il faut Atlas OS 1.5.6 ou plus récent. Avec une version plus ancienne, l’appli affiche **Mets à jour
+Atlas OS pour utiliser cette fonction**. Les projets verrouillés n’arrivent jamais sur le téléphone,
+leurs notes non plus. Dissocier efface les notes pas encore envoyées, et le dit avant.
+
 ## Minuteur et chronomètre
 
 L'onglet **Minuteur** reprend celui du PC.

@@ -132,10 +132,11 @@ object Widgets {
     views.setTextViewText(R.id.time, block.getString("start"))
     views.setTextViewText(R.id.title, block.getString("title"))
     val project = block.getString("project")
-    val detail = listOf(project, block.optString("intensity")).filter { it.isNotEmpty() }.joinToString(" · ")
-    views.setViewVisibility(R.id.project_row, if (detail.isEmpty()) View.GONE else View.VISIBLE)
-    views.setTextViewText(R.id.project, detail)
-    views.setViewVisibility(R.id.square, if (project.isEmpty()) View.GONE else View.VISIBLE)
+    val intensity = block.optString("intensity")
+    views.setViewVisibility(R.id.intensity, if (intensity.isEmpty()) View.GONE else View.VISIBLE)
+    views.setTextViewText(R.id.intensity, intensity)
+    views.setViewVisibility(R.id.project_row, if (project.isEmpty()) View.GONE else View.VISIBLE)
+    views.setTextViewText(R.id.project, project)
     if (project.isNotEmpty()) {
       views.setInt(R.id.square, "setColorFilter", projectColor(context, block.getString("color")))
     }

@@ -93,6 +93,19 @@ too): show a new one on the PC with **New code**.
 With Atlas OS 1.5.5 or newer, Today, 28 days and the widgets also mark heavy and light tasks (from
 Atlas OS 1.5.6, medium ones too), and a task you left unfinished shows **Resuming** with your note.
 
+### Not finished
+
+Tap a task (Today or 28 days), then **Not finished**: write where you are and the next step, and set
+the time left. The time proposed is the task's estimate less what the timers already measured. It
+works without the PC, even in airplane mode: the task says **waiting to sync**, and Atlas OS receives
+it at the next sync, with Atlas OS open on the PC. Atlas OS then plans the task again from your next
+working day, marked **Resuming**, with your note. If the task also changed on the PC in between, both
+notes and both times are kept.
+
+This needs Atlas OS 1.5.6 or newer. With an older one, the app says **Update Atlas OS to use this
+feature**. Locked projects never reach the phone, so neither do their notes. Unpairing erases the
+notes not sent yet, and says so first.
+
 ## Timer and stopwatch
 
 The **Timer** tab is the PC's.

@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import type { Pairing } from "../protocol/pairing.ts";
 import { removeCopy } from "../sync/cache";
 import { forgetWork } from "../timer/store";
+import { forgetUnfinished } from "../unfinished/store";
 import { createPairingStore, type PairingState } from "./store-core.ts";
 
 /**
@@ -23,6 +24,7 @@ export const forgetPairing = async (): Promise<void> => {
   await store.forget();
   await removeCopy();
   await forgetWork();
+  await forgetUnfinished();
 };
 export const currentPairing = (): Pairing | null => store.getState().pairing;
 

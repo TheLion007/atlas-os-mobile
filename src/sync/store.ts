@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { currentPairing, loadPairing, savePairing } from "../pairing/store";
 import { reschedule } from "../reminder/schedule";
 import { sendSessions } from "../timer/store";
+import { sendUnfinished } from "../unfinished/store";
 import { updateWidgets } from "../widget";
 import { readCopy, writeCopy } from "./cache";
 import { belongsTo, syncOnce, type Copy, type SyncStatus } from "./core";
@@ -54,8 +55,9 @@ async function run(): Promise<void> {
   await show();
   set({ syncing: true });
   try {
-    const status = await syncOnce({
-      pairing,
+    const once = () => syncOnce({
+      // As it is now: a first fetch may have found the PC at a new address.
+      pairing: currentPairing() ?? pairing,
       network,
       fetch: (url, init) => fetch(url, init),
       now: Date.now,
@@ -65,10 +67,18 @@ async function run(): Promise<void> {
       savePairing,
       stillPaired: () => currentPairing()?.device === pairing.device,
     });
+    const status = await once();
     await show();
     set({ status, syncing: false });
     const found = currentPairing();
-    if (status === "ok" && found?.device === pairing.device) await sendSessions(found);
+    if (status === "ok" && found?.device === pairing.device) {
+      await sendSessions(found);
+      // The PC has planned them again: fetch the plan that shows it.
+      if ((await sendUnfinished(found)) > 0) {
+        await once();
+        await show();
+      }
+    }
   } catch {
     set({ status: "failed", syncing: false });
   }
