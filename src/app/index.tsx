@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Animated, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { phoneLanguage, t } from "../i18n";
@@ -15,7 +15,10 @@ import { Body, Button, Glow, Title } from "../ui/kit";
 import { Settings } from "../ui/Settings";
 import { SyncBanner } from "../ui/SyncBanner";
 import { Tabs, type TabId } from "../ui/Tabs";
+import { TaskSheet } from "../ui/TaskSheet";
 import { Today } from "../ui/Today";
+import type { Block } from "../protocol/bundle";
+import { pendingFor, useUnfinished } from "../unfinished/store";
 import { Timer } from "../ui/Timer";
 import { setMode, setTarget } from "../timer/state";
 import { act } from "../timer/store";
@@ -58,6 +61,13 @@ export default function Home() {
   const update = useUpdate();
   useAutoSync(loaded ? (pairing?.device ?? null) : undefined);
   const ticking = useNow();
+  const [opened, setOpened] = useState<{ block: Block; day: string } | null>(null);
+  const queue = useUnfinished();
+  const waiting = useMemo(
+    () => new Set(pendingFor(queue, pairing?.pcId ?? "").map((e) => e.taskId)),
+    [queue, pairing?.pcId],
+  );
+  const open = (block: Block, day: string) => setOpened({ block, day });
   // Pulling the plan down syncs; the spinner only shows for a sync asked that way.
   const [pulled, setPulled] = useState(false);
   const refresh = () => {
@@ -115,6 +125,8 @@ export default function Home() {
               <Today
                 bundle={copy.bundle}
                 now={now}
+                waiting={waiting}
+                onOpen={open}
                 copyTime={offline ? copyLabel(copy.syncedAt, now) : null}
                 onTime={(target) => {
                   void act((w) => setTarget(setMode(w, "timer"), target));
@@ -122,13 +134,16 @@ export default function Home() {
                 }}
               />
             ) : (
-              <Upcoming bundle={copy.bundle} now={now} />
+              <Upcoming bundle={copy.bundle} now={now} onOpen={open} waiting={waiting} />
             )}
           </>
         )}
         </FadeIn>
       </ScrollView>
       <Tabs value={tab} onChange={setTab} />
+      {opened && copy && (
+        <TaskSheet bundle={copy.bundle} pcId={pairing.pcId} block={opened.block} day={opened.day} onClose={() => setOpened(null)} />
+      )}
     </SafeAreaView>
   );
 }

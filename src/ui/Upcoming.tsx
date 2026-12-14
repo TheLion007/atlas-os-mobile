@@ -1,14 +1,25 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { phoneLanguage, t } from "../i18n";
 import { dayHeader, dayKey, dayNumber, dueCount, duration, intensityWord, load, monthName, reason, shortDate } from "../plan/format";
-import type { Bundle, Day } from "../protocol/bundle";
+import type { Block, Bundle, Day } from "../protocol/bundle";
 import { colors, fonts, radius } from "../theme";
 import { Caption, stateWash, Title } from "./kit";
 
 const LISTED = 3;
 
 /** The days ahead, from the last copy (design 1a, tab "28 jours"). */
-export function Upcoming({ bundle, now }: { bundle: Bundle; now: number }) {
+export function Upcoming({
+  bundle,
+  now,
+  onOpen,
+  waiting: marked,
+}: {
+  bundle: Bundle;
+  now: number;
+  onOpen: (block: Block, day: string) => void;
+  /** Tasks marked "Not finished" on this phone and not yet sent. */
+  waiting: ReadonlySet<string>;
+}) {
   const lang = phoneLanguage();
   const today = dayKey(new Date(now));
   const ahead = bundle.days.filter((d) => d.day >= today);
@@ -36,7 +47,7 @@ export function Upcoming({ bundle, now }: { bundle: Bundle; now: number }) {
       {ahead
         .filter((d) => d.day > today)
         .map((d) => (
-          <DaySection key={d.day} bundle={bundle} day={d} />
+          <DaySection key={d.day} bundle={bundle} day={d} onOpen={onOpen} marked={marked} />
         ))}
 
       {waiting.length > 0 && (
@@ -81,7 +92,7 @@ function Chip({ day, today }: { day: Day; today: boolean }) {
   );
 }
 
-function DaySection({ bundle, day }: { bundle: Bundle; day: Day }) {
+function DaySection({ bundle, day, onOpen, marked }: { bundle: Bundle; day: Day; onOpen: (block: Block, day: string) => void; marked: ReadonlySet<string> }) {
   const lang = phoneLanguage();
   const due = dueCount(bundle, day.day);
   const off = day.capacity === 0 && day.blocks.length === 0;
@@ -100,7 +111,13 @@ function DaySection({ bundle, day }: { bundle: Bundle; day: Day }) {
       ) : (
         <View style={[s.card, s.rows]}>
           {day.blocks.map((b, i) => (
-            <View key={`${b.taskId}-${b.start}`} style={[s.row, i > 0 && s.line, stateWash(colors[reason(b, day.day, lang).tone], "90deg")]}>
+            <Pressable
+              key={`${b.taskId}-${b.start}`}
+              accessibilityRole="button"
+              onPress={() => onOpen(b, day.day)}
+              android_ripple={{ color: colors.raised }}
+              style={[s.row, i > 0 && s.line, stateWash(colors[reason(b, day.day, lang).tone], "90deg")]}
+            >
               <Text style={s.time}>{b.start}</Text>
               <Square bundle={bundle} project={b.projectId} />
               <Text style={s.name} numberOfLines={1}>
@@ -108,8 +125,8 @@ function DaySection({ bundle, day }: { bundle: Bundle; day: Day }) {
               </Text>
               {intensityWord(b, lang, bundle) !== "" && <Text style={s.intensity}>{intensityWord(b, lang, bundle)}</Text>}
               {b.part > 1 && <Text style={s.part}>{t("part", { n: String(b.part) })}</Text>}
-              <View style={[s.dot, { backgroundColor: colors[reason(b, day.day, lang).tone] }]} />
-            </View>
+              <View style={[s.dot, { backgroundColor: marked.has(b.taskId) ? colors.amber : colors[reason(b, day.day, lang).tone] }]} />
+            </Pressable>
           ))}
         </View>
       )}
