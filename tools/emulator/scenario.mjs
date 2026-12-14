@@ -12,8 +12,9 @@ function plan() {
   const bundle = sampleBundle();
   const today = bundle.days[0];
   const now = new Date().getHours() * 60 + new Date().getMinutes();
-  const first = Math.max(0, Math.min(now - 30, 21 * 60));
-  const at = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  // The first block must still be running when the widgets are read: they drop the blocks that have ended.
+  const first = Math.max(0, now - 30);
+  const at = (start) => { const min = Math.min(start, 23 * 60 + 59); return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`; };
   const block = (taskId, title, start, minutes, more) => ({ taskId, title, projectId: "p-shop", start: at(start), minutes, part: 1, due: null, reason: "priority", late: false, ...more });
   today.blocks = [
     block("w-1", "Valider les prix", first, 90, { reason: "overdue", late: true, due: bundle.from, intensity: "heavy" }),
