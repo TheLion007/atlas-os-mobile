@@ -88,6 +88,13 @@ async function use() {
   await alive("opened");
   await sleep(3000);
   await alive("today-with-blocks");
+  // This PC is older than 1.5.6 (its plan carries no task figures): no button, and the app says why.
+  await tap(/^Site vitrine$/);
+  await find(/Update Atlas OS to use this feature|Mets à jour Atlas OS pour utiliser cette fonction/);
+  if (nodes().some((n) => /^(Not finished|Pas fini)$/.test(n.text))) throw new Error("the button shows with an older PC");
+  await alive("older-pc-sheet");
+  shell("input keyevent 4");
+  await sleep(1000);
   await tap(/^(28 days|28 jours)$/);
   await alive("28-days");
   // Today again, once Android's notification question is out of the way.
