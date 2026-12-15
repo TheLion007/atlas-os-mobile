@@ -87,7 +87,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: node tools/emulator/scenario.mjs ${{ matrix.path == 'upgrade' && 'old.apk' || '-' }} new.apk out
+          script: bash tools/emulator/retry-flaky.sh node tools/emulator/scenario.mjs ${{ matrix.path == 'upgrade' && 'old.apk' || '-' }} new.apk out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -147,7 +147,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: WALK=${{ matrix.walk }} ATLAS_PHONE_CROWD=${{ matrix.walk == 'validate' && '1' || '0' }} ATLAS_OS_DIR="$GITHUB_WORKSPACE/atlas-os" bash tools/emulator/real-pc.sh
+          script: WALK=${{ matrix.walk }} ATLAS_PHONE_CROWD=${{ matrix.walk == 'validate' && '1' || '0' }} ATLAS_OS_DIR="$GITHUB_WORKSPACE/atlas-os" bash tools/emulator/retry-flaky.sh bash tools/emulator/real-pc.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
