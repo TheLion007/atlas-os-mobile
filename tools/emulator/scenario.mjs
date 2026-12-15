@@ -51,7 +51,7 @@ async function stopwatch() {
 
 /** Puts both widgets on the home screen through Android's own dialog, and reads them there. */
 async function widgets() {
-  for (const [name, button] of [["next", /Next task|Prochaine tâche/], ["today", /“Today”|« Aujourd’hui »/]]) {
+  for (const [name, button] of [["next", /“To do now”|« À faire maintenant »/], ["today", /“Day list”|« Liste du jour »/]]) {
     for (let i = 0; i < 6 && !nodes().some((n) => button.test(n.text)); i++) shell("input swipe 500 1500 500 900 300");
     await tap(button);
     await tap(/^(Add to home screen|Add automatically|Add|Ajouter)$/i);
