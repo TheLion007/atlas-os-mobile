@@ -10,6 +10,8 @@ import { colors, fonts, radius } from "../theme";
 import { useWork } from "../timer/store";
 import { measuredMinutes, proposedMinutes, stepMinutes } from "../unfinished/core";
 import { markUnfinished, useUnfinished, waitingOn } from "../unfinished/store";
+import { workedToday } from "../day/core";
+import { markResume } from "../day/store";
 import { Button, Caption } from "./kit";
 
 /** A task's sheet: what the plan says about it, and "Not finished". */
@@ -70,6 +72,8 @@ export function TaskSheet({
               <Form
                 pcId={pcId}
                 block={block}
+                day={day}
+                bundle={bundle}
                 task={task}
                 note={entry?.note ?? task.note}
                 minutes={entry?.minutes ?? null}
@@ -89,6 +93,8 @@ export function TaskSheet({
 function Form({
   pcId,
   block,
+  day,
+  bundle,
   task,
   note: initialNote,
   minutes: initialMinutes,
@@ -96,6 +102,8 @@ function Form({
 }: {
   pcId: string;
   block: Block;
+  day: string;
+  bundle: Bundle;
   task: BundleTask;
   note: string;
   minutes: number | null;
@@ -110,7 +118,11 @@ function Form({
 
   const save = () => {
     setSaving(true);
-    markUnfinished({ pcId, taskId: block.taskId, title: block.title, note, minutes, task, lang: phoneLanguage() }).then(
+    // The PC gets the note and the time left; the day keeps the task as "to pick up again".
+    const row = { taskId: block.taskId, title: block.title, projectId: block.projectId, start: block.start, minutes: block.minutes, intensity: task.intensity };
+    markUnfinished({ pcId, taskId: block.taskId, title: block.title, note, minutes, task, lang: phoneLanguage() })
+      .then(() => markResume(pcId, row, { note, left: minutes, worked: workedToday(work.sessions, block, day), day }))
+      .then(
       () => {
         onDone();
         void sync();
@@ -135,13 +147,20 @@ function Form({
         multiline
         maxLength={NOTE_LIMIT}
       />
-      <Text style={s.label}>{t("unfinishedLeft")}</Text>
-      <View style={s.stepper}>
-        <Step label="−" name={t("lessTime")} onPress={() => setMinutes((m) => stepMinutes(m, -1))} />
-        <Text style={s.time}>{duration(minutes)}</Text>
-        <Step label="+" name={t("moreTime")} onPress={() => setMinutes((m) => stepMinutes(m, 1))} />
+      <View style={s.leftRow}>
+        <View>
+          <Text style={s.small}>{t("alreadyWorked")}</Text>
+          <Text style={s.workedValue}>{duration(Math.max(measured, workedToday(work.sessions, block, day)))}</Text>
+        </View>
+        <View style={s.leftRight}>
+          <Text style={s.small}>{t("stillLeft")}</Text>
+          <View style={s.stepper}>
+            <Step label="−" name={t("lessTime")} onPress={() => setMinutes((m) => stepMinutes(m, -1))} />
+            <Text style={s.time}>{duration(minutes)}</Text>
+            <Step label="+" name={t("moreTime")} onPress={() => setMinutes((m) => stepMinutes(m, 1))} />
+          </View>
+        </View>
       </View>
-      <Text style={s.hint}>{t("unfinishedHint", { effort: duration(task.effort), measured: duration(measured) })}</Text>
       {failed && <Text style={[s.hint, { color: colors.salmon }]}>{t("unfinishedFailed")}</Text>}
       <Button label={t("unfinishedSave")} onPress={save} disabled={saving} />
       <Button label={t("cancel")} kind="secondary" onPress={onDone} />
@@ -183,14 +202,18 @@ const s = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3 },
   meta: { flexShrink: 1, fontFamily: fonts.body, fontSize: 12.5, color: colors.muted },
   note: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: colors.fg },
-  hint: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.faint },
+  hint: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.small },
   waiting: { gap: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.amber + "4d", borderRadius: radius.control, padding: 12 },
   waitingTitle: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.amber },
   form: { gap: 10 },
   label: { fontFamily: fonts.monoMedium, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: colors.faint },
   input: { minHeight: 96, maxHeight: 180, textAlignVertical: "top", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.control, padding: 12, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.fg },
-  stepper: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  time: { fontFamily: fonts.monoMedium, fontSize: 26, color: colors.fg },
+  leftRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  leftRight: { alignItems: "flex-end", gap: 6 },
+  small: { fontFamily: fonts.body, fontSize: 12, color: colors.small },
+  workedValue: { marginTop: 3, fontFamily: fonts.mono, fontSize: 17, color: colors.fg },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 10 },
+  time: { minWidth: 62, textAlign: "center", fontFamily: fonts.monoMedium, fontSize: 20, color: colors.fg },
   step: { width: 48, height: 48, borderRadius: radius.control, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.raised, alignItems: "center", justifyContent: "center" },
   stepText: { fontFamily: fonts.mono, fontSize: 18, color: colors.fg },
 });

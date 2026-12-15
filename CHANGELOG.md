@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### English
+
+- **Done** on the phone (Atlas OS 1.6.0 or newer): a finished task stays in Today, ticked, with its
+  worked time, and nothing replaces it. Ring “2/4 done”, “Day done” / “Day wrapped up” with Pip,
+  “Give me more”, “To resume” rows. Fixes the bug where a new task appeared in place of a finished
+  one (there were always 4).
+- “Not finished” keeps the task in the day as “To resume”, with its note and “X min left”.
+- Intensity bars on every task row. Touch targets of 48 dp, small texts at #8a91a3, screen-reader
+  announcements, “reduced motion” respected.
+- With an older Atlas OS the new buttons are hidden and the app says “Update Atlas OS”.
+
+### Français
+
+- **Terminé** sur le téléphone (Atlas OS 1.6.0 ou plus récent) : une tâche terminée reste dans
+  Aujourd'hui, cochée, avec son temps travaillé, et rien ne la remplace. Anneau « 2/4 faites »,
+  « Journée terminée » / « Journée bouclée » avec Pip, « J'en veux plus », lignes « À reprendre ».
+  Corrige le bug où une nouvelle tâche apparaissait à la place d'une tâche terminée (il y en avait
+  toujours 4).
+- « Pas fini » garde la tâche dans la journée en « À reprendre », avec sa note et « Il reste X min ».
+- Barres d'intensité sur chaque ligne. Zones tactiles de 48 dp, petits textes en #8a91a3, textes
+  annoncés au lecteur d'écran, « mouvement réduit » respecté.
+- Avec un Atlas OS plus ancien, les nouveaux boutons sont cachés et l'appli dit « Mets à jour Atlas OS ».
+
 ## 1.0.0 — 2026-12
 
 ### English

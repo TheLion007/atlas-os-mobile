@@ -22,6 +22,8 @@ import { pendingFor, useUnfinished } from "../unfinished/store";
 import { Timer } from "../ui/Timer";
 import { setMode, setTarget } from "../timer/state";
 import { act } from "../timer/store";
+import { undoDone, UNDO_MS } from "../day/store";
+import { UndoBar } from "../ui/day";
 import { Upcoming } from "../ui/Upcoming";
 
 /** The time, refreshed often enough for "12 min ago" and for the day to change. */
@@ -68,6 +70,13 @@ export default function Home() {
     [queue, pairing?.pcId],
   );
   const open = (block: Block, day: string) => setOpened({ block, day });
+  // "Tâche terminée · Annuler": a task ticked by mistake can be taken back before it is sent.
+  const [toast, setToast] = useState<{ id: string; title: string } | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), UNDO_MS - 500);
+    return () => clearTimeout(id);
+  }, [toast]);
   // Pulling the plan down syncs; the spinner only shows for a sync asked that way.
   const [pulled, setPulled] = useState(false);
   const refresh = () => {
@@ -124,8 +133,10 @@ export default function Home() {
             ) : tab === "today" ? (
               <Today
                 bundle={copy.bundle}
+                pcId={pairing.pcId}
                 now={now}
                 waiting={waiting}
+                onDone={(id, title) => setToast({ id, title })}
                 onOpen={open}
                 copyTime={offline ? copyLabel(copy.syncedAt, now) : null}
                 onTime={(target) => {
@@ -140,6 +151,15 @@ export default function Home() {
         )}
         </FadeIn>
       </ScrollView>
+      {toast && (
+        <UndoBar
+          text={t("taskDone")}
+          onUndo={() => {
+            void undoDone(toast.id);
+            setToast(null);
+          }}
+        />
+      )}
       <Tabs value={tab} onChange={setTab} />
       {opened && copy && (
         <TaskSheet bundle={copy.bundle} pcId={pairing.pcId} block={opened.block} day={opened.day} onClose={() => setOpened(null)} />

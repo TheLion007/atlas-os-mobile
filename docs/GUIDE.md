@@ -93,6 +93,20 @@ too): show a new one on the PC with **New code**.
 With Atlas OS 1.5.5 or newer, Today, 28 days and the widgets also mark heavy and light tasks (from
 Atlas OS 1.5.6, medium ones too), and a task you left unfinished shows **Resuming** with your note.
 
+### Done
+
+On **Today**, tick the circle (or press **Done**) when a task is finished. The row stays in the list,
+greyed, with “Done” and the time you worked on it; nothing takes its place, and its minutes count in
+the day. The ring shows the planned minutes of the done tasks over the planned minutes of the day,
+with “2/4 done”. A task left as “Not finished” stays in the day as “To resume” with its note and the
+time left; it is in the total but never counted as done. A tick can be undone for a few seconds.
+
+When nothing is left to do, Pip says **Day done** (everything done) or **Day wrapped up** (some tasks
+to resume, shown below). **Give me more** takes the next task of the plan.
+
+Done goes back to the PC at the next sync (**Atlas OS 1.6.0 or newer**). With an older Atlas OS the
+buttons are hidden and the app says “Update Atlas OS”; nothing is lost and nothing crashes.
+
 ### Not finished
 
 Tap a task (Today or 28 days), then **Not finished**: write where you are and the next step, and set

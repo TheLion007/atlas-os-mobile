@@ -3,6 +3,7 @@ import * as Network from "expo-network";
 import { useSyncExternalStore } from "react";
 import { currentPairing, loadPairing, savePairing } from "../pairing/store";
 import { reschedule } from "../reminder/schedule";
+import { sendDoneEntries } from "../day/store";
 import { sendSessions } from "../timer/store";
 import { sendUnfinished } from "../unfinished/store";
 import { updateWidgets } from "../widget";
@@ -73,8 +74,9 @@ async function run(): Promise<void> {
     const found = currentPairing();
     if (status === "ok" && found?.device === pairing.device) {
       await sendSessions(found);
-      // The PC has planned them again: fetch the plan that shows it.
-      if ((await sendUnfinished(found)) > 0) {
+      // The PC has closed or planned them again: fetch the plan that shows it.
+      const sentDone = await sendDoneEntries(found);
+      if ((await sendUnfinished(found)) + sentDone > 0) {
         await once();
         await show();
       }
