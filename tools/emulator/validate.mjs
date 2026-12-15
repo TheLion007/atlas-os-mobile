@@ -131,6 +131,50 @@ try {
   check(/to resume|à reprendre/i.test(screen()), "the task to resume is recalled under the summary");
   await tap(/^(Give me more|J’en veux plus)$/);
   await alive("give-me-more");
+
+  // Widgets: put three on the home screen from Settings, read them, run the stopwatch from one.
+  await restart();
+  await sleep(6000);
+  await tap(/^(Settings|Réglages)$/);
+  const pin = async (label, name) => {
+    for (let i = 0; i < 6 && !nodes().some((n) => label.test(n.text)); i++) {
+      shell("input swipe 540 1700 540 700 300");
+      await sleep(700);
+    }
+    await tap(label);
+    await tap(/^(Add to home screen|Add automatically|Add|Ajouter.*)$/, 20);
+    await sleep(2500);
+    await alive(`pinned-${name}`);
+    launch();
+    await sleep(3000);
+    await tap(/^(Settings|Réglages)$/);
+  };
+  await pin(/^(Add “Done today”|Ajouter « Terminé aujourd’hui »)$/, "done");
+  await pin(/^(Add “Stopwatch”|Ajouter « Chronomètre »)$/, "chrono");
+  await pin(/^(Add “Day progress”|Ajouter « Avancée du jour »)$/, "progress");
+  shell("input keyevent KEYCODE_HOME");
+  await sleep(4000);
+  await alive("home-with-widgets");
+  const home = () => nodes().map((n) => n.text).filter(Boolean).join(" | ");
+  console.log(`home: ${home()}`);
+  check(/Done today|Terminé aujourd’hui/.test(home()), "the Done today widget is on the home screen");
+  check(/(\d+)\/(\d+) (done|faites)|\d+ %/.test(home()), "a widget shows the day's counter");
+  // The stopwatch runs without the app opening, and its clock moves by itself.
+  const startBtn = nodes().find((n) => /^(Start|Démarrer)$/.test(n.text));
+  check(!!startBtn, "the stopwatch widget has its Start button");
+  shell(`input tap ${startBtn.x} ${startBtn.y}`);
+  await sleep(2500);
+  const clock = () => /\b\d{2}:\d{2}\b/.exec(home())?.[0] ?? null;
+  const t1 = clock();
+  await sleep(4000);
+  const t2 = clock();
+  await alive("stopwatch-running");
+  check(t1 !== null && t2 !== null && t1 !== t2, `the widget's Chronometer counts by itself (${t1} then ${t2})`);
+  const stop = nodes().find((n) => /^(Stop|Arrêter)$/.test(n.text));
+  check(!!stop, "the stopwatch widget has its Stop button");
+  shell(`input tap ${stop.x} ${stop.y}`);
+  await sleep(2000);
+  await alive("stopwatch-stopped");
   console.log("NO CRASH");
 } catch (e) {
   console.log(String(e.message ?? e));

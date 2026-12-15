@@ -6,7 +6,7 @@ _English: [GUIDE.md](./GUIDE.md)._
 
 L'appli s'appaire à ton PC, **copie ton planning** par le Wi-Fi et affiche **la journée en cours** et
 **les jours suivants**, même quand le PC est éteint. Un **rappel le matin** te donne le plan du jour, et
-deux **widgets** le montrent sur l'écran d'accueil. Un **minuteur** et un **chronomètre**
+des **widgets** le montrent sur l'écran d'accueil. Un **minuteur** et un **chronomètre**
 enregistrent ton temps de travail. Cette version est une **préversion**.
 
 Il te faut **Atlas OS 1.4.2 ou plus récent** sur ton PC : les versions 1.3.0 à 1.4.1 savent
@@ -144,12 +144,20 @@ L'onglet **Minuteur** reprend celui du PC.
 
 ## Les widgets
 
-Deux widgets pour l'écran d'accueil :
+Cinq widgets pour l'écran d'accueil (ils suivent le thème du système, sombre ou clair, et marchent
+sans le PC) :
 
-- **Prochaine tâche** (petit) : l'heure, le titre, le projet et la raison. Quand il n'y a rien :
-  **Journée libre** et le prochain jour prévu.
-- **Aujourd'hui** (large) : le total du jour, les trois prochaines tâches et l'heure de la dernière
-  synchro. PC introuvable : le widget le dit et précise de quand date la copie.
+- **Terminé aujourd'hui** (2×2, 4×2, 4×4) : ce qui est fini, avec le temps travaillé. Rien de
+  fini : Pip au repos.
+- **Chronomètre** (2×1, 4×2) : ▶ / ❚❚ et ■ sans ouvrir l'appli. L'horloge est le Chronometer natif
+  d'Android : elle avance seule. Ce qu'il a chronométré rejoint ton historique à la prochaine ouverture.
+- **Avancée du jour** (2×1, 2×2, 4×2) : l'anneau, le pourcentage et « 2/4 faites ».
+- **À faire maintenant** (2×2, 4×2) : la prochaine tâche, son intensité et un bouton **Démarrer**
+  qui lance le chronomètre dessus. Il remplace « Prochaine tâche ».
+- **Liste du jour** (4×2, 4×4) : ta journée ; les tâches finies restent, cochées.
+
+Un widget ne coche jamais une tâche : un appui ouvre l'appli, où terminer reste un geste volontaire.
+Pip est au repos sous 50 % de la journée, joyeux à partir de 50 %, endormi quand rien n'est prévu.
 
 Pour les ajouter : **Réglages › Widgets** dans l'appli, ou un appui long sur l'écran d'accueil puis
 **Widgets › Atlas OS**. Un appui sur un widget ouvre l'appli.

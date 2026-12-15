@@ -12,6 +12,10 @@
 - Intensity bars on every task row. Touch targets of 48 dp, small texts at #8a91a3, screen-reader
   announcements, “reduced motion” respected.
 - With an older Atlas OS the new buttons are hidden and the app says “Update Atlas OS”.
+- **Widgets**: *Done today*, *Stopwatch* (native Chronometer, start/pause/stop without opening the
+  app), *Day progress* (ring), *To do now* (replaces “Next task”, with a Start button) and *Day list*
+  (finished tasks stay, ticked). Dark and light follow the system; Pip at rest, joyful or asleep;
+  redrawn on each event and at least every 30 minutes. Locked projects are never in a widget.
 
 ### Français
 
@@ -24,6 +28,11 @@
 - Barres d'intensité sur chaque ligne. Zones tactiles de 48 dp, petits textes en #8a91a3, textes
   annoncés au lecteur d'écran, « mouvement réduit » respecté.
 - Avec un Atlas OS plus ancien, les nouveaux boutons sont cachés et l'appli dit « Mets à jour Atlas OS ».
+- **Widgets** : *Terminé aujourd'hui*, *Chronomètre* (Chronometer natif, démarrer/pause/arrêter sans
+  ouvrir l'appli), *Avancée du jour* (anneau), *À faire maintenant* (remplace « Prochaine tâche »,
+  avec un bouton Démarrer) et *Liste du jour* (les tâches finies restent, cochées). Sombre et clair
+  suivent le système ; Pip au repos, joyeux ou endormi ; redessinés à chaque événement et au moins
+  toutes les 30 minutes. Les projets verrouillés ne sont jamais dans un widget.
 
 ## 1.0.0 — 2026-12
 

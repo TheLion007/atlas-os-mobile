@@ -5,7 +5,7 @@ _Français : [GUIDE.fr.md](./GUIDE.fr.md)._
 ## What the app does today
 
 The app pairs with your PC, **copies your plan** over Wi-Fi and shows **today** and **the days
-ahead**, even when the PC is off. A **morning reminder** gives you the day’s plan. Two **widgets** show it
+ahead**, even when the PC is off. A **morning reminder** gives you the day’s plan. **Widgets** show it
 on the home screen. A **timer** and a **stopwatch** record the time you work. This version is a
 **preview**.
 
@@ -138,12 +138,18 @@ The **Timer** tab is the PC's.
 
 ## Widgets
 
-Two widgets for the home screen:
+Five widgets for the home screen (they follow the system theme, dark or light, and work without the PC):
 
-- **Next task** (small): the time, the title, the project and why it is there. With nothing left:
-  **Free day** and the next planned day.
-- **Today** (wide): the day's total, the next three tasks and the time of the last sync. PC not found:
-  the widget says so and tells how old the copy is.
+- **Done today** (2×2, 4×2, 4×4): what is finished, with the time worked. Nothing finished: Pip at rest.
+- **Stopwatch** (2×1, 4×2): ▶ / ❚❚ and ■ without opening the app. The clock is Android’s own
+  Chronometer, so it keeps counting by itself. What it timed joins your history at the next opening.
+- **Day progress** (2×1, 2×2, 4×2): the ring, the percentage and “2/4 done”.
+- **To do now** (2×2, 4×2): the next task, its intensity and a **Start** button that starts the
+  stopwatch on it. It replaces “Next task”.
+- **Day list** (4×2, 4×4): your day; finished tasks stay, ticked.
+
+Widgets never tick a task: tapping one opens the app, where finishing stays a deliberate gesture.
+Pip shows at rest under 50 % of the day, joyful from 50 %, asleep when nothing is planned.
 
 To add them: **Settings › Widgets** in the app, or long-press the home screen, then
 **Widgets › Atlas OS**. Tapping a widget opens the app.
