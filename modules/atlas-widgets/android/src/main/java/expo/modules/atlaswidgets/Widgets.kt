@@ -40,10 +40,13 @@ object Widgets {
 
   val PROVIDERS: List<Class<out AtlasWidget>> = listOf(
     NextWidget::class.java, TodayWidget::class.java, DoneWidget::class.java, ChronoWidget::class.java, ProgressWidget::class.java,
+    AssistantWidget::class.java, ResumeWidget::class.java, WeekWidget::class.java, WorkedWidget::class.java, SyncWidget::class.java,
+    DueWidget::class.java, StreakWidget::class.java, MonthWidget::class.java, ShortcutsWidget::class.java,
   )
 
   fun save(context: Context, json: String?) {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PLAN, json).apply()
+    History.record(context, json)
     render(context)
   }
 
@@ -54,7 +57,14 @@ object Widgets {
     for (provider in PROVIDERS) {
       for (id in manager.getAppWidgetIds(ComponentName(context, provider))) {
         any = true
-        manager.updateAppWidget(id, build(context, provider, plan, size(manager.getAppWidgetOptions(id))))
+        val sized = size(manager.getAppWidgetOptions(id))
+        // A snapshot the app wrote before an update lacks the new fields: say so rather than crash.
+        val views = try {
+          build(context, provider, plan, sized)
+        } catch (e: Exception) {
+          card(context, "Atlas OS").also { message(it, R.drawable.atlas_widget_nap, "Atlas OS", "") }
+        }
+        manager.updateAppWidget(id, views)
       }
     }
     if (any) schedule(context)
@@ -114,7 +124,7 @@ object Widgets {
   private fun content(views: RemoteViews) {
     views.setViewVisibility(R.id.message, View.GONE)
     views.setViewVisibility(R.id.content, View.VISIBLE)
-    for (id in intArrayOf(R.id.art, R.id.big, R.id.chrono, R.id.side_buttons, R.id.bottom_buttons, R.id.footer, R.id.side)) {
+    for (id in intArrayOf(R.id.art, R.id.big, R.id.chrono, R.id.side_buttons, R.id.bottom_buttons, R.id.footer, R.id.side, R.id.chart, R.id.side_c)) {
       views.setViewVisibility(id, View.GONE)
     }
     views.setViewVisibility(R.id.header, View.VISIBLE)
@@ -159,6 +169,15 @@ object Widgets {
       ChronoWidget::class.java -> chronoView(context, views, day, size)
       ProgressWidget::class.java -> progressView(context, views, day, size)
       TodayWidget::class.java -> listView(context, views, day, size)
+      AssistantWidget::class.java -> assistantView(context, views, day, size)
+      ResumeWidget::class.java -> resumeView(context, views, day, size)
+      WeekWidget::class.java -> weekView(context, views, day, size)
+      WorkedWidget::class.java -> workedView(context, views, day, size)
+      SyncWidget::class.java -> syncView(context, views, day, size)
+      DueWidget::class.java -> dueView(context, views, day, size)
+      StreakWidget::class.java -> streakView(context, views, day, size)
+      MonthWidget::class.java -> monthView(context, views, day, size)
+      ShortcutsWidget::class.java -> shortcutsView(context, views, day, size)
       else -> nowView(context, views, day, size)
     }
   }
@@ -315,6 +334,248 @@ object Widgets {
     views.addView(R.id.rows, row)
   }
 
+
+  // ----- My assistant (Pip)
+
+  private fun assistantView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val line = day.plan.optString("pipLine")
+    views.setTextViewText(R.id.heading, day.texts.getString("assistantTitle"))
+    views.setViewVisibility(R.id.header, if (size.h < 120) View.GONE else View.VISIBLE)
+    views.setViewVisibility(R.id.art, View.VISIBLE)
+    views.setImageViewResource(R.id.art, pip(day.today))
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    views.setTextViewText(R.id.big, day.today.getString("count"))
+    views.setTextViewText(R.id.sub, line)
+    views.setInt(R.id.sub, "setMaxLines", 2)
+    views.setContentDescription(R.id.root, "${day.texts.getString("assistantTitle")}, $line, ${day.today.getString("count")}")
+    return views
+  }
+
+  // ----- To resume
+
+  private fun resumeView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val rows = day.rows.filter { it.optString("state") == "resume" }
+    views.setTextViewText(R.id.heading, day.texts.getString("resumeTitle"))
+    views.setViewVisibility(R.id.middle, View.GONE)
+    if (rows.isEmpty()) {
+      message(views, pip(day.today), day.texts.getString("resumeTitle"), "–")
+      return views
+    }
+    views.setViewVisibility(R.id.side, View.VISIBLE)
+    views.setTextViewText(R.id.side, rows.size.toString())
+    views.setContentDescription(R.id.root, "${day.texts.getString("resumeTitle")}, ${rows.size}")
+    rows.take(if (size.h < 200) 2 else 5).forEach { r ->
+      addRow(context, views, r, false)
+      val note = r.optString("partialNote")
+      if (note.isNotEmpty() && size.h >= 120) {
+        val line = RemoteViews(context.packageName, R.layout.atlas_widget_row)
+        line.setViewVisibility(R.id.row_check, View.INVISIBLE)
+        line.setViewVisibility(R.id.row_time, View.GONE)
+        line.setViewVisibility(R.id.row_dot, View.GONE)
+        line.setViewVisibility(R.id.row_duration, View.GONE)
+        line.setTextViewText(R.id.row_title, note)
+        line.setTextColor(R.id.row_title, context.getColor(R.color.atlas_faint))
+        views.addView(R.id.rows, line)
+      }
+    }
+    return views
+  }
+
+  // ----- My week
+
+  private fun weekView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val week = day.plan.getJSONObject("week").getJSONArray("days")
+    views.setTextViewText(R.id.heading, day.texts.getString("weekTitle"))
+    views.setViewVisibility(R.id.middle, View.GONE)
+    views.setViewVisibility(R.id.chart, View.VISIBLE)
+    views.setImageViewBitmap(R.id.chart, weekChart(context, week, size))
+    views.setContentDescription(R.id.root, day.texts.getString("weekTitle"))
+    return views
+  }
+
+  private fun density(context: Context) = context.resources.displayMetrics.density
+
+  private fun weekChart(context: Context, week: JSONArray, size: Size): Bitmap {
+    val d = density(context)
+    val w = (size.w * d).toInt().coerceIn(200, 900)
+    val h = (size.h * 0.6f * d).toInt().coerceIn(120, 700)
+    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val days = (0 until week.length()).map { week.getJSONObject(it) }
+    val top = days.maxOfOrNull { it.optInt("planned") }?.coerceAtLeast(60) ?: 60
+    val slot = w / 7f
+    val bar = slot * 0.5f
+    val label = 11f * d
+    val base = h - label * 1.8f
+    paint.textAlign = Paint.Align.CENTER
+    paint.textSize = label
+    days.forEachIndexed { i, day ->
+      val cx = slot * i + slot / 2
+      val full = base * 0.9f * day.optInt("planned") / top
+      paint.color = context.getColor(R.color.atlas_border)
+      canvas.drawRoundRect(RectF(cx - bar / 2, base - full.coerceAtLeast(4f * d), cx + bar / 2, base), 4f * d, 4f * d, paint)
+      val done = base * 0.9f * day.optInt("done") / top
+      if (done > 0) {
+        paint.color = context.getColor(R.color.widget_green)
+        canvas.drawRoundRect(RectF(cx - bar / 2, base - done, cx + bar / 2, base), 4f * d, 4f * d, paint)
+      }
+      paint.color = context.getColor(if (day.optBoolean("today")) R.color.widget_accent_text else R.color.atlas_faint)
+      paint.isFakeBoldText = day.optBoolean("today")
+      canvas.drawText(day.optString("label"), cx, h - label * 0.4f, paint)
+      paint.isFakeBoldText = false
+    }
+    return bitmap
+  }
+
+  // ----- Time worked
+
+  private fun workedView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val week = day.plan.getJSONObject("week")
+    views.setTextViewText(R.id.heading, day.texts.getString("workedTitle"))
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    views.setTextViewText(R.id.big, week.getString("workedToday"))
+    views.setTextViewText(R.id.sub, "${day.texts.getString("workedToday")} · ${day.texts.getString("workedWeek")} ${week.getString("workedText")}")
+    views.setInt(R.id.sub, "setMaxLines", 2)
+    views.setContentDescription(
+      R.id.root,
+      "${day.texts.getString("workedTitle")}, ${day.texts.getString("workedToday")} ${week.getString("workedToday")}, ${day.texts.getString("workedWeek")} ${week.getString("workedText")}",
+    )
+    return views
+  }
+
+  // ----- Last sync
+
+  private fun ago(texts: JSONObject, ms: Long): String {
+    val min = (ms / 60000).coerceAtLeast(0)
+    return when {
+      min < 1 -> texts.getString("agoNow")
+      min < 60 -> texts.getString("agoMin").replace("{n}", min.toString())
+      min < 1440 -> texts.getString("agoHour").replace("{n}", (min / 60).toString())
+      else -> texts.getString("agoDay").replace("{n}", (min / 1440).toString())
+    }
+  }
+
+  private fun syncView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val age = System.currentTimeMillis() - day.plan.optLong("syncedAt")
+    val old = age > 24 * 3600 * 1000L
+    val offline = day.plan.optString("offline")
+    val compact = size.h < 100
+    views.setTextViewText(R.id.heading, day.texts.getString("syncTitle"))
+    views.setViewVisibility(R.id.header, if (compact) View.GONE else View.VISIBLE)
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    views.setTextViewText(R.id.big, ago(day.texts, age))
+    views.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_SP, if (compact) 16f else 22f)
+    views.setTextColor(R.id.big, context.getColor(if (old) R.color.atlas_amber else R.color.atlas_fg))
+    views.setTextViewText(R.id.sub, if (old) day.texts.getString("syncOld") else offline)
+    views.setViewVisibility(R.id.sub, if (compact || (!old && offline.isEmpty())) View.GONE else View.VISIBLE)
+    views.setInt(R.id.sub, "setMaxLines", 2)
+    views.setContentDescription(R.id.root, "${day.texts.getString("syncTitle")}, ${ago(day.texts, age)}")
+    return views
+  }
+
+  // ----- Next deadline
+
+  private fun dueView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val due = day.plan.optJSONObject("nextDue")
+    views.setTextViewText(R.id.heading, day.texts.getString("dueTitle"))
+    views.setViewVisibility(R.id.header, if (size.h < 100) View.GONE else View.VISIBLE)
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    if (due == null) {
+      views.setTextViewText(R.id.big, "–")
+      views.setTextViewText(R.id.sub, day.texts.getString("dueNone"))
+      return views
+    }
+    views.setTextViewText(R.id.big, due.getString("when"))
+    views.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_SP, 20f)
+    views.setTextViewText(R.id.sub, due.getString("title"))
+    views.setInt(R.id.sub, "setMaxLines", 2)
+    if (size.h >= 150 && due.optString("project").isNotEmpty()) {
+      views.setViewVisibility(R.id.side, View.VISIBLE)
+      views.setTextViewText(R.id.side, due.getString("project"))
+    }
+    views.setContentDescription(R.id.root, "${day.texts.getString("dueTitle")}, ${due.getString("when")}, ${due.getString("title")}")
+    return views
+  }
+
+  // ----- Streak
+
+  private fun streakView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val n = History.streak(context)
+    views.setTextViewText(R.id.heading, day.texts.getString("streakTitle"))
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    views.setTextViewText(R.id.big, n.toString())
+    views.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_SP, 36f)
+    views.setTextViewText(R.id.sub, day.texts.getString("streakDays").replace("{n}", n.toString()))
+    views.setContentDescription(R.id.root, "${day.texts.getString("streakTitle")}, ${day.texts.getString("streakDays").replace("{n}", n.toString())}")
+    return views
+  }
+
+  // ----- 28 days
+
+  private fun monthView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    views.setTextViewText(R.id.heading, day.texts.getString("monthTitle"))
+    views.setViewVisibility(R.id.middle, View.GONE)
+    views.setViewVisibility(R.id.chart, View.VISIBLE)
+    views.setImageViewBitmap(R.id.chart, monthChart(context, size))
+    views.setContentDescription(R.id.root, day.texts.getString("monthTitle"))
+    return views
+  }
+
+  private fun monthChart(context: Context, size: Size): Bitmap {
+    val d = density(context)
+    val side = (minOf(size.w, size.h) * d).toInt().coerceIn(200, 800)
+    val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val cell = side / 7f
+    val gap = cell * 0.12f
+    val cal = Calendar.getInstance()
+    // The last 28 days, the week starting on Monday: four rows of seven, today in the last one.
+    val offset = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
+    for (i in 0 until 28) {
+      val back = 27 - i - (6 - offset)
+      val c = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -back) }
+      val percent = if (back < 0) -2 else History.percent(context, SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.time))
+      val x = (i % 7) * cell
+      val y = (i / 7) * cell
+      paint.color = when {
+        percent == -2 -> Color.TRANSPARENT
+        percent < 0 -> context.getColor(R.color.atlas_border)
+        percent >= 100 -> context.getColor(R.color.widget_green)
+        percent >= 50 -> context.getColor(R.color.widget_accent)
+        else -> (context.getColor(R.color.widget_accent) and 0x00ffffff) or 0x66000000
+      }
+      canvas.drawRoundRect(RectF(x + gap, y + gap, x + cell - gap, y + cell - gap), cell * 0.2f, cell * 0.2f, paint)
+    }
+    return bitmap
+  }
+
+  // ----- Shortcuts
+
+  private fun shortcutsView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val state = Chrono.current(context)
+    views.setTextViewText(R.id.heading, day.texts.getString("shortcutsTitle"))
+    views.setViewVisibility(R.id.header, View.GONE)
+    views.setViewVisibility(R.id.sub, View.GONE)
+    views.setViewVisibility(R.id.side_buttons, View.VISIBLE)
+    views.setViewVisibility(R.id.side_c, View.VISIBLE)
+    val running = state.state == "running"
+    views.setTextViewText(R.id.side_a, if (running) "❚❚" else "▶")
+    views.setContentDescription(R.id.side_a, day.texts.getString(if (running) "pause" else "startLabel"))
+    views.setOnClickPendingIntent(R.id.side_a, Chrono.intent(context, Chrono.TOGGLE))
+    // The app syncs each time it opens: "Sync" opens it, "Open" too.
+    views.setTextViewText(R.id.side_b, "↻")
+    views.setContentDescription(R.id.side_b, day.texts.getString("sync"))
+    views.setTextViewText(R.id.side_c, "≡")
+    views.setContentDescription(R.id.side_c, day.texts.getString("openApp"))
+    open(context)?.let {
+      views.setOnClickPendingIntent(R.id.side_b, it)
+      views.setOnClickPendingIntent(R.id.side_c, it)
+    }
+    return views
+  }
+
   // ----- Stopwatch
 
   private fun chronoView(context: Context, card: RemoteViews, day: Day, size: Size): RemoteViews {
@@ -372,6 +633,61 @@ object Widgets {
     }.timeInMillis
     val at = minOf(System.currentTimeMillis() + HALF_HOUR, midnight)
     context.getSystemService(AlarmManager::class.java)?.set(AlarmManager.RTC, at, pending)
+  }
+}
+
+/**
+ * What each day came to, kept on the phone for the Streak and 28 days widgets: only days when the
+ * app ran are known, and a day with nothing planned neither makes nor breaks a streak.
+ */
+object History {
+  private const val PREFS = "atlas_history"
+  private const val KEY = "days"
+
+  private fun read(context: Context): JSONObject = try {
+    JSONObject(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "{}") ?: "{}")
+  } catch (e: Exception) {
+    JSONObject()
+  }
+
+  fun record(context: Context, json: String?) {
+    if (json == null) {
+      context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply()
+      return
+    }
+    val today = try { JSONObject(json).optJSONObject("today") } catch (e: Exception) { null } ?: return
+    val day = today.optString("day")
+    if (day.isEmpty()) return
+    val all = read(context)
+    all.put(day, JSONObject().put("p", today.optInt("percent")).put("t", today.optInt("total")).put("e", today.optString("end")))
+    // 60 days are plenty.
+    val keys = all.keys().asSequence().sorted().toList()
+    keys.dropLast(60).forEach { all.remove(it) }
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, all.toString()).apply()
+  }
+
+  /** The day's percentage, or -1 when the app did not see that day. */
+  fun percent(context: Context, day: String): Int = read(context).optJSONObject(day)?.let { if (it.optInt("t") == 0) -1 else it.optInt("p") } ?: -1
+
+  /** Days wrapped up in a row, up to today (today counts once it is wrapped up). */
+  fun streak(context: Context): Int {
+    val all = read(context)
+    val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val cal = Calendar.getInstance()
+    var n = 0
+    for (i in 0 until 60) {
+      val entry = all.optJSONObject(fmt.format(cal.time))
+      val wrapped = entry != null && entry.optString("e").isNotEmpty()
+      when {
+        wrapped -> n++
+        // Today may still be under way; a day with nothing planned is neutral.
+        i == 0 -> {}
+        entry != null && entry.optInt("t") == 0 -> {}
+        else -> return n
+      }
+      cal.add(Calendar.DAY_OF_YEAR, -1)
+    }
+    return n
   }
 }
 
@@ -487,3 +803,21 @@ class DoneWidget : AtlasWidget()
 class ChronoWidget : AtlasWidget()
 
 class ProgressWidget : AtlasWidget()
+
+class AssistantWidget : AtlasWidget()
+
+class ResumeWidget : AtlasWidget()
+
+class WeekWidget : AtlasWidget()
+
+class WorkedWidget : AtlasWidget()
+
+class SyncWidget : AtlasWidget()
+
+class DueWidget : AtlasWidget()
+
+class StreakWidget : AtlasWidget()
+
+class MonthWidget : AtlasWidget()
+
+class ShortcutsWidget : AtlasWidget()

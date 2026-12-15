@@ -144,7 +144,7 @@ L'onglet **Minuteur** reprend celui du PC.
 
 ## Les widgets
 
-Cinq widgets pour l'écran d'accueil (ils suivent le thème du système, sombre ou clair, et marchent
+Quatorze widgets pour l'écran d'accueil (ils suivent le thème du système, sombre ou clair, et marchent
 sans le PC) :
 
 - **Terminé aujourd'hui** (2×2, 4×2, 4×4) : ce qui est fini, avec le temps travaillé. Rien de
@@ -155,6 +155,13 @@ sans le PC) :
 - **À faire maintenant** (2×2, 4×2) : la prochaine tâche, son intensité et un bouton **Démarrer**
   qui lance le chronomètre dessus. Il remplace « Prochaine tâche ».
 - **Liste du jour** (4×2, 4×4) : ta journée ; les tâches finies restent, cochées.
+
+Les utiles : **Mon assistant** (l'humeur de Pip), **À reprendre**, **Ma semaine** (barres),
+**Temps travaillé** (aujourd'hui et cette semaine), **Dernière synchro** (jaune après 24 h),
+**Prochaine échéance**. Et trois bonus : **Série**, **28 jours** (carte de chaleur) et **Raccourcis**
+(chrono, synchro, ouvrir l'appli). Série et 28 jours ne connaissent que les jours où l'appli a tourné
+sur ce téléphone ; un jour sans rien de prévu ne fait ni ne casse une série. Il n'y a pas de
+raccourci « idée » : l'appli n'a pas de capture d'idée.
 
 Un widget ne coche jamais une tâche : un appui ouvre l'appli, où terminer reste un geste volontaire.
 Pip est au repos sous 50 % de la journée, joyeux à partir de 50 %, endormi quand rien n'est prévu.

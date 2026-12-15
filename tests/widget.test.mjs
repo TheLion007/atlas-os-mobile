@@ -112,10 +112,31 @@ test("every widget is declared, with its provider file and its strings", () => {
   const root = new URL("../modules/atlas-widgets/android/src/main/", import.meta.url);
   const manifest = fs.readFileSync(new URL("AndroidManifest.xml", root), "utf8");
   const strings = ["values", "values-fr"].map((d) => fs.readFileSync(new URL(`res/${d}/atlas_widget_strings.xml`, root), "utf8"));
-  for (const name of ["next", "today", "done", "chrono", "progress"]) {
+  for (const name of ["next", "today", "done", "chrono", "progress", "assistant", "resume", "week", "worked", "sync", "due", "streak", "month", "shortcuts"]) {
     assert.ok(fs.existsSync(new URL(`res/xml/atlas_widget_${name}.xml`, root)), name);
     assert.match(manifest, new RegExp(`@xml/atlas_widget_${name}"`));
     for (const s of strings) assert.match(s, new RegExp(`name="atlas_widget_${name}_description"`));
   }
   assert.match(manifest, /ChronoReceiver/);
+});
+
+test("the week, the time worked, the next deadline and Pip's line", () => {
+  const b = dayBundle([blk("b", "10:00"), blk("c", "11:00")], [{ taskId: "a", title: "A", projectId: "p1", intensity: "medium", minutes: 60, worked: 50, at: "2026-12-15T09:00:00.000Z" }]);
+  b.items = [
+    { id: "r", kind: "reminder", title: "Rappel", day: "2026-12-15", time: null, projectId: null },
+    { id: "d", kind: "due", title: "Mise en ligne", day: "2026-12-18", time: null, projectId: "p1" },
+    { id: "h", kind: "due", title: "Secret", day: "2026-12-16", time: null, projectId: "locked" },
+  ];
+  const sessions = [{ day: "2026-12-14", minutes: 90 }, { day: "2026-12-15", minutes: 40 }, { day: "2026-12-07", minutes: 500 }];
+  const s = widgetSnapshot(b, NOW, "ok", "fr", { now: NOW, sessions, locked: ["locked"] });
+  assert.equal(s.week.days.length, 7);
+  assert.equal(s.week.days[0].day, "2026-12-14");
+  assert.deepEqual(s.week.days.map((d) => d.label).join(""), "LMMJVSD");
+  assert.ok(s.week.days[1].today);
+  // Monday's 90 min and Tuesday's 50 worked on the tasks (more than the 40 timed here).
+  assert.equal(s.week.workedMinutes, 140);
+  assert.equal(s.week.workedToday, "50 min");
+  assert.deepEqual([s.nextDue.title, s.nextDue.when, s.nextDue.project], ["Mise en ligne", "dans 3 j", "Projet"]);
+  assert.equal(s.pipLine, "Ça avance.");
+  assert.ok(!JSON.stringify(s).includes("Secret"));
 });

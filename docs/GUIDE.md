@@ -138,7 +138,7 @@ The **Timer** tab is the PC's.
 
 ## Widgets
 
-Five widgets for the home screen (they follow the system theme, dark or light, and work without the PC):
+Fourteen widgets for the home screen (they follow the system theme, dark or light, and work without the PC):
 
 - **Done today** (2×2, 4×2, 4×4): what is finished, with the time worked. Nothing finished: Pip at rest.
 - **Stopwatch** (2×1, 4×2): ▶ / ❚❚ and ■ without opening the app. The clock is Android’s own
@@ -147,6 +147,12 @@ Five widgets for the home screen (they follow the system theme, dark or light, a
 - **To do now** (2×2, 4×2): the next task, its intensity and a **Start** button that starts the
   stopwatch on it. It replaces “Next task”.
 - **Day list** (4×2, 4×4): your day; finished tasks stay, ticked.
+
+More, useful: **My assistant** (Pip’s mood), **To resume**, **My week** (bars), **Time worked**
+(today and this week), **Last sync** (amber after 24 h), **Next deadline**. And three extras:
+**Streak**, **28 days** (heat map) and **Shortcuts** (stopwatch, sync, open the app). Streak and
+28 days only know the days when the app ran on this phone; a day with nothing planned neither
+makes nor breaks a streak. There is no “idea” shortcut: the app has no idea capture.
 
 Widgets never tick a task: tapping one opens the app, where finishing stays a deliberate gesture.
 Pip shows at rest under 50 % of the day, joyful from 50 %, asleep when nothing is planned.

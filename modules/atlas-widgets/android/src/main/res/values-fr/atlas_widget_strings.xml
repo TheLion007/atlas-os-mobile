@@ -10,5 +10,23 @@
   <string name="atlas_widget_chrono_description">Lancer, mettre en pause, arrêter sans ouvrir l’appli.</string>
   <string name="atlas_widget_progress">Avancée du jour</string>
   <string name="atlas_widget_progress_description">Un anneau et le nombre de tâches faites.</string>
+  <string name="atlas_widget_assistant">Mon assistant</string>
+  <string name="atlas_widget_assistant_description">L’humeur de Pip suit ta journée.</string>
+  <string name="atlas_widget_resume">À reprendre</string>
+  <string name="atlas_widget_resume_description">Les tâches « Pas fini », avec ta note.</string>
+  <string name="atlas_widget_week">Ma semaine</string>
+  <string name="atlas_widget_week_description">Les sept jours en barres.</string>
+  <string name="atlas_widget_worked">Temps travaillé</string>
+  <string name="atlas_widget_worked_description">Aujourd’hui et cette semaine.</string>
+  <string name="atlas_widget_sync">Dernière synchro</string>
+  <string name="atlas_widget_sync_description">L’âge de la copie de ton plan.</string>
+  <string name="atlas_widget_due">Prochaine échéance</string>
+  <string name="atlas_widget_due_description">La date la plus proche, avec son projet.</string>
+  <string name="atlas_widget_streak">Série</string>
+  <string name="atlas_widget_streak_description">Jours bouclés d’affilée.</string>
+  <string name="atlas_widget_month">28 jours</string>
+  <string name="atlas_widget_month_description">Une petite carte de chaleur du mois.</string>
+  <string name="atlas_widget_shortcuts">Raccourcis</string>
+  <string name="atlas_widget_shortcuts_description">Chrono, synchro et appli en trois boutons.</string>
   <string name="atlas_widget_empty">Ouvre Atlas OS pour voir ton plan ici.</string>
 </resources>

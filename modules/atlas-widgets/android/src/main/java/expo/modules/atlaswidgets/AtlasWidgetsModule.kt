@@ -28,6 +28,15 @@ class AtlasWidgetsModule : Module() {
         "done" -> DoneWidget::class.java
         "chrono" -> ChronoWidget::class.java
         "progress" -> ProgressWidget::class.java
+        "assistant" -> AssistantWidget::class.java
+        "resume" -> ResumeWidget::class.java
+        "week" -> WeekWidget::class.java
+        "worked" -> WorkedWidget::class.java
+        "sync" -> SyncWidget::class.java
+        "due" -> DueWidget::class.java
+        "streak" -> StreakWidget::class.java
+        "month" -> MonthWidget::class.java
+        "shortcuts" -> ShortcutsWidget::class.java
         else -> NextWidget::class.java
       }
       AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, widget), null, null)

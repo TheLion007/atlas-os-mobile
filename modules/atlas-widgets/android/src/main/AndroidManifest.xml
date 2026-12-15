@@ -30,6 +30,60 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_progress" />
     </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.AssistantWidget" android:exported="false" android:label="@string/atlas_widget_assistant">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_assistant" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.ResumeWidget" android:exported="false" android:label="@string/atlas_widget_resume">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_resume" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.WeekWidget" android:exported="false" android:label="@string/atlas_widget_week">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_week" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.WorkedWidget" android:exported="false" android:label="@string/atlas_widget_worked">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_worked" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.SyncWidget" android:exported="false" android:label="@string/atlas_widget_sync">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_sync" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.DueWidget" android:exported="false" android:label="@string/atlas_widget_due">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_due" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.StreakWidget" android:exported="false" android:label="@string/atlas_widget_streak">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_streak" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.MonthWidget" android:exported="false" android:label="@string/atlas_widget_month">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_month" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.ShortcutsWidget" android:exported="false" android:label="@string/atlas_widget_shortcuts">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_shortcuts" />
+    </receiver>
     <receiver android:name="expo.modules.atlaswidgets.ChronoReceiver" android:exported="false" />
   </application>
 </manifest>

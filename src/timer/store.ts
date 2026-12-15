@@ -6,7 +6,7 @@ import { AppState } from "react-native";
 import { t } from "../i18n";
 import type { Pairing } from "../protocol/pairing";
 import { uploadSessions } from "../sync/upload";
-import { takeChronoSessions } from "../widget";
+import { refreshWidgetTime, takeChronoSessions } from "../widget";
 import { advance, importSessions, initialWork, markSent, nextAlert, type Work } from "./state";
 
 /** The Timer tab's state, kept in the app's private storage, with its notifications. */
@@ -17,8 +17,10 @@ export const ALERT_ID = "timer-alert";
 let state: { work: Work; loaded: boolean } = { work: initialWork(), loaded: false };
 const listeners = new Set<() => void>();
 const set = (work: Work) => {
+  const changed = work.sessions !== state.work.sessions;
   state = { work, loaded: true };
   listeners.forEach((l) => l());
+  if (changed) void refreshWidgetTime(work.sessions);
 };
 
 export function useWork(): { work: Work; loaded: boolean } {

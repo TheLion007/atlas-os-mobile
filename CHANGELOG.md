@@ -16,6 +16,8 @@
   app), *Day progress* (ring), *To do now* (replaces “Next task”, with a Start button) and *Day list*
   (finished tasks stay, ticked). Dark and light follow the system; Pip at rest, joyful or asleep;
   redrawn on each event and at least every 30 minutes. Locked projects are never in a widget.
+- Nine more widgets: *My assistant*, *To resume*, *My week*, *Time worked*, *Last sync*, *Next deadline*,
+  and the extras *Streak*, *28 days* and *Shortcuts*.
 
 ### Français
 
@@ -33,6 +35,8 @@
   avec un bouton Démarrer) et *Liste du jour* (les tâches finies restent, cochées). Sombre et clair
   suivent le système ; Pip au repos, joyeux ou endormi ; redessinés à chaque événement et au moins
   toutes les 30 minutes. Les projets verrouillés ne sont jamais dans un widget.
+- Neuf widgets de plus : *Mon assistant*, *À reprendre*, *Ma semaine*, *Temps travaillé*, *Dernière
+  synchro*, *Prochaine échéance*, et les bonus *Série*, *28 jours* et *Raccourcis*.
 
 ## 1.0.0 — 2026-12
 
