@@ -95,7 +95,12 @@ try {
   await waitCount(1, "after the sync the day still holds the same 5 tasks, nothing replaced the done one", 5);
 
   // "Not finished" on one of them: it stays in the day, to resume.
-  await tap(/(Not finished|Pas fini)$/);
+  await tap(/(Not finished|Pas fini)$/); // the row's button opens the task sheet
+  await sleep(1500);
+  // The sheet has its own "Not finished" button, drawn above the row: it is the last one on screen.
+  const sheetButton = nodes().filter((n) => /(Not finished|Pas fini)$/.test(n.text)).pop();
+  if (!sheetButton) throw new Error("the task sheet did not open");
+  shell(`input tap ${sheetButton.x} ${sheetButton.y}`);
   await sleep(1500);
   await tap(/^(Save|Enregistrer)$/);
   await find(/^(To resume|À reprendre)$/);
