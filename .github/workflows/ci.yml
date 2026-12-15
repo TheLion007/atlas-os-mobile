@@ -104,11 +104,14 @@ jobs:
       fail-fast: false
       matrix:
         api: [34, 36]
+        walk: [unfinished, validate]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: TheLion007/atlas-os
+          # Atlas OS 1.6.0 (Done from the phone) until it is merged: then back to main.
+          ref: feat/phone-done
           path: atlas-os
       - uses: actions/setup-node@v4
         with:
@@ -124,7 +127,8 @@ jobs:
           path: built
       - name: Re-sign the published and the built APKs with one throw-away key
         run: |
-          curl -sfLo v090.apk https://github.com/${{ github.repository }}/releases/download/v0.9.0/atlas-os-v0.9.0.apk
+          v="${{ matrix.walk == 'validate' && '1.0.0' || '0.9.0' }}"
+          curl -sfLo v090.apk https://github.com/${{ github.repository }}/releases/download/v$v/atlas-os-v$v.apk
           keytool -genkeypair -keystore throwaway.p12 -storetype PKCS12 -storepass throwaway -keypass throwaway \
             -alias t -keyalg RSA -keysize 2048 -validity 2 -dname "CN=throwaway"
           bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
@@ -143,10 +147,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: ATLAS_OS_DIR="$GITHUB_WORKSPACE/atlas-os" bash tools/emulator/real-pc.sh
+          script: WALK=${{ matrix.walk }} ATLAS_PHONE_CROWD=${{ matrix.walk == 'validate' && '1' || '0' }} ATLAS_OS_DIR="$GITHUB_WORKSPACE/atlas-os" bash tools/emulator/real-pc.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: real-pc-${{ matrix.api }}
+          name: real-pc-${{ matrix.walk }}-${{ matrix.api }}
           path: out
           retention-days: 7

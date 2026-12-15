@@ -1,0 +1,128 @@
+// The update from the published app (1.0.0) and the validation of tasks, on a real Android emulator
+// against Atlas OS's real phone server over a throw-away database with made-up data (atlas-os:
+// tests/api/phone-live.test.ts with ATLAS_PHONE_CROWD=1: six tasks of two hours, one day holds five).
+// Usage: node tools/emulator/validate.mjs <old.apk> <new.apk> <out>
+import fs from "node:fs";
+import { APP, adb, alive, find, launch, nodes, out, pair, restart, shell, sleep, tap, tapIfThere } from "./device.mjs";
+
+const [oldApk, newApk] = process.argv.slice(2);
+
+const pc = async (path) => {
+  const res = await fetch(`http://127.0.0.1:47614${path}`);
+  if (!res.ok) throw new Error(`control ${path}: ${res.status} ${await res.text()}`);
+  return res.json();
+};
+function check(ok, what) {
+  if (!ok) throw new Error(`failed: ${what}`);
+  console.log(`ok: ${what}`);
+}
+const airplane = async (on) => {
+  shell(`cmd connectivity airplane-mode ${on ? "enable" : "disable"}`);
+  await sleep(on ? 4000 : 20_000);
+};
+const screen = () => nodes().map((n) => n.text).filter(Boolean).join(" | ");
+const COUNT = /(\d+)\/(\d+) (?:done|faites)/;
+const count = () => {
+  const m = COUNT.exec(screen());
+  return m ? { done: Number(m[1]), total: Number(m[2]) } : null;
+};
+const unticked = () => nodes().filter((n) => /^(Mark .* as done|Terminer .*)$/.test(n.text) && !/, (done|terminée)$/.test(n.text));
+
+async function waitCount(done, what, total) {
+  for (let i = 0; i < 20; i++) {
+    const c = count();
+    if (c && c.done === done && (total === undefined || c.total === total)) return console.log(`ok: ${what} (${c.done}/${c.total})`);
+    await sleep(1000);
+  }
+  throw new Error(`failed: ${what}. Screen: ${screen()}`);
+}
+
+async function synced(expected, what) {
+  for (let i = 0; i < 6; i++) {
+    await restart();
+    for (let t = 0; t < 10; t++) {
+      await sleep(2000);
+      if (expected(await pc("/state"))) return console.log(`ok: ${what}`);
+    }
+  }
+  throw new Error(`failed: ${what}. PC: ${JSON.stringify(await pc("/state"))}. Screen: ${screen()}`);
+}
+
+try {
+  adb("logcat", "-b", "all", "-c");
+  // The published app first: pair and see the plan.
+  adb("install", oldApk);
+  launch();
+  const { code } = await pc("/offer");
+  await pair(code.replace("-", ""), async () => (await pc("/state")).phones === 1);
+  await restart();
+  await sleep(6000);
+  await tapIfThere(/^(Allow|Autoriser)$/);
+  await find(/^Fiches produits$/);
+  check(!/SECRET/i.test(screen()), "1.0.0 shows nothing of the locked project");
+  // Updated in place: still paired, same plan.
+  shell(`am force-stop ${APP}`);
+  adb("install", "-r", newApk);
+  await sleep(5000);
+  launch();
+  await sleep(6000);
+  await find(/^Fiches produits$/);
+  await alive("updated");
+  const start = count();
+  check(start && start.done === 0 && start.total === 5, `the day holds 5 tasks, none done (${JSON.stringify(start)})`);
+
+  // Done, offline: the row stays, ticked, and the ring counts it.
+  await airplane(true);
+  const first = (await find(/^(Mark .* as done|Terminer .*)$/));
+  shell(`input tap ${first.x} ${first.y}`);
+  await sleep(1500);
+  await alive("ticked-offline");
+  await waitCount(1, "one task done, the row stays", 5);
+  await find(/^(Done|Terminée)$/);
+  await find(/^(Task done|Tâche terminée)$/);
+  await restart();
+  await sleep(6000);
+  await waitCount(1, "still one done after a restart, offline", 5);
+  check((await pc("/state")).done.length === 0, "nothing reached the PC while offline");
+
+  // Back online: the PC closes the task and plans another, which must not take its place.
+  await airplane(false);
+  await synced((s) => s.done.length === 1 && s.statuses[s.ids[0]] === "done" || s.done.length === 1, "the PC receives Done and closes the task");
+  const state = await pc("/state");
+  check(Object.values(state.statuses).filter((s) => s === "done").length === 1, "exactly one task is done on the PC");
+  await restart();
+  await sleep(8000);
+  await alive("after-sync");
+  await waitCount(1, "after the sync the day still holds the same 5 tasks, nothing replaced the done one", 5);
+
+  // "Not finished" on one of them: it stays in the day, to resume.
+  const row = nodes().find((n) => /^(Devis peintre|Mise en ligne|Photos produits|Facture client|Reunion equipe)$/.test(n.text));
+  shell(`input tap ${row.x} ${row.y}`);
+  await sleep(1500);
+  await tap(/^(Not finished|Pas fini)$/);
+  await sleep(1500);
+  await tap(/^(Save|Enregistrer)$/);
+  await find(/^(To resume|À reprendre)$/);
+  await alive("to-resume");
+  await waitCount(1, "a task to resume is not counted as done", 5);
+
+  // Tick everything else: the day is wrapped up, not finished.
+  for (let i = 0; i < 6; i++) {
+    const next = unticked()[0];
+    if (!next) break;
+    shell(`input tap ${next.x} ${next.y}`);
+    await sleep(2500);
+  }
+  await find(/^(Day wrapped up\.|Journée bouclée\.)$/);
+  await alive("day-wrapped-up");
+  check(/to resume|à reprendre/i.test(screen()), "the task to resume is recalled under the summary");
+  await tap(/^(Give me more|J’en veux plus)$/);
+  await alive("give-me-more");
+  console.log("NO CRASH");
+} catch (e) {
+  console.log(String(e.message ?? e));
+  process.exitCode = 1;
+} finally {
+  fs.writeFileSync(`${out}/logcat.txt`, adb("logcat", "-d"));
+  fs.writeFileSync(`${out}/crash.txt`, adb("logcat", "-b", "crash", "-d"));
+}

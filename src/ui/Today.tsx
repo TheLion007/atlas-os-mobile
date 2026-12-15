@@ -131,7 +131,7 @@ function Header({ view, worked }: { view: DayView; worked: (r: DayRow) => number
     <>
       <View style={s.headRow}>
         <Title>{view.done === 0 ? t("dayStart") : t("dayProgress")}</Title>
-        <Mascot state={view.percent >= 50 ? "cheer" : "idle"} size={56} />
+        <Mascot state={view.percent >= 50 ? "cheer" : "idle"} size={56} once />
       </View>
       <View style={s.ringCard} accessible accessibilityLabel={t("a11yRing", { done: String(view.done), total: String(view.total), percent: String(view.percent) })}>
         <Ring percent={view.percent} />
@@ -158,7 +158,7 @@ function End({ view, bundle, today, onMore, canMore }: { view: DayView; bundle: 
   return (
     <View style={s.end}>
       <Glow size={118}>
-        <Mascot state={finished ? "cheer" : "idle"} size={118} />
+        <Mascot state={finished ? "cheer" : "idle"} size={118} once />
       </Glow>
       <Text accessibilityRole="header" style={s.endTitle}>{finished ? t("dayDone") : t("dayClosed")}</Text>
       <Text style={s.endBody}>{finished ? t("dayDoneBody", { n: String(view.done) }) : t("dayClosedBody", { done: String(view.done), left: String(resume.length) })}</Text>
