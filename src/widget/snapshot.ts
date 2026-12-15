@@ -85,8 +85,11 @@ export function widgetSnapshot(bundle: Bundle, syncedAt: number, status: SyncSta
   );
   const rows = view.rows.filter((r) => !(r.projectId && locked.has(r.projectId)));
   const counted = new Map(rows.map((r) => [r.taskId, r]));
-  const totalMinutes = [...counted.values()].reduce((n, r) => n + r.minutes, 0);
-  const doneMinutes = [...counted.values()].filter((r) => r.state === "done").reduce((n, r) => n + r.minutes, 0);
+  // A task cut in blocks counts once, with all its minutes.
+  const whole = new Map<string, number>();
+  for (const r of rows) whole.set(r.taskId, (whole.get(r.taskId) ?? 0) + r.minutes);
+  const totalMinutes = [...counted.values()].reduce((n, r) => n + (whole.get(r.taskId) ?? 0), 0);
+  const doneMinutes = [...counted.values()].filter((r) => r.state === "done").reduce((n, r) => n + (whole.get(r.taskId) ?? 0), 0);
   const doneCount = [...counted.values()].filter((r) => r.state === "done").length;
   const workedMinutes = rows.reduce((n, r) => n + r.worked, 0);
   const named = (id: string | null) => bundle.projects.find((p) => p.id === id);
