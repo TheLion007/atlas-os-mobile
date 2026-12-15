@@ -30,6 +30,9 @@ export interface DayView {
   done: number;
   total: number;
   percent: number;
+  /** Planned minutes of the day, and of what is done (a task cut in blocks counts once, whole). */
+  minutes: number;
+  doneMinutes: number;
   end: "finished" | "closed" | null;
 }
 
@@ -117,10 +120,13 @@ export function composeDay(bundle: Bundle, today: string, entries: readonly DayE
 
   const planned = [...(day?.blocks ?? [])].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
   const seen = new Set<string>();
+  // The blocks of one task (parts, a task cut by a free hour) stay together or go together: the room
+  // is judged on the whole task.
+  const whole = new Map<string, number>();
+  for (const b of planned) whole.set(b.taskId, (whole.get(b.taskId) ?? 0) + b.minutes);
   for (const b of planned) {
     if (rows.has(b.taskId)) continue;
-    // The blocks of one task (parts, a task cut by a free hour) stay together or go together.
-    if (!seen.has(b.taskId) && full && !hard(b, today) && used + b.minutes > capacity) {
+    if (!seen.has(b.taskId) && full && !hard(b, today) && used + (whole.get(b.taskId) ?? b.minutes) > capacity) {
       seen.add(`skip:${b.taskId}`);
       continue;
     }
@@ -139,18 +145,26 @@ export function composeDay(bundle: Bundle, today: string, entries: readonly DayE
   }
 
   const list = [...rows.values()].sort((a, b) => SLOT(a) - SLOT(b));
+  // A task counts once, with the minutes of all its blocks.
   const counted = new Map<string, DayRow>();
-  for (const r of list) if (!counted.has(r.taskId)) counted.set(r.taskId, r);
+  const sum = new Map<string, number>();
+  for (const r of list) {
+    if (!counted.has(r.taskId)) counted.set(r.taskId, r);
+    sum.set(r.taskId, (sum.get(r.taskId) ?? 0) + r.minutes);
+  }
   const counts = [...counted.values()];
   const done = counts.filter((r) => r.state === "done");
-  const minutes = counts.reduce((n, r) => n + r.minutes, 0);
+  const minutes = counts.reduce((n, r) => n + (sum.get(r.taskId) ?? r.minutes), 0);
+  const doneMinutes = done.reduce((n, r) => n + (sum.get(r.taskId) ?? r.minutes), 0);
   const todo = counts.filter((r) => r.state === "todo").length;
   const resumed = list.some((r) => r.state === "resume");
   return {
     rows: list,
     done: done.length,
     total: counts.length,
-    percent: minutes ? Math.round((done.reduce((n, r) => n + r.minutes, 0) * 100) / minutes) : 0,
+    percent: minutes ? Math.round((doneMinutes * 100) / minutes) : 0,
+    minutes,
+    doneMinutes,
     end: todo === 0 && (done.length > 0 || resumed) ? (resumed ? "closed" : "finished") : null,
   };
 }

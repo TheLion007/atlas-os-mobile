@@ -178,3 +178,21 @@ test("a done entry leaves only with the PC's proof, sealed and without the phone
   // Another PC's entries are not sent here.
   assert.equal((await sendAll(log.map((e) => ({ ...e, pcId: "other" })), ack)).count, 0);
 });
+
+// Review of #25: a task cut in blocks is judged and counted whole.
+test("a task cut in two blocks is counted once, whole, in the ring", () => {
+  const b = bundle([block("b", "10:00", { minutes: 30 }), block("b", "10:30", { minutes: 30, part: 2 })], [
+    { taskId: "a", title: "Tâche a", projectId: null, intensity: "medium", minutes: 60, worked: 60, at: "2026-12-15T09:00:00.000Z" },
+  ]);
+  const v = composeDay(b, TODAY, []);
+  assert.deepEqual([v.done, v.total, v.minutes, v.doneMinutes, v.percent], [1, 2, 120, 60, 50]);
+});
+
+test("a task cut in blocks does not get in when only its first block would fit", () => {
+  const b = bundle([block("b", "10:00", { minutes: 60 }), block("c", "11:00", { minutes: 120 }), block("c", "13:00", { minutes: 60, part: 2 }), block("d", "14:00", { minutes: 30 })], [
+    { taskId: "a", title: "Tâche a", projectId: null, intensity: "medium", minutes: 60, worked: 60, at: "2026-12-15T09:00:00.000Z" },
+  ]);
+  // Capacity 240: a (60) + b (60) leave 120; c is 180 whole and does not fit, d does.
+  const v = composeDay(b, TODAY, []);
+  assert.deepEqual([...new Set(v.rows.map((r) => r.taskId))], ["a", "b", "d"]);
+});
