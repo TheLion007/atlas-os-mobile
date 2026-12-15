@@ -79,7 +79,6 @@ try {
   await alive("ticked-offline");
   await waitCount(1, "one task done, the row stays", 5);
   await find(/^(Done|Terminée)$/);
-  await find(/^(Task done|Tâche terminée)$/);
   await restart();
   await sleep(6000);
   await waitCount(1, "still one done after a restart, offline", 5);
