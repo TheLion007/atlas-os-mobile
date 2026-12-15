@@ -109,7 +109,7 @@ export function pairingRequest(offer: PairingOffer, name: string, nonce: string)
 
 /** The signature headers of the two requests that hand something back to the PC. */
 function postHeaders(
-  what: "sessions" | "unfinished",
+  what: "sessions" | "unfinished" | "done",
   pairing: Pick<Pairing, "device" | "key">,
   timeMs: number,
   nonce: string,
@@ -128,6 +128,10 @@ export const sessionHeaders = (pairing: Pick<Pairing, "device" | "key">, timeMs:
 /** POST /phone/v1/unfinished. */
 export const unfinishedHeaders = (pairing: Pick<Pairing, "device" | "key">, timeMs: number, nonce: string) =>
   postHeaders("unfinished", pairing, timeMs, nonce);
+
+/** POST /phone/v1/done. */
+export const doneHeaders = (pairing: Pick<Pairing, "device" | "key">, timeMs: number, nonce: string) =>
+  postHeaders("done", pairing, timeMs, nonce);
 
 /** The signature headers of GET /phone/v1/hello ("is this my PC, and am I paired?"). */
 export function helloHeaders(
