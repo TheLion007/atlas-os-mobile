@@ -103,6 +103,9 @@ try {
   shell(`input tap ${sheetButton.x} ${sheetButton.y}`);
   await sleep(1500);
   await tap(/^(Save|Enregistrer)$/);
+  await sleep(1500);
+  // Saving leaves the task sheet open (the unfinished walk reads it there); close it to see the day.
+  await tap(/^(Close|Fermer)$/);
   await find(/^(To resume|À reprendre)$/);
   await alive("to-resume");
   await waitCount(1, "a task to resume is not counted as done", 5);
