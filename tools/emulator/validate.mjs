@@ -95,10 +95,7 @@ try {
   await waitCount(1, "after the sync the day still holds the same 5 tasks, nothing replaced the done one", 5);
 
   // "Not finished" on one of them: it stays in the day, to resume.
-  const row = nodes().find((n) => /^(Devis peintre|Mise en ligne|Photos produits|Facture client|Reunion equipe)$/.test(n.text));
-  shell(`input tap ${row.x} ${row.y}`);
-  await sleep(1500);
-  await tap(/^(Not finished|Pas fini)$/);
+  await tap(/(Not finished|Pas fini)$/);
   await sleep(1500);
   await tap(/^(Save|Enregistrer)$/);
   await find(/^(To resume|À reprendre)$/);
