@@ -102,6 +102,9 @@ export async function pair(code, paired) {
   await sleep(1500);
   // The PC knows when it is paired; the "paired" screen has a moving mascot (0.3.0 cannot hold it still).
   for (let i = 0; i < 3 && !(await paired()); i++) {
+    // A "not responding" dialog of the emulator's launcher would take the tap.
+    await tapIfThere(/^(Wait|Attendre)$/);
+    await sleep(1000);
     await tapIfThere(/^(Pair|Appairer)$/);
     await sleep(6000);
   }

@@ -2,6 +2,7 @@
 // against Atlas OS's real phone server over a throw-away database with made-up data (atlas-os:
 // tests/api/phone-live.test.ts with ATLAS_PHONE_CROWD=1: six tasks of two hours, one day holds five).
 // Usage: node tools/emulator/validate.mjs <old.apk> <new.apk> <out>
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { APP, adb, alive, find, launch, nodes, out, pair, restart, shell, sleep, tap, tapIfThere } from "./device.mjs";
 
@@ -46,6 +47,26 @@ async function synced(expected, what) {
     }
   }
   throw new Error(`failed: ${what}. PC: ${JSON.stringify(await pc("/state"))}. Screen: ${screen()}`);
+}
+
+/** The screen as raw pixels (RGBA after a short header). */
+function picture() {
+  const raw = execFileSync("adb", ["exec-out", "screencap"], { maxBuffer: 64 * 1024 * 1024 });
+  const [w, h] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  return { w, h, px: raw.subarray(raw.length - w * h * 4) };
+}
+
+/** The rectangle holding every pixel `hit` accepts, below the status bar; null when there is none. */
+function box({ w, h }, hit) {
+  let found = null;
+  for (let y = 160; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!hit((y * w + x) * 4, x, y)) continue;
+      found ??= { x1: x, y1: y, x2: x, y2: y };
+      found = { x1: Math.min(found.x1, x), y1: found.y1, x2: Math.max(found.x2, x), y2: y };
+    }
+  }
+  return found;
 }
 
 /** Every page of the home screen, from the first: what each one says, with a picture of it. */
@@ -184,13 +205,30 @@ try {
   const startBtn = nodes().find((n) => /^(Start|Démarrer)$/.test(n.desc));
   check(!!startBtn, "the stopwatch widget has its Start button");
   shell(`input tap ${startBtn.x} ${startBtn.y}`);
+  await sleep(3000);
+  // While it runs the screen is never idle, and uiautomator cannot read it: two pictures 4 s apart
+  // must differ, and only inside the stopwatch widget (the status bar left aside).
+  const first = picture();
+  await sleep(4000);
+  const second = picture();
+  await alive("stopwatch-running");
+  const moved = box(first, (i) => first.px.readUInt32LE(i) !== second.px.readUInt32LE(i));
+  const inside = (b) => b && Math.abs(b.x1 - startBtn.x) < 450 && Math.abs(b.x2 - startBtn.x) < 450 && Math.abs(b.y1 - startBtn.y) < 270 && Math.abs(b.y2 - startBtn.y) < 270;
+  check(inside(moved), `the widget's Chronometer counts by itself (what changed: ${JSON.stringify(moved)})`);
+  // Pause, found by its colour in that widget; the screen is then still and the time can be read.
+  const pause = box(second, (i, x, y) => {
+    const [r, g, bl] = [second.px[i], second.px[i + 1], second.px[i + 2]];
+    return bl > 180 && r < 120 && g < 130 && Math.abs(x - startBtn.x) < 450 && Math.abs(y - startBtn.y) < 270;
+  });
+  check(!!pause, "the running stopwatch shows its Pause button");
+  shell(`input tap ${(pause.x1 + pause.x2) >> 1} ${(pause.y1 + pause.y2) >> 1}`);
   await sleep(2500);
   const clock = () => /\b\d{2}:\d{2}\b/.exec(home())?.[0] ?? null;
   const t1 = clock();
-  await sleep(4000);
+  await sleep(3000);
   const t2 = clock();
-  await alive("stopwatch-running");
-  check(t1 !== null && t2 !== null && t1 !== t2, `the widget's Chronometer counts by itself (${t1} then ${t2})`);
+  await alive("stopwatch-paused");
+  check(t1 !== null && t1 >= "00:06" && t1 === t2, `paused, it keeps the time it counted (${t1} then ${t2})`);
   const stop = nodes().find((n) => /^(Stop|Arrêter)$/.test(n.desc));
   check(!!stop, "the stopwatch widget has its Stop button");
   shell(`input tap ${stop.x} ${stop.y}`);
