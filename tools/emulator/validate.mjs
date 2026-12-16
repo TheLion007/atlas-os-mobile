@@ -218,7 +218,7 @@ try {
   // Pause, found by its colour in that widget; the screen is then still and the time can be read.
   const pause = box(shotB, (i, x, y) => {
     const [r, g, bl] = [shotB.px[i], shotB.px[i + 1], shotB.px[i + 2]];
-    return bl > 180 && r < 120 && g < 130 && Math.abs(x - startBtn.x) < 450 && Math.abs(y - startBtn.y) < 270;
+    return bl > 180 && r < 120 && g < 130 && Math.abs(x - startBtn.x) < 350 && Math.abs(y - startBtn.y) < 150;
   });
   check(!!pause, "the running stopwatch shows its Pause button");
   shell(`input tap ${(pause.x1 + pause.x2) >> 1} ${(pause.y1 + pause.y2) >> 1}`);
