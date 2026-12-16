@@ -249,12 +249,30 @@ try {
   await tap(/^(Settings|Réglages)$/);
   await pin(/^(Add “To do now”|Ajouter « À faire maintenant »)$/, "next");
   await pin(/^(Add “Day list”|Ajouter « Liste du jour »)$/, "today");
+  await pin(/^(Add “My assistant”|Ajouter « Mon assistant »)$/, "assistant");
+  await pin(/^(Add “To resume”|Ajouter « À reprendre »)$/, "resume");
+  await pin(/^(Add “My week”|Ajouter « Ma semaine »)$/, "week");
+  await pin(/^(Add “Time worked”|Ajouter « Temps travaillé »)$/, "worked");
+  await pin(/^(Add “Last sync”|Ajouter « Dernière synchro »)$/, "sync");
+  await pin(/^(Add “Next deadline”|Ajouter « Prochaine échéance »)$/, "due");
+  await pin(/^(Add “Streak”|Ajouter « Série »)$/, "streak");
+  await pin(/^(Add “28 days”|Ajouter « 28 jours »)$/, "month");
+  await pin(/^(Add “Shortcuts”|Ajouter « Raccourcis »)$/, "shortcuts");
   const WIDGETS = [
     [/Done today, \d+\/\d+ done/, "Done today"],
     [/(^|\| )Ready( \||$)/, "Stopwatch"],
     [/Day progress, \d+\/\d+ done, \d+ %/, "Day progress"],
     [/To do now, \S/, "To do now"],
     [/Today, \d+\/\d+ done/, "Day list"],
+    [/My assistant, [^|]+, \d+\/\d+ done/, "My assistant"],
+    [/To resume, \d+/, "To resume"],
+    [/(^|\| )My week( \||$)/, "My week"],
+    [/Time worked, Today [^|]+, This week \S/, "Time worked"],
+    [/Last sync, (just now|\d+ (min|h|d) ago)/, "Last sync"],
+    [/Next deadline|No deadline/, "Next deadline"],
+    [/Streak, \d+ days in a row/, "Streak"],
+    [/(^|\| )28 days( \||$)/, "28 days"],
+    [/(^|\| )Sync( \||$)/, "Shortcuts"],
   ];
   const pages = await homePages("widgets-dark");
   console.log(`widgets: ${pages.join("\n--- next page\n")}`);
