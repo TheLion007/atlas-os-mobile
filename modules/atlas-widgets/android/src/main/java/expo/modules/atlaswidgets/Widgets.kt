@@ -16,6 +16,7 @@ import android.graphics.RectF
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.format.DateUtils
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
