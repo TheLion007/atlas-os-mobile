@@ -208,16 +208,16 @@ try {
   await sleep(3000);
   // While it runs the screen is never idle, and uiautomator cannot read it: two pictures 4 s apart
   // must differ, and only inside the stopwatch widget (the status bar left aside).
-  const first = picture();
+  const shotA = picture();
   await sleep(4000);
-  const second = picture();
+  const shotB = picture();
   await alive("stopwatch-running");
-  const moved = box(first, (i) => first.px.readUInt32LE(i) !== second.px.readUInt32LE(i));
+  const moved = box(shotA, (i) => shotA.px.readUInt32LE(i) !== shotB.px.readUInt32LE(i));
   const inside = (b) => b && Math.abs(b.x1 - startBtn.x) < 450 && Math.abs(b.x2 - startBtn.x) < 450 && Math.abs(b.y1 - startBtn.y) < 270 && Math.abs(b.y2 - startBtn.y) < 270;
   check(inside(moved), `the widget's Chronometer counts by itself (what changed: ${JSON.stringify(moved)})`);
   // Pause, found by its colour in that widget; the screen is then still and the time can be read.
-  const pause = box(second, (i, x, y) => {
-    const [r, g, bl] = [second.px[i], second.px[i + 1], second.px[i + 2]];
+  const pause = box(shotB, (i, x, y) => {
+    const [r, g, bl] = [shotB.px[i], shotB.px[i + 1], shotB.px[i + 2]];
     return bl > 180 && r < 120 && g < 130 && Math.abs(x - startBtn.x) < 450 && Math.abs(y - startBtn.y) < 270;
   });
   check(!!pause, "the running stopwatch shows its Pause button");
