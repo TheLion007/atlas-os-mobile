@@ -229,13 +229,13 @@ export const prune = (log: readonly DayEntry[], today: string, keepDays = 3): Da
 };
 
 /**
- * "J'en veux plus": the next task of the plan, the first block of the coming days, or else a task
+ * "J'en veux plus": the next task of the plan (today's left out for lack of room, then the coming days), or else a task
  * that did not fit, and not one already in the day.
  */
 export function nextTask(bundle: Bundle, today: string, view: DayView): Pick<DayRow, "taskId" | "title" | "projectId" | "start" | "minutes" | "intensity"> | null {
   const taken = new Set(view.rows.map((r) => r.taskId));
   for (const d of bundle.days)
-    if (d.day > today)
+    if (d.day >= today)
       for (const b of [...d.blocks].sort((a, c) => toMinutes(a.start) - toMinutes(c.start)))
         if (!taken.has(b.taskId))
           return { taskId: b.taskId, title: b.title, projectId: b.projectId, start: null, minutes: b.minutes, intensity: bundle.tasks?.[b.taskId]?.intensity ?? b.intensity ?? null };

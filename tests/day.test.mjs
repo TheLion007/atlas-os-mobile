@@ -196,3 +196,13 @@ test("a task cut in blocks does not get in when only its first block would fit",
   const v = composeDay(b, TODAY, []);
   assert.deepEqual([...new Set(v.rows.map((r) => r.taskId))], ["a", "b", "d"]);
 });
+
+// Seen on the emulator: the PC closes a task and plans another today. The phone keeps it out of the
+// day, so "J'en veux plus" is where it must come from.
+test("'J'en veux plus' offers what the PC has planned today in place of a finished task", () => {
+  const after = bundle([block("b", "10:00"), block("c", "11:00"), block("d", "12:00"), block("e", "13:00")], [
+    { taskId: "a", title: "Tâche a", projectId: null, intensity: "medium", minutes: 60, worked: 55, at: "2026-12-15T09:50:00.000Z" },
+  ]);
+  const v = composeDay(after, TODAY, []);
+  assert.deepEqual(nextTask(after, TODAY, v)?.taskId, "e");
+});
