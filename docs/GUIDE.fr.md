@@ -96,6 +96,23 @@ Avec Atlas OS 1.5.5 ou plus récent, Aujourd’hui, 28 jours et les widgets marq
 lourdes et légères (à partir d’Atlas OS 1.5.6, les moyennes aussi), et une tâche laissée « Pas fini »
 affiche **Reprise** avec sa note. Les notes des projets verrouillés ne sont jamais envoyées.
 
+### Terminé
+
+Dans **Aujourd'hui**, touche le cercle (ou **Terminé**) quand une tâche est faite. La ligne reste dans
+la liste, grisée, avec « Terminée » et le temps travaillé ; rien ne vient la remplacer et ses minutes
+comptent dans la journée. L'anneau montre les minutes prévues des tâches terminées sur les minutes
+prévues du jour, avec « 2/4 faites ». Une tâche laissée « Pas fini » reste dans la journée en « À
+reprendre » avec sa note et le temps restant : elle est dans le total, jamais comptée comme faite.
+Une validation peut être annulée pendant quelques secondes.
+
+Quand il ne reste plus rien à faire, Pip annonce **Journée terminée** (tout est fait) ou **Journée
+bouclée** (des tâches à reprendre, rappelées dessous). **J'en veux plus** prend la tâche suivante du
+plan.
+
+« Terminé » revient au PC à la synchro suivante (**Atlas OS 1.6.0 ou plus récent**). Avec un Atlas OS
+plus ancien, les boutons sont cachés et l'appli dit « Mets à jour Atlas OS » ; rien n'est perdu et
+rien ne plante.
+
 ### Pas fini
 
 Touche une tâche (Aujourd’hui ou 28 jours), puis **Pas fini** : écris où tu en es et la prochaine

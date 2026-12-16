@@ -12,7 +12,7 @@ export type { MascotState } from "./assets";
  * from Atlas OS's own code (see CLAUDE.md); the movement below follows the design's keyframes:
  * mascot-bob (idle), mascot-cheer (cheer), a slow breath (nap).
  */
-export function Mascot({ state, size }: { state: MascotState; size: number }) {
+export function Mascot({ state, size, once = false }: { state: MascotState; size: number; once?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
   // Pip holds still when Android is set to remove animations.
   const [still, setStill] = useState(false);
@@ -26,7 +26,9 @@ export function Mascot({ state, size }: { state: MascotState; size: number }) {
     if (state === "icon" || still) return;
     const [ms, easing] =
       state === "cheer" ? [1100, Easing.out(Easing.back(1.6))] : state === "nap" ? [3200, Easing.inOut(Easing.ease)] : [1700, Easing.inOut(Easing.ease)];
-    const loop = Animated.loop(
+    // `once`: a single reaction when the state changes, then Pip holds still (the day's header).
+    const wrap = (a: Animated.CompositeAnimation) => (once ? a : Animated.loop(a));
+    const loop = wrap(
       state === "cheer"
         ? Animated.sequence([
             Animated.timing(v, { toValue: 1, duration: ms * 0.3, easing, useNativeDriver: true }),

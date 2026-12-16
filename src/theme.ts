@@ -27,6 +27,10 @@ export const colors = {
   fg: "#e9ecf2",
   muted: "#a3a9b8",
   faint: "#7d8497",
+  /** Small texts on the cards: 5,2:1, where `faint` only reaches 4,4:1 (design, "Mesures"). */
+  small: "#8a91a3",
+  /** The empty checkbox outline: 3,3:1 on the card. */
+  outline: "#7d8497",
   accent: "#4f60e8",
   accentText: "#a3abf3",
   salmon: "#ff7a8a",

@@ -40,6 +40,23 @@ export interface BundleTask {
   sessions: [string, number][];
 }
 
+/**
+ * Atlas OS 1.6.0 and newer: a task finished today, on the PC or from a phone. The plan no longer
+ * holds it; this is what keeps it in the day. The list being there (even empty) is also how the app
+ * knows the PC can receive "Done".
+ */
+export interface BundleDone {
+  taskId: string;
+  title: string;
+  projectId: string | null;
+  intensity: Intensity;
+  /** Planned minutes, and the minutes timed on it today. */
+  minutes: number;
+  worked: number;
+  /** ISO, UTC. */
+  at: string;
+}
+
 export interface Day {
   day: string;
   capacity: number;
@@ -57,6 +74,8 @@ export interface Bundle {
   projects: { id: string; title: string; color: string }[];
   days: Day[];
   tasks?: Record<string, BundleTask>;
+  /** Tasks finished on `today`; absent from a PC older than 1.6.0. */
+  done?: BundleDone[];
   items: {
     id: string;
     kind: "due" | "reminder";
@@ -92,8 +111,20 @@ export function isBundle(v: unknown): v is Bundle {
           typeof t.since === "string" &&
           Array.isArray(t.sessions),
       ));
+  const doneOk =
+    v.done === undefined ||
+    all(
+      v.done,
+      (d) =>
+        typeof d.taskId === "string" &&
+        typeof d.title === "string" &&
+        typeof d.minutes === "number" &&
+        typeof d.worked === "number" &&
+        typeof d.at === "string",
+    );
   return (
     tasksOk &&
+    doneOk &&
     isRec(v.settings) &&
     (v.unscheduled === undefined ||
       all(v.unscheduled, (u) => typeof u.taskId === "string" && typeof u.title === "string" && typeof u.minutesLeft === "number")) &&
