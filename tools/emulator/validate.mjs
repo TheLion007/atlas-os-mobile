@@ -1,4 +1,4 @@
-// The update from the published app (1.0.0) and the validation of tasks, on a real Android emulator
+// The update from the published app (1.0.1) and the validation of tasks, on a real Android emulator
 // against Atlas OS's real phone server over a throw-away database with made-up data (atlas-os:
 // tests/api/phone-live.test.ts with ATLAS_PHONE_CROWD=1: six tasks of two hours, one day holds five).
 // Usage: node tools/emulator/validate.mjs <old.apk> <new.apk> <out>
@@ -48,6 +48,24 @@ async function synced(expected, what) {
   throw new Error(`failed: ${what}. PC: ${JSON.stringify(await pc("/state"))}. Screen: ${screen()}`);
 }
 
+/** Every page of the home screen, from the first: what each one says, with a picture of it. */
+async function homePages(label) {
+  shell("input keyevent KEYCODE_HOME");
+  await sleep(1500);
+  shell("input keyevent KEYCODE_HOME");
+  await sleep(2500);
+  const pages = [];
+  for (let i = 0; i < 10; i++) {
+    const text = screen();
+    if (pages.at(-1) === text) break;
+    pages.push(text);
+    await alive(`${label}-${i + 1}`);
+    shell("input swipe 950 1200 100 1200 300");
+    await sleep(2500);
+  }
+  return pages;
+}
+
 try {
   adb("logcat", "-b", "all", "-c");
   // The published app first: pair and see the plan.
@@ -59,7 +77,7 @@ try {
   await sleep(6000);
   await tapIfThere(/^(Allow|Autoriser)$/);
   await find(/^Fiches produits$/);
-  check(!/SECRET/i.test(screen()), "1.0.0 shows nothing of the locked project");
+  check(!/SECRET/i.test(screen()), "1.0.1 shows nothing of the locked project");
   // Updated in place: still paired, same plan.
   shell(`am force-stop ${APP}`);
   adb("install", "-r", newApk);
@@ -132,7 +150,8 @@ try {
   await tap(/^(Give me more|J’en veux plus)$/);
   await alive("give-me-more");
 
-  // Widgets: put three on the home screen from Settings, read them, run the stopwatch from one.
+  // Widgets, in the dark theme of the design: three first, to run the stopwatch from one.
+  shell("cmd uimode night yes");
   await restart();
   await sleep(6000);
   await tap(/^(Settings|Réglages)$/);
@@ -175,6 +194,29 @@ try {
   shell(`input tap ${stop.x} ${stop.y}`);
   await sleep(2000);
   await alive("stopwatch-stopped");
+
+  // Then the others, and every widget is read where it sits: its own words, never the locked project.
+  launch();
+  await sleep(3000);
+  await tap(/^(Settings|Réglages)$/);
+  await pin(/^(Add “To do now”|Ajouter « À faire maintenant »)$/, "next");
+  await pin(/^(Add “Day list”|Ajouter « Liste du jour »)$/, "today");
+  const WIDGETS = [
+    [/Done today, \d+\/\d+ done/, "Done today"],
+    [/(^|\| )Ready( \||$)/, "Stopwatch"],
+    [/Day progress, \d+\/\d+ done, \d+ %/, "Day progress"],
+    [/To do now, \S/, "To do now"],
+    [/Today, \d+\/\d+ done/, "Day list"],
+  ];
+  const pages = await homePages("widgets-dark");
+  console.log(`widgets: ${pages.join("\n--- next page\n")}`);
+  const all = pages.join(" | ");
+  for (const [words, name] of WIDGETS) check(words.test(all), `the ${name} widget shows its content`);
+  check(!/SECRET/i.test(all), "no widget shows anything of the locked project");
+  // Screenshots only: the same widgets in the light theme.
+  shell("cmd uimode night no");
+  await sleep(3000);
+  await homePages("widgets-light");
   console.log("NO CRASH");
 } catch (e) {
   console.log(String(e.message ?? e));
