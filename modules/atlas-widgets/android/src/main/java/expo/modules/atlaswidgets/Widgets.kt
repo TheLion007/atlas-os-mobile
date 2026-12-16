@@ -317,12 +317,25 @@ object Widgets {
 
   // ----- Stopwatch
 
-  private fun chronoView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+  private fun chronoView(context: Context, card: RemoteViews, day: Day, size: Size): RemoteViews {
     val texts = day.texts
     val state = Chrono.current(context)
     val compact = size.h < 100
-    views.setTextViewText(R.id.heading, texts.getString("chronoTitle"))
-    views.setViewVisibility(R.id.header, if (compact) View.GONE else View.VISIBLE)
+    // Under 4 cells wide, the time and both buttons do not fit side by side: it gets its own layout.
+    val narrow = state.state != "idle" && size.w < 250
+    val views = if (narrow) {
+      RemoteViews(context.packageName, R.layout.atlas_widget_chrono_narrow).also { own ->
+        open(context)?.let { own.setOnClickPendingIntent(R.id.root, it) }
+        own.setContentDescription(R.id.root, listOf(texts.getString("chronoTitle"), state.task).filter { it.isNotEmpty() }.joinToString(", "))
+      }
+    } else {
+      card.also {
+        it.setTextViewText(R.id.heading, texts.getString("chronoTitle"))
+        it.setViewVisibility(R.id.header, if (compact) View.GONE else View.VISIBLE)
+        it.setTextViewText(R.id.sub, if (state.task.isNotEmpty()) state.task else if (state.state == "idle") texts.getString("chronoIdle") else "")
+        it.setViewVisibility(R.id.side_buttons, View.VISIBLE)
+      }
+    }
     // The native Chronometer counts on its own: no refresh needed while it runs. Stopped or paused it
     // must not be used: each time the launcher redraws it, it would show the time since its base.
     if (state.state == "running") {
@@ -333,8 +346,6 @@ object Widgets {
       views.setTextViewText(R.id.big, DateUtils.formatElapsedTime(state.elapsed() / 1000))
       views.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_SP, 28f)
     }
-    views.setTextViewText(R.id.sub, if (state.task.isNotEmpty()) state.task else if (state.state == "idle") texts.getString("chronoIdle") else "")
-    views.setViewVisibility(R.id.side_buttons, View.VISIBLE)
     val running = state.state == "running"
     views.setTextViewText(R.id.side_a, if (running) "❚❚" else "▶")
     views.setContentDescription(R.id.side_a, texts.getString(if (running) "pause" else "startLabel"))
