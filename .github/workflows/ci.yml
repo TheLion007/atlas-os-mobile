@@ -111,7 +111,7 @@ jobs:
         with:
           repository: TheLion007/atlas-os
           # Atlas OS 1.6.0 (Done from the phone) until it is merged: then back to main.
-          ref: feat/phone-done
+          ref: main
           path: atlas-os
       - uses: actions/setup-node@v4
         with:

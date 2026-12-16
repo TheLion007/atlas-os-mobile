@@ -111,12 +111,21 @@ try {
   await waitCount(1, "a task to resume is not counted as done", 5);
 
   // Tick everything else: the day is wrapped up, not finished.
-  for (let i = 0; i < 6; i++) {
+  // Five tasks do not all fit on the screen: scroll down for the ones below before giving up, then
+  // come back up to the summary.
+  for (let i = 0, scrolls = 0; i < 8 && scrolls < 4; i++) {
     const next = unticked()[0];
-    if (!next) break;
+    if (!next) {
+      shell("input swipe 540 1700 540 800 300");
+      scrolls++;
+      await sleep(1200);
+      continue;
+    }
     shell(`input tap ${next.x} ${next.y}`);
     await sleep(2500);
   }
+  for (let i = 0; i < 4; i++) shell("input swipe 540 800 540 1700 200");
+  await sleep(1500);
   await find(/^(Day wrapped up\.|Journée bouclée\.)$/);
   await alive("day-wrapped-up");
   check(/to resume|à reprendre/i.test(screen()), "the task to resume is recalled under the summary");
