@@ -200,40 +200,47 @@ try {
   console.log(`home: ${home()}`);
   check(/Done today|Terminé aujourd’hui/.test(home()), "the Done today widget is on the home screen");
   check(/(\d+)\/(\d+) (done|faites)|\d+ %/.test(home()), "a widget shows the day's counter");
-  // The stopwatch runs without the app opening, and its clock moves by itself.
-  check(/(^|\| )00:00( \||$)/.test(home()), "the stopped stopwatch shows 00:00");
-  const startBtn = nodes().find((n) => /^(Start|Démarrer)$/.test(n.desc));
-  check(!!startBtn, "the stopwatch widget has its Start button");
-  shell(`input tap ${startBtn.x} ${startBtn.y}`);
-  await sleep(3000);
-  // While it runs the screen is never idle, and uiautomator cannot read it: two pictures 4 s apart
-  // must differ, and only inside the stopwatch widget (the status bar left aside).
-  const shotA = picture();
-  await sleep(4000);
-  const shotB = picture();
-  await alive("stopwatch-running");
-  const moved = box(shotA, (i) => shotA.px.readUInt32LE(i) !== shotB.px.readUInt32LE(i));
-  const inside = (b) => b && Math.abs(b.x1 - startBtn.x) < 450 && Math.abs(b.x2 - startBtn.x) < 450 && Math.abs(b.y1 - startBtn.y) < 270 && Math.abs(b.y2 - startBtn.y) < 270;
-  check(inside(moved), `the widget's Chronometer counts by itself (what changed: ${JSON.stringify(moved)})`);
-  // Pause, found by its colour in that widget; the screen is then still and the time can be read.
-  const pause = box(shotB, (i, x, y) => {
-    const [r, g, bl] = [shotB.px[i], shotB.px[i + 1], shotB.px[i + 2]];
-    return bl > 180 && r < 120 && g < 130 && Math.abs(x - startBtn.x) < 350 && Math.abs(y - startBtn.y) < 150;
-  });
-  check(!!pause, "the running stopwatch shows its Pause button");
-  shell(`input tap ${(pause.x1 + pause.x2) >> 1} ${(pause.y1 + pause.y2) >> 1}`);
-  await sleep(2500);
-  const clock = () => /\b\d{2}:\d{2}\b/.exec(home())?.[0] ?? null;
-  const t1 = clock();
-  await sleep(3000);
-  const t2 = clock();
-  await alive("stopwatch-paused");
-  check(t1 !== null && t1 >= "00:06" && t1 === t2, `paused, it keeps the time it counted (${t1} then ${t2})`);
-  const stop = nodes().find((n) => /^(Stop|Arrêter)$/.test(n.desc));
-  check(!!stop, "the stopwatch widget has its Stop button");
-  shell(`input tap ${stop.x} ${stop.y}`);
-  await sleep(2000);
-  await alive("stopwatch-stopped");
+  // A failure of the stopwatch is kept for the end, so that the other widgets are still pinned and read.
+  let stopwatch = null;
+  try {
+    // The stopwatch runs without the app opening, and its clock moves by itself.
+    check(/(^|\| )00:00( \||$)/.test(home()), "the stopped stopwatch shows 00:00");
+    const startBtn = nodes().find((n) => /^(Start|Démarrer)$/.test(n.desc));
+    check(!!startBtn, "the stopwatch widget has its Start button");
+    shell(`input tap ${startBtn.x} ${startBtn.y}`);
+    await sleep(3000);
+    // While it runs the screen is never idle, and uiautomator cannot read it: two pictures 4 s apart
+    // must differ, and only inside the stopwatch widget (the status bar left aside).
+    const shotA = picture();
+    await sleep(4000);
+    const shotB = picture();
+    await alive("stopwatch-running");
+    const moved = box(shotA, (i) => shotA.px.readUInt32LE(i) !== shotB.px.readUInt32LE(i));
+    const inside = (b) => b && Math.abs(b.x1 - startBtn.x) < 450 && Math.abs(b.x2 - startBtn.x) < 450 && Math.abs(b.y1 - startBtn.y) < 270 && Math.abs(b.y2 - startBtn.y) < 270;
+    check(inside(moved), `the widget's Chronometer counts by itself (what changed: ${JSON.stringify(moved)})`);
+    // Pause, found by its colour in that widget; the screen is then still and the time can be read.
+    const pause = box(shotB, (i, x, y) => {
+      const [r, g, bl] = [shotB.px[i], shotB.px[i + 1], shotB.px[i + 2]];
+      return bl > 180 && r < 120 && g < 130 && Math.abs(x - startBtn.x) < 350 && Math.abs(y - startBtn.y) < 150;
+    });
+    check(!!pause, "the running stopwatch shows its Pause button");
+    shell(`input tap ${(pause.x1 + pause.x2) >> 1} ${(pause.y1 + pause.y2) >> 1}`);
+    await sleep(2500);
+    const clock = () => /\b\d{2}:\d{2}\b/.exec(home())?.[0] ?? null;
+    const t1 = clock();
+    await sleep(3000);
+    const t2 = clock();
+    await alive("stopwatch-paused");
+    check(t1 !== null && t1 >= "00:06" && t1 === t2, `paused, it keeps the time it counted (${t1} then ${t2})`);
+    const stop = nodes().find((n) => /^(Stop|Arrêter)$/.test(n.desc));
+    check(!!stop, "the stopwatch widget has its Stop button");
+    shell(`input tap ${stop.x} ${stop.y}`);
+    await sleep(2000);
+    await alive("stopwatch-stopped");
+  } catch (e) {
+    stopwatch = e;
+    console.log(String(e.message ?? e));
+  }
 
   // Then the others, and every widget is read where it sits: its own words, never the locked project.
   launch();
@@ -257,6 +264,7 @@ try {
   shell("cmd uimode night no");
   await sleep(3000);
   await homePages("widgets-light");
+  if (stopwatch) throw stopwatch;
   console.log("NO CRASH");
 } catch (e) {
   console.log(String(e.message ?? e));
