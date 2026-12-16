@@ -56,7 +56,8 @@ async function homePages(label) {
   await sleep(2500);
   const pages = [];
   for (let i = 0; i < 10; i++) {
-    const text = screen();
+    // Text and description both: a button that shows "▶" says "Start" in its description.
+    const text = nodes().flatMap((n) => [n.text, n.desc === n.text ? "" : n.desc]).filter(Boolean).join(" | ");
     if (pages.at(-1) === text) break;
     pages.push(text);
     await alive(`${label}-${i + 1}`);
@@ -179,7 +180,8 @@ try {
   check(/Done today|Terminé aujourd’hui/.test(home()), "the Done today widget is on the home screen");
   check(/(\d+)\/(\d+) (done|faites)|\d+ %/.test(home()), "a widget shows the day's counter");
   // The stopwatch runs without the app opening, and its clock moves by itself.
-  const startBtn = nodes().find((n) => /^(Start|Démarrer)$/.test(n.text));
+  check(/(^|\| )00:00( \||$)/.test(home()), "the stopped stopwatch shows 00:00");
+  const startBtn = nodes().find((n) => /^(Start|Démarrer)$/.test(n.desc));
   check(!!startBtn, "the stopwatch widget has its Start button");
   shell(`input tap ${startBtn.x} ${startBtn.y}`);
   await sleep(2500);
@@ -189,7 +191,7 @@ try {
   const t2 = clock();
   await alive("stopwatch-running");
   check(t1 !== null && t2 !== null && t1 !== t2, `the widget's Chronometer counts by itself (${t1} then ${t2})`);
-  const stop = nodes().find((n) => /^(Stop|Arrêter)$/.test(n.text));
+  const stop = nodes().find((n) => /^(Stop|Arrêter)$/.test(n.desc));
   check(!!stop, "the stopwatch widget has its Stop button");
   shell(`input tap ${stop.x} ${stop.y}`);
   await sleep(2000);

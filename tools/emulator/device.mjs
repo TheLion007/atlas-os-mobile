@@ -19,7 +19,7 @@ export function nodes() {
     return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => {
       const attr = (a) => new RegExp(` ${a}="([^"]*)"`).exec(n)?.[1] ?? "";
       const [x1, y1, x2, y2] = attr("bounds").match(/\d+/g).map(Number);
-      return { text: attr("text") || attr("content-desc"), cls: attr("class"), x: (x1 + x2) >> 1, y: (y1 + y2) >> 1 };
+      return { text: attr("text") || attr("content-desc"), desc: attr("content-desc"), cls: attr("class"), x: (x1 + x2) >> 1, y: (y1 + y2) >> 1 };
     });
   } catch {
     return [];

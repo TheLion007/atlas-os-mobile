@@ -15,6 +15,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
@@ -321,10 +322,16 @@ object Widgets {
     val compact = size.h < 100
     views.setTextViewText(R.id.heading, texts.getString("chronoTitle"))
     views.setViewVisibility(R.id.header, if (compact) View.GONE else View.VISIBLE)
-    views.setViewVisibility(R.id.chrono, View.VISIBLE)
-    // The native Chronometer counts on its own: no refresh needed while it runs.
-    val base = SystemClock.elapsedRealtime() - state.elapsed()
-    views.setChronometer(R.id.chrono, base, null, state.state == "running")
+    // The native Chronometer counts on its own: no refresh needed while it runs. Stopped or paused it
+    // must not be used: each time the launcher redraws it, it would show the time since its base.
+    if (state.state == "running") {
+      views.setViewVisibility(R.id.chrono, View.VISIBLE)
+      views.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() - state.elapsed(), null, true)
+    } else {
+      views.setViewVisibility(R.id.big, View.VISIBLE)
+      views.setTextViewText(R.id.big, DateUtils.formatElapsedTime(state.elapsed() / 1000))
+      views.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_SP, 28f)
+    }
     views.setTextViewText(R.id.sub, if (state.task.isNotEmpty()) state.task else if (state.state == "idle") texts.getString("chronoIdle") else "")
     views.setViewVisibility(R.id.side_buttons, View.VISIBLE)
     val running = state.state == "running"
