@@ -56,6 +56,10 @@ async function run(): Promise<void> {
   await importWidgetSessions();
   // The last copy first: the plan is on screen before the network answers.
   await show();
+  // The widgets get the saved plan now, not once the network has answered (or not): after an update
+  // they hold the old format, and the PC may be off.
+  await loadDay();
+  await updateWidgets(state.copy, state.status, currentDayLog());
   set({ syncing: true });
   try {
     const once = () => syncOnce({
