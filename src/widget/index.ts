@@ -14,14 +14,15 @@ interface Native {
 
 const native = requireOptionalNativeModule<Native>("AtlasWidgets");
 
-let last: { copy: Copy | null; status: SyncStatus | null } = { copy: null, status: null };
+type Timed = { day: string; minutes: number }[];
+let last: { copy: Copy | null; status: SyncStatus | null; entries: readonly DayEntry[]; sessions: Timed } = { copy: null, status: null, entries: [], sessions: [] };
 
 /**
  * Hands the widgets the plan on screen and the day as "Today" shows it; null when there is none
  * (not paired). Never throws.
  */
-export async function updateWidgets(copy: Copy | null, status: SyncStatus | null, entries: readonly DayEntry[] = []): Promise<void> {
-  last = { copy, status };
+export async function updateWidgets(copy: Copy | null, status: SyncStatus | null, entries: readonly DayEntry[] = last.entries, sessions: Timed = last.sessions): Promise<void> {
+  last = { copy, status, entries, sessions };
   try {
     await native?.update(
       copy ? JSON.stringify(widgetSnapshot(copy.bundle, copy.syncedAt, status, phoneLanguage(), { entries })) : null,
@@ -33,6 +34,9 @@ export async function updateWidgets(copy: Copy | null, status: SyncStatus | null
 
 /** A task was ticked or taken back: the widgets show it at once, not at the next sync. */
 export const refreshWidgets = (entries: readonly DayEntry[]): Promise<void> => updateWidgets(last.copy, last.status, entries);
+
+/** Work was timed in the app: the week's total in the widgets follows. */
+export const refreshWidgetTime = (sessions: Timed): Promise<void> => updateWidgets(last.copy, last.status, last.entries, sessions);
 
 export interface ChronoSession {
   startedAt: number;
@@ -53,5 +57,5 @@ export async function takeChronoSessions(): Promise<ChronoSession[]> {
 }
 
 export const canPinWidgets = (): boolean => native?.canPin() ?? false;
-export type WidgetKind = "next" | "today" | "done" | "chrono" | "progress";
+export type WidgetKind = "next" | "today" | "done" | "chrono" | "progress" | "assistant" | "resume" | "week" | "worked" | "sync" | "due" | "streak" | "month" | "shortcuts";
 export const pinWidget = (kind: WidgetKind): void => void native?.pin(kind).catch(() => {});

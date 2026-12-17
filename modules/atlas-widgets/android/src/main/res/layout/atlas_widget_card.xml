@@ -21,8 +21,10 @@
       <LinearLayout android:id="@+id/side_buttons" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone">
         <TextView android:id="@+id/side_a" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/widget_on_accent" android:background="@drawable/atlas_widget_btn_fill" android:layout_marginLeft="8dp" />
         <TextView android:id="@+id/side_b" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/atlas_fg" android:background="@drawable/atlas_widget_btn_outline" android:layout_marginLeft="8dp" />
+        <TextView android:id="@+id/side_c" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/atlas_fg" android:background="@drawable/atlas_widget_btn_outline" android:layout_marginLeft="8dp" android:visibility="gone" />
       </LinearLayout>
     </LinearLayout>
+    <ImageView android:id="@+id/chart" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" android:visibility="gone" android:layout_marginTop="4dp" />
     <LinearLayout android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:layout_marginTop="4dp" />
     <LinearLayout android:id="@+id/bottom_buttons" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone">
       <TextView android:id="@+id/bottom_a" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/widget_on_accent" android:background="@drawable/atlas_widget_btn_fill" />

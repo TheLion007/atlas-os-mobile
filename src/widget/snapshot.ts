@@ -34,6 +34,32 @@ const TEXTS = {
     updateAtlas: "Mets à jour Atlas OS",
     dayDone: "Journée terminée",
     dayClosed: "Journée bouclée",
+    assistantTitle: "Mon assistant",
+    lineNothing: "Rien de prévu : sieste.",
+    lineStart: "C’est parti.",
+    lineGoing: "Ça avance.",
+    lineGood: "Bien joué !",
+    weekTitle: "Ma semaine",
+    workedTitle: "Temps travaillé",
+    workedToday: "Aujourd’hui",
+    workedWeek: "Cette semaine",
+    syncTitle: "Dernière synchro",
+    syncOld: "Copie ancienne : ouvre l’appli près de ton PC.",
+    agoNow: "à l’instant",
+    agoMin: "il y a {n} min",
+    agoHour: "il y a {n} h",
+    agoDay: "il y a {n} j",
+    dueTitle: "Prochaine échéance",
+    dueNone: "Aucune échéance",
+    dueToday: "aujourd’hui",
+    dueTomorrow: "demain",
+    dueIn: "dans {n} j",
+    streakTitle: "Série",
+    streakDays: "{n} j d’affilée",
+    monthTitle: "28 jours",
+    shortcutsTitle: "Raccourcis",
+    sync: "Synchro",
+    openApp: "Ouvrir",
   },
   en: {
     today: "Today",
@@ -61,6 +87,32 @@ const TEXTS = {
     updateAtlas: "Update Atlas OS",
     dayDone: "Day finished",
     dayClosed: "Day wrapped up",
+    assistantTitle: "My assistant",
+    lineNothing: "Nothing planned: nap time.",
+    lineStart: "Let’s go.",
+    lineGoing: "Making progress.",
+    lineGood: "Well done!",
+    weekTitle: "My week",
+    workedTitle: "Time worked",
+    workedToday: "Today",
+    workedWeek: "This week",
+    syncTitle: "Last sync",
+    syncOld: "Old copy: open the app near your PC.",
+    agoNow: "just now",
+    agoMin: "{n} min ago",
+    agoHour: "{n} h ago",
+    agoDay: "{n} d ago",
+    dueTitle: "Next deadline",
+    dueNone: "No deadline",
+    dueToday: "today",
+    dueTomorrow: "tomorrow",
+    dueIn: "in {n} d",
+    streakTitle: "Streak",
+    streakDays: "{n} days in a row",
+    monthTitle: "28 days",
+    shortcutsTitle: "Shortcuts",
+    sync: "Sync",
+    openApp: "Open",
   },
 };
 
@@ -70,7 +122,18 @@ export interface WidgetExtra {
   now?: number;
   /** Projects that must never appear in a widget, nor in its counter or times. The PC already leaves them out; this is a second lock. */
   locked?: readonly string[];
+  /** Pieces of work timed on this phone: the week's total. */
+  sessions?: readonly { day: string; minutes: number }[];
 }
+
+const addDays = (day: string, n: number): string => {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return dayKey(d);
+};
+/** The Monday of the week of `day`. */
+const monday = (day: string): string => addDays(day, -((new Date(`${day}T12:00:00`).getDay() + 6) % 7));
+const DAYS = { fr: ["D", "L", "M", "M", "J", "V", "S"], en: ["S", "M", "T", "W", "T", "F", "S"] };
 
 const LEVEL = { light: 1, medium: 2, heavy: 3 } as const;
 
@@ -125,10 +188,53 @@ export function widgetSnapshot(bundle: Bundle, syncedAt: number, status: SyncSta
       color: named(r.projectId)?.color ?? "",
     })),
   };
+  const week = monday(today);
+  const weekEnd = addDays(week, 6);
+  const sessions = (extra.sessions ?? []).filter((x) => x.day >= week && x.day <= weekEnd);
+  const sessionsToday = sessions.filter((x) => x.day === today).reduce((n, x) => n + x.minutes, 0);
+  const weekMinutes = sessions.reduce((n, x) => n + x.minutes, 0) + Math.max(0, workedMinutes - sessionsToday);
+  const due = bundle.items
+    .filter((i) => i.kind === "due" && i.day >= today && !(i.projectId && locked.has(i.projectId)))
+    .sort((a, b) => a.day.localeCompare(b.day))[0];
+  const gap = due ? Math.round((new Date(`${due.day}T12:00:00`).getTime() - new Date(`${today}T12:00:00`).getTime()) / 86_400_000) : 0;
+  const nothing = counted.size === 0;
+  const line = nothing
+    ? texts.lineNothing
+    : todayView.end === "finished"
+      ? texts.dayDone
+      : todayView.end === "closed"
+        ? texts.dayClosed
+        : doneCount === 0
+          ? texts.lineStart
+          : todayView.percent >= 50
+            ? texts.lineGood
+            : texts.lineGoing;
   return {
     texts,
     syncedAt,
     locked: [...locked],
+    pipLine: line,
+    week: {
+      workedMinutes: weekMinutes,
+      workedText: duration(weekMinutes),
+      workedToday: duration(Math.max(workedMinutes, sessionsToday)),
+      days: Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(week, i);
+        const d = bundle.days.find((x) => x.day === day);
+        const planned = (d?.blocks ?? []).filter((b) => !(b.projectId && locked.has(b.projectId))).reduce((n, b) => n + b.minutes, 0);
+        return { day, label: DAYS[lang][new Date(`${day}T12:00:00`).getDay()]!, planned: day === today ? totalMinutes : planned, done: day === today ? doneMinutes : 0, today: day === today };
+      }),
+    },
+    nextDue: due
+      ? {
+          title: due.title,
+          day: due.day,
+          when: gap <= 0 ? texts.dueToday : gap === 1 ? texts.dueTomorrow : texts.dueIn.replace("{n}", String(gap)),
+          date: longDate(due.day, lang),
+          project: named(due.projectId)?.title ?? "",
+          color: named(due.projectId)?.color ?? "",
+        }
+      : null,
     today: todayView,
     offline: status === "unreachable" || status === "no_wifi" ? texts[status] : "",
     days: bundle.days.map((raw) => {

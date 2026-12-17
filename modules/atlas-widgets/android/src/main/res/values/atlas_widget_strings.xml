@@ -10,5 +10,23 @@
   <string name="atlas_widget_chrono_description">Start, pause and stop without opening the app.</string>
   <string name="atlas_widget_progress">Day progress</string>
   <string name="atlas_widget_progress_description">A ring and how many tasks are done.</string>
+  <string name="atlas_widget_assistant">My assistant</string>
+  <string name="atlas_widget_assistant_description">Pip’s mood follows the day.</string>
+  <string name="atlas_widget_resume">To resume</string>
+  <string name="atlas_widget_resume_description">The tasks left unfinished, with your note.</string>
+  <string name="atlas_widget_week">My week</string>
+  <string name="atlas_widget_week_description">The seven days in bars.</string>
+  <string name="atlas_widget_worked">Time worked</string>
+  <string name="atlas_widget_worked_description">Today and this week.</string>
+  <string name="atlas_widget_sync">Last sync</string>
+  <string name="atlas_widget_sync_description">How old the copy of your plan is.</string>
+  <string name="atlas_widget_due">Next deadline</string>
+  <string name="atlas_widget_due_description">The nearest date, with its project.</string>
+  <string name="atlas_widget_streak">Streak</string>
+  <string name="atlas_widget_streak_description">Days wrapped up in a row.</string>
+  <string name="atlas_widget_month">28 days</string>
+  <string name="atlas_widget_month_description">A small heat map of the month.</string>
+  <string name="atlas_widget_shortcuts">Shortcuts</string>
+  <string name="atlas_widget_shortcuts_description">Stopwatch, sync and the app in three buttons.</string>
   <string name="atlas_widget_empty">Open Atlas OS to see your plan here.</string>
 </resources>
