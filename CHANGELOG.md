@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.1.0 — 2026-12
+
+### English
+
+- **Widgets**: *Done today*, *Stopwatch* (native Chronometer, start/pause/stop without opening the
+  app), *Day progress* (ring), *To do now* (replaces “Next task”, with a Start button) and *Day list*
+  (finished tasks stay, ticked). Dark and light follow the system; Pip at rest, joyful or asleep;
+  redrawn on each event and at least every 30 minutes. Locked projects are never in a widget.
+- Nine more widgets: *My assistant*, *To resume*, *My week*, *Time worked*, *Last sync*, *Next deadline*,
+  and the extras *Streak*, *28 days* and *Shortcuts*.
+- Known limits: the Shortcuts widget has no “idea” button yet, and its Sync button opens the app (which
+  syncs on opening). Streak and 28 days only know the days the app ran. What the Stopwatch widget times
+  joins the history the next time the app opens.
+- Needs no new Atlas OS: it works with the same Atlas OS 1.6.0 as phone 1.0.1.
+
+### Français
+
+- **Widgets** : *Terminé aujourd'hui*, *Chronomètre* (Chronometer natif, démarrer/pause/arrêter sans
+  ouvrir l'appli), *Avancée du jour* (anneau), *À faire maintenant* (remplace « Prochaine tâche »,
+  avec un bouton Démarrer) et *Liste du jour* (les tâches finies restent, cochées). Sombre et clair
+  suivent le système ; Pip au repos, joyeux ou endormi ; redessinés à chaque événement et au moins
+  toutes les 30 minutes. Les projets verrouillés ne sont jamais dans un widget.
+- Neuf widgets de plus : *Mon assistant*, *À reprendre*, *Ma semaine*, *Temps travaillé*, *Dernière
+  synchro*, *Prochaine échéance*, et les bonus *Série*, *28 jours* et *Raccourcis*.
+- Limites connues : le widget Raccourcis n'a pas encore de bouton « idée », et son bouton Synchro ouvre
+  l'appli (qui se synchronise à l'ouverture). Série et 28 jours ne connaissent que les jours où l'appli a
+  tourné. Ce que le widget Chronomètre mesure rejoint l'historique à la prochaine ouverture de l'appli.
+- Aucun nouvel Atlas OS requis : même Atlas OS 1.6.0 que le téléphone 1.0.1.
+
 ## 1.0.1 — 2026-12
 
 ### English
@@ -12,12 +41,6 @@
 - Intensity bars on every task row. Touch targets of 48 dp, small texts at #8a91a3, screen-reader
   announcements, “reduced motion” respected.
 - With an older Atlas OS the new buttons are hidden and the app says “Update Atlas OS”.
-- **Widgets**: *Done today*, *Stopwatch* (native Chronometer, start/pause/stop without opening the
-  app), *Day progress* (ring), *To do now* (replaces “Next task”, with a Start button) and *Day list*
-  (finished tasks stay, ticked). Dark and light follow the system; Pip at rest, joyful or asleep;
-  redrawn on each event and at least every 30 minutes. Locked projects are never in a widget.
-- Nine more widgets: *My assistant*, *To resume*, *My week*, *Time worked*, *Last sync*, *Next deadline*,
-  and the extras *Streak*, *28 days* and *Shortcuts*.
 
 ### Français
 
@@ -30,13 +53,6 @@
 - Barres d'intensité sur chaque ligne. Zones tactiles de 48 dp, petits textes en #8a91a3, textes
   annoncés au lecteur d'écran, « mouvement réduit » respecté.
 - Avec un Atlas OS plus ancien, les nouveaux boutons sont cachés et l'appli dit « Mets à jour Atlas OS ».
-- **Widgets** : *Terminé aujourd'hui*, *Chronomètre* (Chronometer natif, démarrer/pause/arrêter sans
-  ouvrir l'appli), *Avancée du jour* (anneau), *À faire maintenant* (remplace « Prochaine tâche »,
-  avec un bouton Démarrer) et *Liste du jour* (les tâches finies restent, cochées). Sombre et clair
-  suivent le système ; Pip au repos, joyeux ou endormi ; redessinés à chaque événement et au moins
-  toutes les 30 minutes. Les projets verrouillés ne sont jamais dans un widget.
-- Neuf widgets de plus : *Mon assistant*, *À reprendre*, *Ma semaine*, *Temps travaillé*, *Dernière
-  synchro*, *Prochaine échéance*, et les bonus *Série*, *28 jours* et *Raccourcis*.
 
 ## 1.0.0 — 2026-12
 
