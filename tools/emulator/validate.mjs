@@ -178,7 +178,8 @@ try {
   await sleep(6000);
   await tap(/^(Settings|Réglages)$/);
   const pin = async (label, name) => {
-    for (let i = 0; i < 6 && !nodes().some((n) => label.test(n.text)); i++) {
+    // Clear of the tab bar at the bottom, or the tap changes tab.
+    for (let i = 0; i < 10 && !nodes().some((n) => label.test(n.text) && n.y < 2050); i++) {
       shell("input swipe 540 1700 540 700 300");
       await sleep(700);
     }

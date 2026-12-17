@@ -338,10 +338,13 @@ object Widgets {
     }
     // The native Chronometer counts on its own: no refresh needed while it runs. Stopped or paused it
     // must not be used: each time the launcher redraws it, it would show the time since its base.
+    // The launcher reuses the views it has: the one not wanted is hidden, not only left out.
     if (state.state == "running") {
+      views.setViewVisibility(R.id.big, View.GONE)
       views.setViewVisibility(R.id.chrono, View.VISIBLE)
       views.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() - state.elapsed(), null, true)
     } else {
+      views.setViewVisibility(R.id.chrono, View.GONE)
       views.setViewVisibility(R.id.big, View.VISIBLE)
       views.setTextViewText(R.id.big, DateUtils.formatElapsedTime(state.elapsed() / 1000))
       views.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_SP, 28f)
