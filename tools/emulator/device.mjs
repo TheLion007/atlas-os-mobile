@@ -19,7 +19,7 @@ export function nodes() {
     return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => {
       const attr = (a) => new RegExp(` ${a}="([^"]*)"`).exec(n)?.[1] ?? "";
       const [x1, y1, x2, y2] = attr("bounds").match(/\d+/g).map(Number);
-      return { text: attr("text") || attr("content-desc"), cls: attr("class"), x: (x1 + x2) >> 1, y: (y1 + y2) >> 1 };
+      return { text: attr("text") || attr("content-desc"), desc: attr("content-desc"), cls: attr("class"), x: (x1 + x2) >> 1, y: (y1 + y2) >> 1 };
     });
   } catch {
     return [];
@@ -79,6 +79,9 @@ export async function pair(code, paired) {
   await sleep(5000);
   // Straight to the manual screen: the welcome screen's mascot moves, which hides it from uiautomator.
   shell(`am start -W -a android.intent.action.VIEW -d atlasosmobile://manual ${APP}`);
+  // The welcome screen may still be there (the link was not taken): go in by its button.
+  await tapIfThere(/^(Wait|Attendre)$/);
+  await tapIfThere(/^(Enter the code by hand|Saisir le code à la main)$/);
   await find(/Backup code|Code de secours/i, 90);
   const inputs = () => nodes().filter((n) => n.cls === "android.widget.EditText");
   for (const [i, value] of ["10.0.2.2", code.slice(0, 4), code.slice(-4)].entries()) {
@@ -102,6 +105,9 @@ export async function pair(code, paired) {
   await sleep(1500);
   // The PC knows when it is paired; the "paired" screen has a moving mascot (0.3.0 cannot hold it still).
   for (let i = 0; i < 3 && !(await paired()); i++) {
+    // A "not responding" dialog of the emulator's launcher would take the tap.
+    await tapIfThere(/^(Wait|Attendre)$/);
+    await sleep(1000);
     await tapIfThere(/^(Pair|Appairer)$/);
     await sleep(6000);
   }

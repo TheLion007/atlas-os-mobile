@@ -1,7 +1,8 @@
-// The update from the published app (1.0.0) and the validation of tasks, on a real Android emulator
+// The update from the published app (1.0.1) and the validation of tasks, on a real Android emulator
 // against Atlas OS's real phone server over a throw-away database with made-up data (atlas-os:
 // tests/api/phone-live.test.ts with ATLAS_PHONE_CROWD=1: six tasks of two hours, one day holds five).
 // Usage: node tools/emulator/validate.mjs <old.apk> <new.apk> <out>
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { APP, adb, alive, find, launch, nodes, out, pair, restart, shell, sleep, tap, tapIfThere } from "./device.mjs";
 
@@ -48,6 +49,45 @@ async function synced(expected, what) {
   throw new Error(`failed: ${what}. PC: ${JSON.stringify(await pc("/state"))}. Screen: ${screen()}`);
 }
 
+/** The screen as raw pixels (RGBA after a short header). */
+function picture() {
+  const raw = execFileSync("adb", ["exec-out", "screencap"], { maxBuffer: 64 * 1024 * 1024 });
+  const [w, h] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  return { w, h, px: raw.subarray(raw.length - w * h * 4) };
+}
+
+/** The rectangle holding every pixel `hit` accepts, below the status bar; null when there is none. */
+function box({ w, h }, hit) {
+  let found = null;
+  for (let y = 160; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!hit((y * w + x) * 4, x, y)) continue;
+      found ??= { x1: x, y1: y, x2: x, y2: y };
+      found = { x1: Math.min(found.x1, x), y1: found.y1, x2: Math.max(found.x2, x), y2: y };
+    }
+  }
+  return found;
+}
+
+/** Every page of the home screen, from the first: what each one says, with a picture of it. */
+async function homePages(label) {
+  shell("input keyevent KEYCODE_HOME");
+  await sleep(1500);
+  shell("input keyevent KEYCODE_HOME");
+  await sleep(2500);
+  const pages = [];
+  for (let i = 0; i < 10; i++) {
+    // Text and description both: a button that shows "▶" says "Start" in its description.
+    const text = nodes().flatMap((n) => [n.text, n.desc === n.text ? "" : n.desc]).filter(Boolean).join(" | ");
+    if (pages.at(-1) === text) break;
+    pages.push(text);
+    await alive(`${label}-${i + 1}`);
+    shell("input swipe 950 1200 100 1200 300");
+    await sleep(2500);
+  }
+  return pages;
+}
+
 try {
   adb("logcat", "-b", "all", "-c");
   // The published app first: pair and see the plan.
@@ -59,7 +99,7 @@ try {
   await sleep(6000);
   await tapIfThere(/^(Allow|Autoriser)$/);
   await find(/^Fiches produits$/);
-  check(!/SECRET/i.test(screen()), "1.0.0 shows nothing of the locked project");
+  check(!/SECRET/i.test(screen()), "1.0.1 shows nothing of the locked project");
   // Updated in place: still paired, same plan.
   shell(`am force-stop ${APP}`);
   adb("install", "-r", newApk);
@@ -131,6 +171,101 @@ try {
   check(/to resume|à reprendre/i.test(screen()), "the task to resume is recalled under the summary");
   await tap(/^(Give me more|J’en veux plus)$/);
   await alive("give-me-more");
+
+  // Widgets, in the dark theme of the design: three first, to run the stopwatch from one.
+  shell("cmd uimode night yes");
+  await restart();
+  await sleep(6000);
+  await tap(/^(Settings|Réglages)$/);
+  const pin = async (label, name) => {
+    // Clear of the tab bar at the bottom, or the tap changes tab.
+    for (let i = 0; i < 10 && !nodes().some((n) => label.test(n.text) && n.y < 2050); i++) {
+      shell("input swipe 540 1700 540 700 300");
+      await sleep(700);
+    }
+    await tap(label);
+    await tap(/^(Add to home screen|Add automatically|Add|Ajouter.*)$/, 20);
+    await sleep(2500);
+    await alive(`pinned-${name}`);
+    launch();
+    await sleep(3000);
+    await tap(/^(Settings|Réglages)$/);
+  };
+  await pin(/^(Add “Done today”|Ajouter « Terminé aujourd’hui »)$/, "done");
+  await pin(/^(Add “Stopwatch”|Ajouter « Chronomètre »)$/, "chrono");
+  await pin(/^(Add “Day progress”|Ajouter « Avancée du jour »)$/, "progress");
+  shell("input keyevent KEYCODE_HOME");
+  await sleep(4000);
+  await alive("home-with-widgets");
+  const home = () => nodes().map((n) => n.text).filter(Boolean).join(" | ");
+  console.log(`home: ${home()}`);
+  check(/Done today|Terminé aujourd’hui/.test(home()), "the Done today widget is on the home screen");
+  check(/(\d+)\/(\d+) (done|faites)|\d+ %/.test(home()), "a widget shows the day's counter");
+  // A failure of the stopwatch is kept for the end, so that the other widgets are still pinned and read.
+  let stopwatch = null;
+  try {
+    // The stopwatch runs without the app opening, and its clock moves by itself.
+    check(/(^|\| )00:00( \||$)/.test(home()), "the stopped stopwatch shows 00:00");
+    const startBtn = nodes().find((n) => /^(Start|Démarrer)$/.test(n.desc));
+    check(!!startBtn, "the stopwatch widget has its Start button");
+    shell(`input tap ${startBtn.x} ${startBtn.y}`);
+    await sleep(3000);
+    // While it runs the screen is never idle, and uiautomator cannot read it: two pictures 4 s apart
+    // must differ, and only inside the stopwatch widget (the status bar left aside).
+    const shotA = picture();
+    await sleep(4000);
+    const shotB = picture();
+    await alive("stopwatch-running");
+    const moved = box(shotA, (i) => shotA.px.readUInt32LE(i) !== shotB.px.readUInt32LE(i));
+    const inside = (b) => b && Math.abs(b.x1 - startBtn.x) < 450 && Math.abs(b.x2 - startBtn.x) < 450 && Math.abs(b.y1 - startBtn.y) < 270 && Math.abs(b.y2 - startBtn.y) < 270;
+    check(inside(moved), `the widget's Chronometer counts by itself (what changed: ${JSON.stringify(moved)})`);
+    // Pause, found by its colour in that widget; the screen is then still and the time can be read.
+    const pause = box(shotB, (i, x, y) => {
+      const [r, g, bl] = [shotB.px[i], shotB.px[i + 1], shotB.px[i + 2]];
+      return bl > 180 && r < 120 && g < 130 && Math.abs(x - startBtn.x) < 350 && Math.abs(y - startBtn.y) < 150;
+    });
+    check(!!pause, "the running stopwatch shows its Pause button");
+    shell(`input tap ${(pause.x1 + pause.x2) >> 1} ${(pause.y1 + pause.y2) >> 1}`);
+    await sleep(2500);
+    const clock = () => /\b\d{2}:\d{2}\b/.exec(home())?.[0] ?? null;
+    const t1 = clock();
+    await sleep(3000);
+    const t2 = clock();
+    await alive("stopwatch-paused");
+    check(t1 !== null && t1 >= "00:06" && t1 === t2, `paused, it keeps the time it counted (${t1} then ${t2})`);
+    const stop = nodes().find((n) => /^(Stop|Arrêter)$/.test(n.desc));
+    check(!!stop, "the stopwatch widget has its Stop button");
+    shell(`input tap ${stop.x} ${stop.y}`);
+    await sleep(2000);
+    await alive("stopwatch-stopped");
+  } catch (e) {
+    stopwatch = e;
+    console.log(String(e.message ?? e));
+  }
+
+  // Then the others, and every widget is read where it sits: its own words, never the locked project.
+  launch();
+  await sleep(3000);
+  await tap(/^(Settings|Réglages)$/);
+  await pin(/^(Add “To do now”|Ajouter « À faire maintenant »)$/, "next");
+  await pin(/^(Add “Day list”|Ajouter « Liste du jour »)$/, "today");
+  const WIDGETS = [
+    [/Done today, \d+\/\d+ done/, "Done today"],
+    [/(^|\| )Ready( \||$)/, "Stopwatch"],
+    [/Day progress, \d+\/\d+ done, \d+ %/, "Day progress"],
+    [/To do now, \S/, "To do now"],
+    [/Today, \d+\/\d+ done/, "Day list"],
+  ];
+  const pages = await homePages("widgets-dark");
+  console.log(`widgets: ${pages.join("\n--- next page\n")}`);
+  const all = pages.join(" | ");
+  for (const [words, name] of WIDGETS) check(words.test(all), `the ${name} widget shows its content`);
+  check(!/SECRET/i.test(all), "no widget shows anything of the locked project");
+  // Screenshots only: the same widgets in the light theme.
+  shell("cmd uimode night no");
+  await sleep(3000);
+  await homePages("widgets-light");
+  if (stopwatch) throw stopwatch;
   console.log("NO CRASH");
 } catch (e) {
   console.log(String(e.message ?? e));

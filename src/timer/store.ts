@@ -6,7 +6,8 @@ import { AppState } from "react-native";
 import { t } from "../i18n";
 import type { Pairing } from "../protocol/pairing";
 import { uploadSessions } from "../sync/upload";
-import { advance, initialWork, markSent, nextAlert, type Work } from "./state";
+import { takeChronoSessions } from "../widget";
+import { advance, importSessions, initialWork, markSent, nextAlert, type Work } from "./state";
 
 /** The Timer tab's state, kept in the app's private storage, with its notifications. */
 const CHANNEL = "timer";
@@ -95,6 +96,12 @@ async function schedule(previous: Alert, alert: Alert): Promise<void> {
     content: { title: t(`alert.${alert.kind}.title`), body: t(`alert.${alert.kind}.body`) },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: alert.at, channelId: CHANNEL },
   });
+}
+
+/** Work the Stopwatch widget timed while the app was closed joins the history. */
+export async function importWidgetSessions(): Promise<void> {
+  const list = await takeChronoSessions();
+  if (list.length) await act((w) => importSessions(w, list));
 }
 
 /** Hands the PC what it does not have, after a sync that reached it. */

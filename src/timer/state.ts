@@ -115,6 +115,32 @@ export function setAutoBreaks(w: Work, auto: boolean, now: number): Work {
   return { ...w, settings, stopwatch: sw.applySettings(w.stopwatch, now, settings) };
 }
 
+/** A piece of work timed by the Stopwatch widget: it joins the history like any other, once. */
+export function importSessions(
+  w: Work,
+  list: readonly { startedAt: number; endedAt: number; minutes: number; task: string | null; projectId: string | null }[],
+): Work {
+  const known = new Set(w.sessions.map((s) => s.id));
+  const added: Session[] = [];
+  for (const c of list) {
+    const id = `widget.${Math.round(c.startedAt)}`;
+    if (known.has(id) || c.minutes < 1) continue;
+    const from = new Date(c.startedAt);
+    const to = new Date(c.endedAt);
+    added.push({
+      id,
+      day: `${to.getFullYear()}-${pad(to.getMonth() + 1)}-${pad(to.getDate())}`,
+      from: hhmm(from),
+      to: hhmm(to),
+      projectId: c.projectId,
+      task: c.task,
+      minutes: Math.min(1440, Math.round(c.minutes)),
+      sent: false,
+    });
+  }
+  return added.length ? { ...w, sessions: [...w.sessions, ...added].slice(-KEEP) } : w;
+}
+
 export const markSent = (w: Work, ids: string[]): Work => {
   const sent = new Set(ids);
   return { ...w, sessions: w.sessions.map((s) => (sent.has(s.id) ? { ...s, sent: true } : s)) };

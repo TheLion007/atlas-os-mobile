@@ -12,5 +12,24 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_today" />
     </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.DoneWidget" android:exported="false" android:label="@string/atlas_widget_done">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_done" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.ChronoWidget" android:exported="false" android:label="@string/atlas_widget_chrono">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_chrono" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.ProgressWidget" android:exported="false" android:label="@string/atlas_widget_progress">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/atlas_widget_progress" />
+    </receiver>
+    <receiver android:name="expo.modules.atlaswidgets.ChronoReceiver" android:exported="false" />
   </application>
 </manifest>

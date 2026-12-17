@@ -4,12 +4,22 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.os.Bundle
+import android.os.SystemClock
+import android.text.format.DateUtils
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -17,13 +27,20 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * The two widgets of the design. The app writes a snapshot of the plan (src/widget/snapshot.ts,
- * already worded); here only the clock is applied to it. Locked projects are never in the plan.
+ * The widgets of the design. The app writes a snapshot of the day (src/widget/snapshot.ts, already
+ * worded, locked projects already left out); here only the clock and the size are applied to it.
+ * A widget is a picture redrawn on each event and at least every 30 minutes: nothing animates but
+ * the native Chronometer.
  */
 object Widgets {
   const val TICK = "expo.modules.atlaswidgets.TICK"
   private const val PREFS = "atlas_widgets"
   private const val PLAN = "plan"
+  private const val HALF_HOUR = 30 * 60 * 1000L
+
+  val PROVIDERS: List<Class<out AtlasWidget>> = listOf(
+    NextWidget::class.java, TodayWidget::class.java, DoneWidget::class.java, ChronoWidget::class.java, ProgressWidget::class.java,
+  )
 
   fun save(context: Context, json: String?) {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PLAN, json).apply()
@@ -32,13 +49,15 @@ object Widgets {
 
   fun render(context: Context) {
     val manager = AppWidgetManager.getInstance(context)
-    val next = manager.getAppWidgetIds(ComponentName(context, NextWidget::class.java))
-    val today = manager.getAppWidgetIds(ComponentName(context, TodayWidget::class.java))
-    if (next.isEmpty() && today.isEmpty()) return
     val plan = read(context)
-    if (next.isNotEmpty()) manager.updateAppWidget(next, nextViews(context, plan))
-    if (today.isNotEmpty()) manager.updateAppWidget(today, todayViews(context, plan))
-    schedule(context, plan)
+    var any = false
+    for (provider in PROVIDERS) {
+      for (id in manager.getAppWidgetIds(ComponentName(context, provider))) {
+        any = true
+        manager.updateAppWidget(id, build(context, provider, plan, size(manager.getAppWidgetOptions(id))))
+      }
+    }
+    if (any) schedule(context)
   }
 
   private fun read(context: Context): JSONObject? = try {
@@ -47,30 +66,15 @@ object Widgets {
     null
   }
 
+  /** Width and height in dp of the widget as it is on the home screen. */
+  class Size(val w: Int, val h: Int)
+
+  private fun size(options: Bundle?): Size = Size(
+    options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 168) ?: 168,
+    options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 168) ?: 168,
+  )
+
   private fun todayKey() = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-  private fun minutesNow() = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
-
-  private fun day(plan: JSONObject): JSONObject? {
-    val days = plan.getJSONArray("days")
-    val key = todayKey()
-    return (0 until days.length()).map { days.getJSONObject(it) }.firstOrNull { it.getString("day") == key }
-  }
-
-  /** The blocks of the day that have not ended yet. */
-  private fun remaining(day: JSONObject): List<JSONObject> {
-    val blocks = day.getJSONArray("blocks")
-    val now = minutesNow()
-    return (0 until blocks.length()).map { blocks.getJSONObject(it) }.filter { it.getInt("to") > now }
-  }
-
-  /**
-   * What a widget lists: the blocks still to come, else all of the day's. A block whose hour has
-   * passed is not done: the PC takes a finished task out of the plan.
-   */
-  private fun shown(day: JSONObject): List<JSONObject> = remaining(day).ifEmpty {
-    val blocks = day.getJSONArray("blocks")
-    (0 until blocks.length()).map { blocks.getJSONObject(it) }
-  }
 
   private fun tone(context: Context, name: String) = context.getColor(
     when (name) {
@@ -80,120 +84,381 @@ object Widgets {
     },
   )
 
-  private fun views(context: Context, layout: Int): RemoteViews {
-    val views = RemoteViews(context.packageName, layout)
-    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-    if (intent != null) {
-      val open = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-      views.setOnClickPendingIntent(R.id.root, open)
-    }
-    return views
-  }
-
-  private fun message(views: RemoteViews, title: String, body: String?, pip: Boolean) {
-    views.setViewVisibility(R.id.message, View.VISIBLE)
-    views.setViewVisibility(R.id.content, View.GONE)
-    views.setViewVisibility(R.id.message_pip, if (pip) View.VISIBLE else View.GONE)
-    views.setTextViewText(R.id.message_title, title)
-    if (body != null) views.setTextViewText(R.id.message_body, body)
-  }
-
-  private fun content(views: RemoteViews) {
-    views.setViewVisibility(R.id.message, View.GONE)
-    views.setViewVisibility(R.id.content, View.VISIBLE)
-  }
-
-  /** Nothing to show today: says why and returns true; false when there are blocks. */
-  private fun nothingLeft(views: RemoteViews, plan: JSONObject?, pip: Boolean): Boolean {
-    if (plan == null) {
-      message(views, "Atlas OS", null, pip)
-      return true
-    }
-    val texts = plan.getJSONObject("texts")
-    val day = day(plan)
-    if (day == null) {
-      message(views, "Atlas OS", texts.getString("outOfDate"), pip)
-      return true
-    }
-    if (day.getJSONArray("blocks").length() > 0) return false
-    message(views, texts.getString("free"), day.getString("next"), pip)
-    return true
-  }
-
-  private fun nextViews(context: Context, plan: JSONObject?): RemoteViews {
-    val views = views(context, R.layout.atlas_widget_next)
-    if (nothingLeft(views, plan, true)) return views
-    val block = shown(day(plan!!)!!).first()
-    val color = tone(context, block.getString("tone"))
-    content(views)
-    views.setInt(R.id.dot, "setColorFilter", color)
-    views.setTextColor(R.id.reason, color)
-    views.setTextViewText(R.id.reason, block.getString("reason"))
-    views.setTextViewText(R.id.time, block.getString("start"))
-    views.setTextViewText(R.id.title, block.getString("title"))
-    val project = block.getString("project")
-    val intensity = block.optString("intensity")
-    views.setViewVisibility(R.id.intensity, if (intensity.isEmpty()) View.GONE else View.VISIBLE)
-    views.setTextViewText(R.id.intensity, intensity)
-    views.setViewVisibility(R.id.project_row, if (project.isEmpty()) View.GONE else View.VISIBLE)
-    views.setTextViewText(R.id.project, project)
-    if (project.isNotEmpty()) {
-      views.setInt(R.id.square, "setColorFilter", projectColor(context, block.getString("color")))
-    }
-    return views
-  }
-
   private fun projectColor(context: Context, value: String): Int = try {
     Color.parseColor(value)
   } catch (e: IllegalArgumentException) {
     context.getColor(R.color.atlas_faint)
   }
 
-  private fun todayViews(context: Context, plan: JSONObject?): RemoteViews {
-    val views = views(context, R.layout.atlas_widget_today)
-    if (nothingLeft(views, plan, false)) return views
-    val day = day(plan!!)!!
-    val texts = plan.getJSONObject("texts")
-    val offline = plan.getString("offline")
-    val syncedAt = plan.getLong("syncedAt")
-    val sameDay = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(syncedAt)) == todayKey()
-    val time = SimpleDateFormat(if (sameDay) "HH:mm" else "d/M HH:mm", Locale.getDefault()).format(Date(syncedAt))
-    content(views)
-    views.setTextViewText(R.id.heading, if (offline.isEmpty()) texts.getString("today") else offline)
-    views.setTextColor(R.id.heading, context.getColor(if (offline.isEmpty()) R.color.atlas_fg else R.color.atlas_amber))
-    views.setTextViewText(R.id.total, if (offline.isEmpty()) day.getString("total") else "")
-    views.setTextViewText(R.id.sync, texts.getString("synced").replace("{time}", time))
-    views.setViewVisibility(R.id.footer, if (offline.isEmpty()) View.GONE else View.VISIBLE)
-    views.setTextViewText(R.id.footer, texts.getString("lastCopy").replace("{time}", time))
-    views.removeAllViews(R.id.rows)
-    shown(day).take(3).forEachIndexed { index, block ->
-      val row = RemoteViews(context.packageName, R.layout.atlas_widget_row)
-      row.setTextViewText(R.id.row_time, block.getString("start"))
-      row.setTextViewText(R.id.row_title, block.getString("title"))
-      row.setTextViewText(
-        R.id.row_duration,
-        listOf(block.optString("intensity"), block.getString("duration")).filter { it.isNotEmpty() }.joinToString(" · "),
-      )
-      row.setInt(R.id.row_dot, "setColorFilter", tone(context, block.getString("tone")))
-      // An old copy, or not the next one: quieter.
-      if (offline.isNotEmpty() || index > 0) row.setTextColor(R.id.row_title, context.getColor(R.color.atlas_muted))
-      views.addView(R.id.rows, row)
-    }
+  private fun open(context: Context): PendingIntent? {
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+    return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+  }
+
+  private fun card(context: Context, description: String): RemoteViews {
+    val views = RemoteViews(context.packageName, R.layout.atlas_widget_card)
+    open(context)?.let { views.setOnClickPendingIntent(R.id.root, it) }
+    views.setContentDescription(R.id.root, description)
     return views
   }
 
-  /** Redraws when the next block ends, or just after midnight. Inexact: no permission needed. */
-  private fun schedule(context: Context, plan: JSONObject?) {
-    if (plan == null) return
-    val end = day(plan)?.let { d -> remaining(d).map { it.getInt("to") }.minOrNull() } ?: (24 * 60)
-    val at = Calendar.getInstance()
-    at.set(Calendar.HOUR_OF_DAY, 0)
-    at.set(Calendar.MINUTE, 0)
-    at.set(Calendar.SECOND, 5)
-    at.add(Calendar.MINUTE, end)
+  private fun message(views: RemoteViews, pip: Int, title: String, body: String) {
+    views.setViewVisibility(R.id.message, View.VISIBLE)
+    views.setViewVisibility(R.id.content, View.GONE)
+    views.setImageViewResource(R.id.message_pip, pip)
+    views.setTextViewText(R.id.message_title, title)
+    views.setTextViewText(R.id.message_body, body)
+    views.setViewVisibility(R.id.message_body, if (body.isEmpty()) View.GONE else View.VISIBLE)
+  }
+
+  private fun content(views: RemoteViews) {
+    views.setViewVisibility(R.id.message, View.GONE)
+    views.setViewVisibility(R.id.content, View.VISIBLE)
+    for (id in intArrayOf(R.id.art, R.id.big, R.id.chrono, R.id.side_buttons, R.id.bottom_buttons, R.id.footer, R.id.side)) {
+      views.setViewVisibility(id, View.GONE)
+    }
+    views.setViewVisibility(R.id.header, View.VISIBLE)
+    views.setViewVisibility(R.id.middle, View.VISIBLE)
+    views.setViewVisibility(R.id.sub, View.VISIBLE)
+    views.removeAllViews(R.id.rows)
+  }
+
+  /** Pip's picture: nap when nothing is planned, joy from half the day done, else at rest. */
+  private fun pip(today: JSONObject): Int = when {
+    today.optInt("total") == 0 -> R.drawable.atlas_widget_nap
+    today.optInt("percent") >= 50 -> R.drawable.atlas_widget_joy
+    else -> R.drawable.atlas_widget_pip
+  }
+
+  private class Day(val plan: JSONObject, val texts: JSONObject, val today: JSONObject, val rows: List<JSONObject>)
+
+  /** The snapshot's day, or null (and the message to show) when there is none for today. */
+  private fun snapshotDay(plan: JSONObject?): Pair<Day?, Pair<String, String>?> {
+    if (plan == null) return Pair(null, Pair("Atlas OS", ""))
+    val texts = plan.getJSONObject("texts")
+    val today = plan.optJSONObject("today")
+    // A snapshot written by an older app has no "today": it is redrawn at the next sync.
+    if (today == null || today.optString("day") != todayKey()) {
+      return Pair(null, Pair("Atlas OS", texts.getString("outOfDate")))
+    }
+    val array = today.optJSONArray("rows") ?: JSONArray()
+    return Pair(Day(plan, texts, today, (0 until array.length()).map { array.getJSONObject(it) }), null)
+  }
+
+  private fun build(context: Context, provider: Class<out AtlasWidget>, plan: JSONObject?, size: Size): RemoteViews {
+    val (day, empty) = snapshotDay(plan)
+    val views = card(context, "Atlas OS")
+    if (day == null) {
+      message(views, R.drawable.atlas_widget_nap, empty!!.first, empty.second)
+      return views
+    }
+    content(views)
+    views.setImageViewResource(R.id.pip, pip(day.today))
+    return when (provider) {
+      DoneWidget::class.java -> doneView(context, views, day, size)
+      ChronoWidget::class.java -> chronoView(context, views, day, size)
+      ProgressWidget::class.java -> progressView(context, views, day, size)
+      TodayWidget::class.java -> listView(context, views, day, size)
+      else -> nowView(context, views, day, size)
+    }
+  }
+
+  // ----- Done today
+
+  private fun doneView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val done = day.rows.filter { it.optBoolean("done") }
+    views.setTextViewText(R.id.heading, day.texts.getString("doneTitle"))
+    views.setContentDescription(R.id.root, "${day.texts.getString("doneTitle")}, ${day.today.getString("count")}")
+    if (done.isEmpty()) {
+      message(views, pip(day.today), day.texts.getString("doneTitle"), day.texts.getString("nothingDone"))
+      return views
+    }
+    views.setViewVisibility(R.id.side, View.VISIBLE)
+    views.setTextViewText(R.id.side, day.today.getString("count"))
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    views.setTextViewText(R.id.big, day.today.getString("workedText"))
+    views.setTextViewText(R.id.sub, day.texts.getString("worked").replace("{time}", "").trim())
+    val max = if (size.h < 120) 0 else if (size.h < 200) 2 else 8
+    done.take(max).forEach { addRow(context, views, it, true) }
+    return views
+  }
+
+  // ----- Day progress
+
+  private fun progressView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val today = day.today
+    val percent = today.optInt("percent")
+    val count = today.getString("count")
+    views.setTextViewText(R.id.heading, day.texts.getString("progressTitle"))
+    views.setContentDescription(R.id.root, "${day.texts.getString("progressTitle")}, $count, $percent %")
+    val compact = size.h < 100
+    views.setViewVisibility(R.id.header, if (compact) View.GONE else View.VISIBLE)
+    views.setViewVisibility(R.id.art, View.VISIBLE)
+    views.setImageViewBitmap(R.id.art, ring(context, percent))
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    views.setTextViewText(R.id.big, "$percent %")
+    views.setTextViewText(R.id.sub, count)
+    when (today.optString("end")) {
+      "finished" -> views.setTextViewText(R.id.sub, day.texts.getString("dayDone"))
+      "closed" -> views.setTextViewText(R.id.sub, day.texts.getString("dayClosed"))
+    }
+    if (size.h >= 150 && size.w >= 250) day.rows.take(3).forEach { addRow(context, views, it, false) }
+    return views
+  }
+
+  /** The ring, drawn as a picture at each refresh. */
+  private fun ring(context: Context, percent: Int): Bitmap {
+    val px = 168
+    val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val stroke = 16f
+    val box = RectF(stroke, stroke, px - stroke, px - stroke)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE
+      strokeWidth = stroke
+      strokeCap = Paint.Cap.ROUND
+    }
+    paint.color = context.getColor(R.color.atlas_border)
+    canvas.drawArc(box, 0f, 360f, false, paint)
+    if (percent > 0) {
+      paint.color = context.getColor(if (percent >= 100) R.color.widget_green else R.color.widget_accent)
+      canvas.drawArc(box, -90f, 360f * percent.coerceAtMost(100) / 100f, false, paint)
+    }
+    return bitmap
+  }
+
+  // ----- To do now
+
+  private fun nowView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val row = day.rows.firstOrNull { it.optString("state") == "todo" } ?: day.rows.firstOrNull { it.optString("state") == "resume" }
+    views.setTextViewText(R.id.heading, day.texts.getString("nowTitle"))
+    if (row == null) {
+      val finished = day.today.optString("end")
+      val title = when (finished) {
+        "finished" -> day.texts.getString("dayDone")
+        "closed" -> day.texts.getString("dayClosed")
+        else -> day.texts.getString("nothingNow")
+      }
+      message(views, pip(day.today), title, "")
+      return views
+    }
+    val title = row.getString("title")
+    views.setContentDescription(R.id.root, "${day.texts.getString("nowTitle")}, $title")
+    views.setViewVisibility(R.id.big, View.VISIBLE)
+    views.setTextViewText(R.id.big, row.optString("start").ifEmpty { row.getString("duration") })
+    views.setTextViewText(R.id.sub, title)
+    views.setInt(R.id.sub, "setMaxLines", 2)
+    val details = listOf(row.optString("intensity"), row.getString("duration"), row.optString("remainingText"))
+      .filter { it.isNotEmpty() }.joinToString(" · ")
+    views.setViewVisibility(R.id.side, View.VISIBLE)
+    views.setTextViewText(R.id.side, details)
+    // Start the chronometer on this task, or pause it if it is already the one timed.
+    val timed = Chrono.current(context)
+    val running = timed.state == "running" && timed.taskId == row.getString("id")
+    views.setViewVisibility(R.id.bottom_buttons, View.VISIBLE)
+    views.setTextViewText(R.id.bottom_a, day.texts.getString(if (running) "pause" else "startLabel"))
+    views.setOnClickPendingIntent(
+      R.id.bottom_a,
+      if (running) Chrono.intent(context, Chrono.TOGGLE)
+      else Chrono.intent(context, Chrono.START, row.getString("title"), row.getString("id"), row.optString("projectId")),
+    )
+    return views
+  }
+
+  // ----- Day list
+
+  private fun listView(context: Context, views: RemoteViews, day: Day, size: Size): RemoteViews {
+    val texts = day.texts
+    val offline = day.plan.optString("offline")
+    val syncedAt = day.plan.optLong("syncedAt")
+    val sameDay = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(syncedAt)) == todayKey()
+    val time = SimpleDateFormat(if (sameDay) "HH:mm" else "d/M HH:mm", Locale.getDefault()).format(Date(syncedAt))
+    views.setTextViewText(R.id.heading, if (offline.isEmpty()) texts.getString("today") else offline)
+    views.setTextColor(R.id.heading, context.getColor(if (offline.isEmpty()) R.color.atlas_fg else R.color.atlas_amber))
+    views.setViewVisibility(R.id.middle, View.GONE)
+    views.setViewVisibility(R.id.side, View.VISIBLE)
+    views.setTextViewText(R.id.side, day.today.getString("count"))
+    views.setContentDescription(R.id.root, "${texts.getString("today")}, ${day.today.getString("count")}")
+    if (offline.isNotEmpty()) {
+      views.setViewVisibility(R.id.footer, View.VISIBLE)
+      views.setTextViewText(R.id.footer, texts.getString("lastCopy").replace("{time}", time))
+    }
+    if (day.rows.isEmpty()) {
+      message(views, R.drawable.atlas_widget_nap, texts.getString("free"), "")
+      return views
+    }
+    val max = if (size.h < 120) 2 else if (size.h < 200) 4 else 9
+    day.rows.take(max).forEach { addRow(context, views, it, false) }
+    return views
+  }
+
+  private fun addRow(context: Context, views: RemoteViews, block: JSONObject, doneOnly: Boolean) {
+    val row = RemoteViews(context.packageName, R.layout.atlas_widget_row)
+    val done = block.optBoolean("done")
+    val resume = block.optString("state") == "resume"
+    val start = block.optString("start")
+    row.setViewVisibility(R.id.row_time, if (start.isEmpty() || doneOnly) View.GONE else View.VISIBLE)
+    row.setTextViewText(R.id.row_time, start)
+    row.setTextViewText(R.id.row_title, block.getString("title"))
+    val extra = when {
+      done -> listOf(block.optString("workedText").ifEmpty { block.getString("duration") })
+      resume -> listOf(block.optString("remainingText"))
+      else -> listOf(block.optString("intensity"), block.getString("duration"))
+    }
+    row.setTextViewText(R.id.row_duration, extra.filter { it.isNotEmpty() }.joinToString(" · "))
+    row.setInt(R.id.row_check, "setBackgroundResource", if (done) R.drawable.atlas_widget_check_on else R.drawable.atlas_widget_check_off)
+    row.setTextViewText(R.id.row_check, if (done) "✓" else "")
+    row.setInt(R.id.row_dot, "setColorFilter", projectColor(context, block.optString("color")))
+    // Finished and to-resume tasks are quieter than what is still to do. Ticking is in the app.
+    row.setTextColor(R.id.row_title, context.getColor(if (done || resume) R.color.atlas_muted else R.color.atlas_fg))
+    open(context)?.let { row.setOnClickPendingIntent(R.id.row_root, it) }
+    views.addView(R.id.rows, row)
+  }
+
+  // ----- Stopwatch
+
+  private fun chronoView(context: Context, card: RemoteViews, day: Day, size: Size): RemoteViews {
+    val texts = day.texts
+    val state = Chrono.current(context)
+    val compact = size.h < 100
+    // Under 4 cells wide, the time and both buttons do not fit side by side: it gets its own layout.
+    val narrow = state.state != "idle" && size.w < 250
+    val views = if (narrow) {
+      RemoteViews(context.packageName, R.layout.atlas_widget_chrono_narrow).also { own ->
+        open(context)?.let { own.setOnClickPendingIntent(R.id.root, it) }
+        own.setContentDescription(R.id.root, listOf(texts.getString("chronoTitle"), state.task).filter { it.isNotEmpty() }.joinToString(", "))
+      }
+    } else {
+      card.also {
+        it.setTextViewText(R.id.heading, texts.getString("chronoTitle"))
+        it.setViewVisibility(R.id.header, if (compact) View.GONE else View.VISIBLE)
+        it.setTextViewText(R.id.sub, if (state.task.isNotEmpty()) state.task else if (state.state == "idle") texts.getString("chronoIdle") else "")
+        it.setViewVisibility(R.id.side_buttons, View.VISIBLE)
+      }
+    }
+    // The native Chronometer counts on its own: no refresh needed while it runs. Stopped or paused it
+    // must not be used: each time the launcher redraws it, it would show the time since its base.
+    // The launcher reuses the views it has: the one not wanted is hidden, not only left out.
+    if (state.state == "running") {
+      views.setViewVisibility(R.id.big, View.GONE)
+      views.setViewVisibility(R.id.chrono, View.VISIBLE)
+      views.setChronometer(R.id.chrono, SystemClock.elapsedRealtime() - state.elapsed(), null, true)
+    } else {
+      views.setViewVisibility(R.id.chrono, View.GONE)
+      views.setViewVisibility(R.id.big, View.VISIBLE)
+      views.setTextViewText(R.id.big, DateUtils.formatElapsedTime(state.elapsed() / 1000))
+      views.setTextViewTextSize(R.id.big, TypedValue.COMPLEX_UNIT_SP, 28f)
+    }
+    val running = state.state == "running"
+    views.setTextViewText(R.id.side_a, if (running) "❚❚" else "▶")
+    views.setContentDescription(R.id.side_a, texts.getString(if (running) "pause" else "startLabel"))
+    views.setOnClickPendingIntent(R.id.side_a, Chrono.intent(context, Chrono.TOGGLE))
+    views.setViewVisibility(R.id.side_b, if (state.state == "idle") View.GONE else View.VISIBLE)
+    views.setTextViewText(R.id.side_b, "■")
+    views.setContentDescription(R.id.side_b, texts.getString("stop"))
+    views.setOnClickPendingIntent(R.id.side_b, Chrono.intent(context, Chrono.STOP))
+    return views
+  }
+
+  /** Redraws at least every 30 minutes (and after midnight): a widget is only a picture. */
+  private fun schedule(context: Context) {
     val tick = Intent(context, NextWidget::class.java).setAction(TICK)
     val pending = PendingIntent.getBroadcast(context, 1, tick, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    context.getSystemService(AlarmManager::class.java)?.set(AlarmManager.RTC, at.timeInMillis, pending)
+    val midnight = Calendar.getInstance().apply {
+      add(Calendar.DAY_OF_YEAR, 1)
+      set(Calendar.HOUR_OF_DAY, 0)
+      set(Calendar.MINUTE, 0)
+      set(Calendar.SECOND, 5)
+    }.timeInMillis
+    val at = minOf(System.currentTimeMillis() + HALF_HOUR, midnight)
+    context.getSystemService(AlarmManager::class.java)?.set(AlarmManager.RTC, at, pending)
+  }
+}
+
+/**
+ * The stopwatch of the widget: its own small state, kept apart from the app's so that it works
+ * with the app closed. What it times is handed to the app by `takeSessions` and joins the history.
+ */
+object Chrono {
+  const val TOGGLE = "chrono.toggle"
+  const val STOP = "chrono.stop"
+  const val START = "chrono.start"
+  private const val PREFS = "atlas_chrono"
+
+  class State(val state: String, val startedAt: Long, val acc: Long, val runStart: Long, val task: String, val taskId: String, val projectId: String) {
+    /** Milliseconds timed so far. */
+    fun elapsed(now: Long = System.currentTimeMillis()): Long = acc + (if (state == "running") now - runStart else 0L)
+  }
+
+  fun current(context: Context): State {
+    val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    return State(
+      p.getString("state", "idle") ?: "idle", p.getLong("startedAt", 0), p.getLong("acc", 0), p.getLong("runStart", 0),
+      p.getString("task", "") ?: "", p.getString("taskId", "") ?: "", p.getString("projectId", "") ?: "",
+    )
+  }
+
+  private fun write(context: Context, s: State) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putString("state", s.state).putLong("startedAt", s.startedAt).putLong("acc", s.acc).putLong("runStart", s.runStart)
+      .putString("task", s.task).putString("taskId", s.taskId).putString("projectId", s.projectId).apply()
+  }
+
+  /** An action of a widget button, run in the background: the app does not open. */
+  fun intent(context: Context, action: String, task: String = "", taskId: String = "", projectId: String = ""): PendingIntent {
+    val intent = Intent(context, ChronoReceiver::class.java).setAction(action)
+      .putExtra("task", task).putExtra("taskId", taskId).putExtra("projectId", projectId)
+    return PendingIntent.getBroadcast(context, action.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+  }
+
+  fun apply(context: Context, action: String, task: String, taskId: String, projectId: String, now: Long = System.currentTimeMillis()) {
+    val s = current(context)
+    when (action) {
+      START -> {
+        if (s.state != "idle") finish(context, s, now)
+        write(context, State("running", now, 0, now, task, taskId, projectId))
+      }
+      TOGGLE -> when (s.state) {
+        "idle" -> write(context, State("running", now, 0, now, "", "", ""))
+        "running" -> write(context, State("paused", s.startedAt, s.elapsed(now), 0, s.task, s.taskId, s.projectId))
+        else -> write(context, State("running", s.startedAt, s.acc, now, s.task, s.taskId, s.projectId))
+      }
+      STOP -> if (s.state != "idle") finish(context, s, now)
+    }
+  }
+
+  /** Keeps what was timed (a minute at least) for the app and goes back to idle. */
+  private fun finish(context: Context, s: State, now: Long) {
+    val minutes = Math.round(s.elapsed(now) / 60000.0).toInt()
+    if (minutes >= 1) {
+      val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      val list = try { JSONArray(p.getString("sessions", "[]")) } catch (e: Exception) { JSONArray() }
+      list.put(
+        JSONObject().put("startedAt", s.startedAt).put("endedAt", now).put("minutes", minutes)
+          .put("task", if (s.task.isEmpty()) JSONObject.NULL else s.task)
+          .put("projectId", if (s.projectId.isEmpty()) JSONObject.NULL else s.projectId),
+      )
+      p.edit().putString("sessions", list.toString()).apply()
+    }
+    write(context, State("idle", 0, 0, 0, "", "", ""))
+  }
+
+  /** What was timed since the last call, once. */
+  fun take(context: Context): String {
+    val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val out = p.getString("sessions", "[]") ?: "[]"
+    p.edit().remove("sessions").apply()
+    return out
+  }
+}
+
+class ChronoReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    val action = intent.action ?: return
+    Chrono.apply(
+      context, action, intent.getStringExtra("task") ?: "", intent.getStringExtra("taskId") ?: "", intent.getStringExtra("projectId") ?: "",
+    )
+    Widgets.render(context)
   }
 }
 
@@ -202,11 +467,23 @@ open class AtlasWidget : AppWidgetProvider() {
     Widgets.render(context)
   }
 
+  override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle?) {
+    Widgets.render(context)
+  }
+
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action == Widgets.TICK) Widgets.render(context) else super.onReceive(context, intent)
   }
 }
 
+/** To do now. */
 class NextWidget : AtlasWidget()
 
+/** The day's list. */
 class TodayWidget : AtlasWidget()
+
+class DoneWidget : AtlasWidget()
+
+class ChronoWidget : AtlasWidget()
+
+class ProgressWidget : AtlasWidget()

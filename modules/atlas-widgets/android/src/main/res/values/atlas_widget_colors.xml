@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="atlas_bg_card">#1c1f27</color>
-  <color name="atlas_border">#2f3440</color>
-  <color name="atlas_fg">#e9ecf2</color>
-  <color name="atlas_muted">#a3a9b8</color>
-  <color name="atlas_faint">#7d8497</color>
-  <color name="atlas_salmon">#ff7a8a</color>
-  <color name="atlas_amber">#e6c14a</color>
-  <color name="atlas_steel">#a4b8da</color>
+  <!-- Light theme; the dark one is in values-night and is the one that matches src/theme.ts. -->
+  <color name="atlas_bg_card">#ffffff</color>
+  <color name="atlas_border">#d9dce5</color>
+  <color name="atlas_fg">#1b1e27</color>
+  <color name="atlas_muted">#4d5466</color>
+  <color name="atlas_faint">#6b7285</color>
+  <color name="atlas_salmon">#c2364a</color>
+  <color name="atlas_amber">#8a6b00</color>
+  <color name="atlas_steel">#3d5a8c</color>
 </resources>

@@ -92,6 +92,9 @@ const INTENSITY = {
  * The word shown beside a task: "léger", "moyen", "lourd". A PC older than 1.5.6 only marks light
  * and heavy tasks, so a task without a mark gets no word then.
  */
+/** "léger", "moyen" or "lourd" for a level. */
+export const levelWord = (level: "light" | "medium" | "heavy" | null, lang: Lang): string => (level && INTENSITY[lang][level]) || "";
+
 export function intensityWord(block: Block, lang: Lang, bundle?: Pick<Bundle, "tasks">): string {
   const level = bundle?.tasks?.[block.taskId]?.intensity ?? block.intensity;
   return (level && INTENSITY[lang][level]) || "";

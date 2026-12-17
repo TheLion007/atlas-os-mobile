@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="atlas_widget_next">Next task</string>
-  <string name="atlas_widget_next_description">The next task of your day.</string>
-  <string name="atlas_widget_today">Today</string>
-  <string name="atlas_widget_today_description">Your next three tasks and the last sync.</string>
+  <string name="atlas_widget_next">To do now</string>
+  <string name="atlas_widget_next_description">The next task, with a Start button.</string>
+  <string name="atlas_widget_today">Day list</string>
+  <string name="atlas_widget_today_description">Your day: finished tasks stay, ticked.</string>
+  <string name="atlas_widget_done">Done today</string>
+  <string name="atlas_widget_done_description">What is finished today, with the time worked.</string>
+  <string name="atlas_widget_chrono">Stopwatch</string>
+  <string name="atlas_widget_chrono_description">Start, pause and stop without opening the app.</string>
+  <string name="atlas_widget_progress">Day progress</string>
+  <string name="atlas_widget_progress_description">A ring and how many tasks are done.</string>
   <string name="atlas_widget_empty">Open Atlas OS to see your plan here.</string>
 </resources>

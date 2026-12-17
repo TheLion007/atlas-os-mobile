@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { phoneLanguage } from "../i18n";
 import { dayKey } from "../plan/format";
 import type { Pairing } from "../protocol/pairing";
+import { refreshWidgets } from "../widget";
 import { entryFor, prune, record, sendDone, type DayEntry, type DayRow } from "./core";
 
 /**
@@ -22,7 +23,10 @@ const listeners = new Set<() => void>();
 const set = (next: DayEntry[]) => {
   log = next;
   listeners.forEach((l) => l());
+  void refreshWidgets(next);
 };
+
+export const currentDayLog = (): DayEntry[] => log;
 
 async function read(f: File): Promise<DayEntry[] | null> {
   try {

@@ -3,8 +3,8 @@ import * as Network from "expo-network";
 import { useSyncExternalStore } from "react";
 import { currentPairing, loadPairing, savePairing } from "../pairing/store";
 import { reschedule } from "../reminder/schedule";
-import { sendDoneEntries } from "../day/store";
-import { sendSessions } from "../timer/store";
+import { currentDayLog, loadDay, sendDoneEntries } from "../day/store";
+import { importWidgetSessions, sendSessions } from "../timer/store";
 import { sendUnfinished } from "../unfinished/store";
 import { updateWidgets } from "../widget";
 import { readCopy, writeCopy } from "./cache";
@@ -52,6 +52,8 @@ async function run(): Promise<void> {
   await loadPairing();
   const pairing = currentPairing();
   if (!pairing) return set({ loaded: true, copy: null, status: null });
+  // Work the Stopwatch widget timed while the app was closed joins the history first.
+  await importWidgetSessions();
   // The last copy first: the plan is on screen before the network answers.
   await show();
   set({ syncing: true });
@@ -93,7 +95,7 @@ export function sync(): Promise<void> {
   // Paired again while the old pairing was syncing: wait for it, then sync the new one.
   if (running && running.device !== device) return running.done.then(sync);
   if (!running) {
-    const done: Promise<void> = run().then(reschedule).then(() => updateWidgets(state.copy, state.status)).finally(() => {
+    const done: Promise<void> = run().then(reschedule).then(async () => { await loadDay(); await updateWidgets(state.copy, state.status, currentDayLog()); }).finally(() => {
       running = null;
     });
     running = { device, done };
