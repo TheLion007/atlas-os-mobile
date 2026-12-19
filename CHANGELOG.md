@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.1 — 2026-12
+
+### English
+
+- **Fixed:** after the update to 1.1.0 the widgets showed the empty “Atlas OS” card until the app had
+  finished a whole sync. They now get the saved plan as soon as the app opens, even with the PC off.
+- Open the app once after updating so the widgets fill.
+
+### Français
+
+- **Corrigé :** après la mise à jour en 1.1.0, les widgets affichaient la carte vide « Atlas OS »
+  jusqu'à la fin d'une synchro complète. Ils reçoivent maintenant le plan enregistré dès l'ouverture de
+  l'appli, même avec le PC éteint.
+- Ouvre l'appli une fois après la mise à jour pour que les widgets se remplissent.
+
 ## 1.1.0 — 2026-12
 
 ### English
