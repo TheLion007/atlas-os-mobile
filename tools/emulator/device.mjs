@@ -75,6 +75,9 @@ export const restart = async () => {
 
 /** Pairs by the manual code; `paired` asks the PC whether it took. */
 export async function pair(code, paired) {
+  // The emulator's launcher sometimes stops answering and Android covers the screen with a
+  // "not responding" dialog, again and again. The test does not need that dialog: hide them.
+  shell("settings put global hide_error_dialogs 1");
   launch();
   await sleep(5000);
   // Straight to the manual screen: the welcome screen's mascot moves, which hides it from uiautomator.
@@ -104,7 +107,7 @@ export async function pair(code, paired) {
   if (/mInputShown=true/.test(shell("dumpsys input_method"))) shell("input keyevent 4");
   await sleep(1500);
   // The PC knows when it is paired; the "paired" screen has a moving mascot (0.3.0 cannot hold it still).
-  for (let i = 0; i < 3 && !(await paired()); i++) {
+  for (let i = 0; i < 5 && !(await paired()); i++) {
     // A "not responding" dialog of the emulator's launcher would take the tap.
     await tapIfThere(/^(Wait|Attendre)$/);
     await sleep(1000);
